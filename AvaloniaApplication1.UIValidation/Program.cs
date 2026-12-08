@@ -158,7 +158,8 @@ public static partial class Program
                         _ when tag.TagId.StartsWith("AI_T", StringComparison.Ordinal) => 75.8,
                         _ when tag.TagId.StartsWith("AI_P", StringComparison.Ordinal) => 1.3,
                         _ when tag.TagId.StartsWith("AI_F", StringComparison.Ordinal) => 1.1,
-                        _ when tag.TagId.Contains("CurrentFreq", StringComparison.Ordinal) => 30.5,
+                        _ when tag.TagId.Contains("CurFreq", StringComparison.Ordinal) => tag.TagId.EndsWith("_9g", StringComparison.Ordinal) ? 0.0 : 30.5,
+                        _ when tag.TagId.Contains("CurAmps", StringComparison.Ordinal) => 5.0,
                         _ => 0.0
                     };
                     previewCore.PublishTag(new TagData(tag.ConnId, tag.Address, value));
@@ -545,11 +546,12 @@ public static partial class Program
             {
                 int valueControls = window.GetVisualDescendants().OfType<ValueDisplayControl>().Count();
                 int tankControls = window.GetVisualDescendants().OfType<TankControl>().Count();
+                int vesselControls = window.GetVisualDescendants().OfType<VesselControl>().Count();
                 int pumpControls = window.GetVisualDescendants().OfType<PumpControl>().Count();
                 int statePanels = window.GetVisualDescendants().OfType<ContentPresenter>()
                     .Count(p => p.DataContext is StatePanelWidgetViewModel);
-                if (valueControls != 48 || tankControls != 20 || pumpControls != 3 || statePanels != 3)
-                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/48, Tank={tankControls}/20, Pump={pumpControls}/3, StatePanel={statePanels}/3");
+                if (valueControls != 48 || tankControls != 8 || vesselControls != 19 || pumpControls != 3 || statePanels != 3)
+                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/48, Tank={tankControls}/8, Vessel={vesselControls}/19, Pump={pumpControls}/3, StatePanel={statePanels}/3");
                 var regulatorFrame = window.GetVisualDescendants().OfType<ContentPresenter>()
                     .Where(p => p.DataContext is StatePanelWidgetViewModel vm && vm.TypedConfig.Position.PixelWidth == 118)
                     .SelectMany(p => p.GetVisualDescendants()).OfType<Border>().FirstOrDefault();

@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using Avalonia;
 using Avalonia.Threading;
 using AvaloniaApplication1.Controls.Primitives;
 using AvaloniaApplication1.Models;
@@ -90,6 +91,12 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public int Rotation => TypedConfig.Rotation;
         public string DisplayStyle => TypedConfig.DisplayStyle;
         public bool IsCompactDisplay => string.Equals(TypedConfig.DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase);
+        public bool IsNativeStyle => string.Equals(TypedConfig.DisplayStyle, "NativeHorizontal", StringComparison.OrdinalIgnoreCase);
+        public Thickness ChromePadding => IsNativeStyle ? new Thickness(0) : new Thickness(2);
+        public Thickness InstrumentMargin => IsNativeStyle ? new Thickness(0) : new Thickness(2);
+        public string NativeTelemetryText => ActualFrequency > 0.5
+            ? $"{ActualFrequency:F1} {FrequencyUnit}\n{ActualCurrent:F1} A"
+            : string.Empty;
         public string FrequencyUnit => string.IsNullOrEmpty(TypedConfig.FrequencyUnit) ? "Hz" : TypedConfig.FrequencyUnit;
         public double MinFrequency => TypedConfig.MinFrequency;
         public double MaxFrequency => TypedConfig.MaxFrequency > TypedConfig.MinFrequency ? TypedConfig.MaxFrequency : 50.0;
@@ -274,8 +281,9 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 EquipmentOperationalState.Fault => "FAULT",
                 EquipmentOperationalState.Transit => IsCommandOn ? "STARTING" : "STOPPING",
                 EquipmentOperationalState.Running => IsVfdMode ? FrequencyText : "RUNNING",
-                _ => IsCompactDisplay ? string.Empty : "STOPPED"
+                _ => IsCompactDisplay || IsNativeStyle ? string.Empty : "STOPPED"
             };
+            OnPropertyChanged(nameof(NativeTelemetryText));
 
             var isIndustrialGray = string.Equals(
                 Avalonia.Application.Current?.ActualThemeVariant?.Key?.ToString(),
@@ -465,6 +473,9 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 OnPropertyChanged(nameof(IsVfdMode));
                 OnPropertyChanged(nameof(DisplayStyle));
                 OnPropertyChanged(nameof(IsCompactDisplay));
+                OnPropertyChanged(nameof(IsNativeStyle));
+                OnPropertyChanged(nameof(ChromePadding));
+                OnPropertyChanged(nameof(InstrumentMargin));
                 OnPropertyChanged(nameof(HasModeSource));
                 OnPropertyChanged(nameof(HasFeedbackSource));
                 OnPropertyChanged(nameof(HasSetpointSource));

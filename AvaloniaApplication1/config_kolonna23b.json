@@ -2157,8 +2157,8 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 23.3,
-          "Col": 34.2,
+          "Row": 27.5,
+          "Col": 33.8,
           "SizeX": 60,
           "SizeY": 44,
           "PixelWidth": 599.0,
@@ -2192,8 +2192,8 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 61.8,
-          "Col": 76.8,
+          "Row": 66.0,
+          "Col": 76.4,
           "SizeX": 12,
           "SizeY": 4,
           "PixelWidth": 118.0,
@@ -2227,8 +2227,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 27.2,
-          "Col": 33.8,
+          "Row": 31.4,
+          "Col": 33.4,
           "SizeX": 27,
           "SizeY": 2,
           "PixelWidth": 270.0,
@@ -2251,7 +2251,7 @@
       },
       {
         "Id": "ae12819f-822f-5ff6-bea9-956211d0d278",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2260,35 +2260,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 35.0,
-          "Col": 76.4,
+          "Row": 39.2,
+          "Col": 76.0,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 38.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapTop",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "e96aef30-f82e-562c-aa39-e185b49ca55a",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2297,35 +2292,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 76.4,
+          "Row": 59.2,
+          "Col": 76.0,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 32.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapBottom",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "b99dde78-4aac-5adc-9ea8-11b4015c5fbb",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2334,25 +2324,24 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 38.8,
-          "Col": 76.2,
+          "Row": 43.0,
+          "Col": 75.8,
           "SizeX": 6,
           "SizeY": 17,
           "PixelWidth": 56.0,
           "PixelHeight": 162.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "2.8,0;2.8,16.2",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": false,
-        "Thickness": 56.0,
+        "VesselStyle": "Cylinder",
+        "Text": "23e",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "None",
         "EndFitting": "None"
       },
@@ -2367,8 +2356,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.6,
-          "Col": 74.9,
+          "Row": 40.8,
+          "Col": 74.5,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 15.0,
@@ -2400,8 +2389,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 74.8,
+          "Row": 59.2,
+          "Col": 74.4,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 15.0,
@@ -2424,7 +2413,7 @@
       },
       {
         "Id": "399f4ec5-b90d-579e-a686-a1dd3f014f6b",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2433,31 +2422,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 8.2,
-          "Col": 54.4,
+          "Row": 12.4,
+          "Col": 54.0,
           "SizeX": 15,
           "SizeY": 15,
           "PixelWidth": 143.0,
           "PixelHeight": 150.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "7.15,0;7.15,15",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": true,
-        "Thickness": 143.0,
+        "VesselStyle": "Cylinder",
+        "Text": "23б",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "Flange",
         "EndFitting": "None"
       },
       {
         "Id": "708523cc-059d-5679-a319-c4a471e24a73",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2466,31 +2454,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 23.2,
-          "Col": 54.4,
+          "Row": 27.4,
+          "Col": 54.0,
           "SizeX": 15,
           "SizeY": 13,
           "PixelWidth": 143.0,
           "PixelHeight": 122.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "7.15,0;7.15,12.2",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": false,
-        "Thickness": 143.0,
+        "VesselStyle": "Cylinder",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "None",
         "EndFitting": "None"
       },
       {
         "Id": "f55816c1-8149-596f-85eb-78de0a57744a",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2499,25 +2486,24 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 35.4,
-          "Col": 54.4,
+          "Row": 39.6,
+          "Col": 54.0,
           "SizeX": 15,
           "SizeY": 28,
           "PixelWidth": 143.0,
           "PixelHeight": 278.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "7.15,0;7.15,27.8",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": true,
-        "Thickness": 143.0,
+        "VesselStyle": "Cylinder",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "None",
         "EndFitting": "Flange"
       },
@@ -2532,8 +2518,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 43.9,
-          "Col": 55.5,
+          "Row": 48.1,
+          "Col": 55.1,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -2564,8 +2550,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 68.4,
+          "Row": 59.2,
+          "Col": 68.0,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 15.0,
@@ -2597,8 +2583,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.6,
-          "Col": 68.4,
+          "Row": 40.8,
+          "Col": 68.0,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 15.0,
@@ -2630,8 +2616,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 69.8,
+          "Row": 59.2,
+          "Col": 69.4,
           "SizeX": 5,
           "SizeY": 3,
           "PixelWidth": 50.0,
@@ -2663,8 +2649,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.6,
-          "Col": 69.9,
+          "Row": 40.8,
+          "Col": 69.5,
           "SizeX": 5,
           "SizeY": 3,
           "PixelWidth": 50.0,
@@ -2696,8 +2682,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 10.1,
-          "Col": 68.3,
+          "Row": 14.3,
+          "Col": 67.9,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 12.0,
@@ -2729,8 +2715,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 65.0,
-          "Col": 0.0,
+          "Row": 69.2,
+          "Col": -0.4,
           "SizeX": 16,
           "SizeY": 15,
           "PixelWidth": 157.0,
@@ -2758,7 +2744,7 @@
       },
       {
         "Id": "ba6828d3-c0a6-5248-83d9-125acb016466",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2767,31 +2753,26 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 37.2,
-          "Col": 3.8,
+          "Row": 41.4,
+          "Col": 3.4,
           "SizeX": 7,
           "SizeY": 17,
           "PixelWidth": 67.0,
           "PixelHeight": 168.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "Funnel",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "3c940806-9b54-515f-9f80-1bf589aacbe1",
@@ -2804,8 +2785,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.9,
-          "Col": 3.1,
+          "Row": 41.1,
+          "Col": 2.7,
           "SizeX": 8,
           "SizeY": 1,
           "PixelWidth": 80.0,
@@ -2828,7 +2809,7 @@
       },
       {
         "Id": "514d8799-1c8e-5c2c-9f66-5d732f7b23e7",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -2837,31 +2818,26 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 35.0,
-          "Col": 27.0,
+          "Row": 39.2,
+          "Col": 26.6,
           "SizeX": 11,
           "SizeY": 4,
           "PixelWidth": 105.0,
           "PixelHeight": 33.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Rectangular",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "Horizontal",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 90.0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "424d72a9-d7bc-53e6-b4eb-cc739faacb30",
@@ -2874,8 +2850,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 27.3,
-          "Col": 31.3,
+          "Row": 31.5,
+          "Col": 30.9,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -2907,8 +2883,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 30.0,
-          "Col": 31.4,
+          "Row": 34.2,
+          "Col": 31.0,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 17.0,
@@ -2940,8 +2916,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 33.8,
-          "Col": 31.0,
+          "Row": 38.0,
+          "Col": 30.6,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -2972,8 +2948,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 7.1,
-          "Col": 60.6,
+          "Row": 11.3,
+          "Col": 60.2,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 18.0,
@@ -3005,8 +2981,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 1.9,
-          "Col": 60.6,
+          "Row": 6.1,
+          "Col": 60.2,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -3038,8 +3014,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 1.8,
-          "Col": 63.4,
+          "Row": 6.0,
+          "Col": 63.0,
           "SizeX": 35,
           "SizeY": 2,
           "PixelWidth": 344.0,
@@ -3071,8 +3047,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 4.6,
-          "Col": 60.7,
+          "Row": 8.8,
+          "Col": 60.3,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 17.0,
@@ -3104,8 +3080,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 1.8,
-          "Col": 97.8,
+          "Row": 6.0,
+          "Col": 97.4,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -3137,8 +3113,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 4.5,
-          "Col": 99.0,
+          "Row": 8.7,
+          "Col": 98.6,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 18.0,
@@ -3170,8 +3146,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 8.9,
-          "Col": 94.8,
+          "Row": 13.1,
+          "Col": 94.4,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -3203,8 +3179,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 10.1,
-          "Col": 69.5,
+          "Row": 14.3,
+          "Col": 69.1,
           "SizeX": 17,
           "SizeY": 2,
           "PixelWidth": 167.0,
@@ -3236,8 +3212,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 40.0,
-          "Col": 81.4,
+          "Row": 44.2,
+          "Col": 81.0,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 20.0,
@@ -3260,7 +3236,7 @@
       },
       {
         "Id": "00ea9e5f-155d-57f3-bf4e-bfbff554d820",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -3269,31 +3245,26 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 37.2,
-          "Col": 15.0,
+          "Row": 41.4,
+          "Col": 14.6,
           "SizeX": 7,
           "SizeY": 17,
           "PixelWidth": 67.0,
           "PixelHeight": 168.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "Funnel",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "8614e4e3-b9df-55f8-a38a-ab7871612c65",
@@ -3306,8 +3277,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.8,
-          "Col": 14.3,
+          "Row": 41.0,
+          "Col": 13.9,
           "SizeX": 8,
           "SizeY": 1,
           "PixelWidth": 80.0,
@@ -3339,8 +3310,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 41.9,
-          "Col": 31.4,
+          "Row": 46.1,
+          "Col": 31.0,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 17.0,
@@ -3372,8 +3343,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 32.5,
-          "Col": 29.4,
+          "Row": 36.7,
+          "Col": 29.0,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 12.0,
@@ -3405,8 +3376,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 37.7,
-          "Col": 83.3,
+          "Row": 41.9,
+          "Col": 82.9,
           "SizeX": 3,
           "SizeY": 4,
           "PixelWidth": 30.0,
@@ -3454,8 +3425,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 37.3,
-          "Col": 38.1,
+          "Row": 41.5,
+          "Col": 37.7,
           "SizeX": 3,
           "SizeY": 4,
           "PixelWidth": 30.0,
@@ -3503,8 +3474,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 30.1,
-          "Col": 27.0,
+          "Row": 34.3,
+          "Col": 26.6,
           "SizeX": 3,
           "SizeY": 4,
           "PixelWidth": 30.0,
@@ -3552,8 +3523,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 7.8,
-          "Col": 85.7,
+          "Row": 12.0,
+          "Col": 85.3,
           "SizeX": 3,
           "SizeY": 4,
           "PixelWidth": 30.0,
@@ -3601,8 +3572,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 32.7,
-          "Col": 22.7,
+          "Row": 36.9,
+          "Col": 22.3,
           "SizeX": 3,
           "SizeY": 1,
           "PixelWidth": 27.0,
@@ -3621,7 +3592,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "1cc4407e-090e-584c-87fa-08d0c1fe2c43",
@@ -3634,8 +3605,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 30.9,
-          "Col": 23.1,
+          "Row": 35.1,
+          "Col": 22.7,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -3666,8 +3637,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 32.5,
-          "Col": 25.9,
+          "Row": 36.7,
+          "Col": 25.5,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 12.0,
@@ -3699,8 +3670,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 65.2,
-          "Col": 52.6,
+          "Row": 69.4,
+          "Col": 52.2,
           "SizeX": 16,
           "SizeY": 20,
           "PixelWidth": 155.0,
@@ -3737,8 +3708,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 59.4,
-          "Col": 14.0,
+          "Row": 63.6,
+          "Col": 13.6,
           "SizeX": 2,
           "SizeY": 5,
           "PixelWidth": 17.0,
@@ -3757,7 +3728,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "f0ab0589-a128-5073-8628-d3bb3b1d6aa8",
@@ -3770,8 +3741,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 37.9,
-          "Col": 15.8,
+          "Row": 42.1,
+          "Col": 15.4,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -3802,8 +3773,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 37.9,
-          "Col": 4.1,
+          "Row": 42.1,
+          "Col": 3.7,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -3834,8 +3805,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 85.6,
-          "Col": 30.0,
+          "Row": 89.8,
+          "Col": 29.6,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -3867,8 +3838,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 69.1,
-          "Col": -10.7,
+          "Row": 73.3,
+          "Col": -11.1,
           "SizeX": 2,
           "SizeY": 20,
           "PixelWidth": 17.0,
@@ -3900,8 +3871,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 86.7,
-          "Col": 18.2,
+          "Row": 90.9,
+          "Col": 17.8,
           "SizeX": 3,
           "SizeY": 1,
           "PixelWidth": 27.0,
@@ -3920,7 +3891,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "007f1460-2c01-5711-9f9e-7fa1b28058b8",
@@ -3933,8 +3904,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 63.1,
-          "Col": 60.4,
+          "Row": 67.3,
+          "Col": 60.0,
           "SizeX": 2,
           "SizeY": 5,
           "PixelWidth": 17.0,
@@ -3966,8 +3937,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 65.4,
-          "Col": 63.2,
+          "Row": 69.6,
+          "Col": 62.8,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 17.0,
@@ -3986,7 +3957,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "718673b7-9633-535e-9395-32f9849e867b",
@@ -3999,8 +3970,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 63.7,
-          "Col": 62.6,
+          "Row": 67.9,
+          "Col": 62.2,
           "SizeX": 12,
           "SizeY": 3,
           "PixelWidth": 120.0,
@@ -4031,8 +4002,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 24.3,
-          "Col": 30.0,
+          "Row": 28.5,
+          "Col": 29.6,
           "SizeX": 6,
           "SizeY": 2,
           "PixelWidth": 53.0,
@@ -4051,7 +4022,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "e0730830-1bfe-5665-a830-7caf7041cdff",
@@ -4064,8 +4035,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 91.9,
-          "Col": 18.2,
+          "Row": 96.1,
+          "Col": 17.8,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 40.0,
@@ -4096,8 +4067,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 71.3,
-          "Col": 1.5,
+          "Row": 75.5,
+          "Col": 1.1,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -4128,8 +4099,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 75.1,
-          "Col": 53.8,
+          "Row": 79.3,
+          "Col": 53.4,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -4160,8 +4131,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 39.9,
-          "Col": 90.8,
+          "Row": 44.1,
+          "Col": 90.4,
           "SizeX": 17,
           "SizeY": 3,
           "PixelWidth": 168.0,
@@ -4192,8 +4163,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 64.9,
-          "Col": 14.6,
+          "Row": 69.1,
+          "Col": 14.2,
           "SizeX": 16,
           "SizeY": 15,
           "PixelWidth": 157.0,
@@ -4230,8 +4201,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 79.0,
-          "Col": 20.2,
+          "Row": 83.2,
+          "Col": 19.8,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -4263,8 +4234,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 79.0,
-          "Col": 6.9,
+          "Row": 83.2,
+          "Col": 6.5,
           "SizeX": 14,
           "SizeY": 3,
           "PixelWidth": 136.0,
@@ -4296,8 +4267,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 71.6,
-          "Col": 16.2,
+          "Row": 75.8,
+          "Col": 15.8,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -4328,8 +4299,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 49.0,
-          "Col": 98.0,
+          "Row": 53.2,
+          "Col": 97.6,
           "SizeX": 16,
           "SizeY": 14,
           "PixelWidth": 156.0,
@@ -4366,8 +4337,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 49.0,
-          "Col": 113.1,
+          "Row": 53.2,
+          "Col": 112.7,
           "SizeX": 16,
           "SizeY": 14,
           "PixelWidth": 158.0,
@@ -4404,8 +4375,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 63.3,
-          "Col": 119.1,
+          "Row": 67.5,
+          "Col": 118.7,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -4437,8 +4408,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 56.2,
-          "Col": 101.1,
+          "Row": 60.4,
+          "Col": 100.7,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -4469,8 +4440,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.5,
-          "Col": 115.5,
+          "Row": 59.7,
+          "Col": 115.1,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -4501,8 +4472,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 45.3,
-          "Col": 61.0,
+          "Row": 49.5,
+          "Col": 60.6,
           "SizeX": 6,
           "SizeY": 13,
           "PixelWidth": 58.0,
@@ -4539,8 +4510,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 17.6,
-          "Col": 55.5,
+          "Row": 21.8,
+          "Col": 55.1,
           "SizeX": 13,
           "SizeY": 3,
           "PixelWidth": 128.0,
@@ -4571,8 +4542,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 69.0,
-          "Col": 48.5,
+          "Row": 73.2,
+          "Col": 48.1,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4603,8 +4574,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 58.0,
-          "Col": 58.0,
+          "Row": 62.2,
+          "Col": 57.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 80.0,
@@ -4635,8 +4606,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 9.2,
-          "Col": 58.2,
+          "Row": 13.4,
+          "Col": 57.8,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4667,8 +4638,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 3.4,
-          "Col": 52.3,
+          "Row": 7.6,
+          "Col": 51.9,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4699,8 +4670,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 6.0,
-          "Col": 77.2,
+          "Row": 10.2,
+          "Col": 76.8,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4731,8 +4702,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 61.5,
-          "Col": 4.0,
+          "Row": 65.7,
+          "Col": 3.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4763,8 +4734,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 61.5,
-          "Col": 18.4,
+          "Row": 65.7,
+          "Col": 18.0,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4795,8 +4766,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 62.1,
-          "Col": 102.0,
+          "Row": 66.3,
+          "Col": 101.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4827,8 +4798,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 62.1,
-          "Col": 117.7,
+          "Row": 66.3,
+          "Col": 117.3,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4859,8 +4830,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 73.7,
-          "Col": 48.6,
+          "Row": 77.9,
+          "Col": 48.2,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4891,8 +4862,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 46.0,
-          "Col": 52.1,
+          "Row": 50.2,
+          "Col": 51.7,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4923,8 +4894,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 32.1,
-          "Col": 3.5,
+          "Row": 36.3,
+          "Col": 3.1,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4955,8 +4926,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 32.1,
-          "Col": 14.4,
+          "Row": 36.3,
+          "Col": 14.0,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -4987,8 +4958,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 30.1,
-          "Col": 86.8,
+          "Row": 34.3,
+          "Col": 86.4,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -5019,8 +4990,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 3.7,
-          "Col": 63.0,
+          "Row": 7.9,
+          "Col": 62.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -5051,8 +5022,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 16.0,
-          "Col": 75.0,
+          "Row": 20.2,
+          "Col": 74.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 80.0,
@@ -5074,7 +5045,7 @@
       },
       {
         "Id": "288d4b54-2f14-5d15-822e-cf482308b3f4",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5083,31 +5054,26 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 0.7,
-          "Col": 92.9,
+          "Row": 4.9,
+          "Col": 92.5,
           "SizeX": 9,
           "SizeY": 5,
           "PixelWidth": 88.0,
           "PixelHeight": 50.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Rectangular",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "Horizontal",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0.0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "f93e9221-bc38-537a-85d1-2f8bd5fb24df",
@@ -5120,8 +5086,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 2.3,
-          "Col": 96.3,
+          "Row": 6.5,
+          "Col": 95.9,
           "SizeX": 3,
           "SizeY": 3,
           "PixelWidth": 30.0,
@@ -5152,8 +5118,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 10.1,
-          "Col": 88.6,
+          "Row": 14.3,
+          "Col": 88.2,
           "SizeX": 8,
           "SizeY": 2,
           "PixelWidth": 75.0,
@@ -5185,8 +5151,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 5.7,
-          "Col": 96.0,
+          "Row": 9.9,
+          "Col": 95.6,
           "SizeX": 2,
           "SizeY": 5,
           "PixelWidth": 17.0,
@@ -5209,7 +5175,7 @@
       },
       {
         "Id": "7be101a4-d8f3-525e-a92e-40c7238c3d0a",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5218,35 +5184,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 35.0,
-          "Col": 76.4,
+          "Row": 39.2,
+          "Col": 76.0,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 38.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapTop",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "a1329e1e-fe8e-5aae-a917-1a251b337c7d",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5255,35 +5216,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 76.4,
+          "Row": 59.2,
+          "Col": 76.0,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 32.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapBottom",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "dd59e198-576d-51c2-89dd-585133a308c6",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5292,31 +5248,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 38.8,
-          "Col": 76.2,
+          "Row": 43.0,
+          "Col": 75.8,
           "SizeX": 6,
           "SizeY": 17,
           "PixelWidth": 56.0,
           "PixelHeight": 162.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "2.8,0;2.8,16.2",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": false,
-        "Thickness": 56.0,
+        "VesselStyle": "Cylinder",
+        "Text": "23e",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "None",
         "EndFitting": "None"
       },
       {
         "Id": "2b87b001-b1c4-57b1-9eb7-625b525e217b",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5325,35 +5280,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 35.0,
-          "Col": 76.4,
+          "Row": 39.2,
+          "Col": 76.0,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 38.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapTop",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "e984fe9c-a9f4-543d-812e-9c20df465f2c",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5362,35 +5312,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 76.4,
+          "Row": 59.2,
+          "Col": 76.0,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 32.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapBottom",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "15dbb207-f893-5799-9dbd-dcdd168ec016",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5399,25 +5344,24 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 38.8,
-          "Col": 76.2,
+          "Row": 43.0,
+          "Col": 75.8,
           "SizeX": 6,
           "SizeY": 17,
           "PixelWidth": 56.0,
           "PixelHeight": 162.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "2.8,0;2.8,16.2",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": false,
-        "Thickness": 56.0,
+        "VesselStyle": "Cylinder",
+        "Text": "23e",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "None",
         "EndFitting": "None"
       },
@@ -5432,8 +5376,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.7,
-          "Col": 53.1,
+          "Row": 40.9,
+          "Col": 52.7,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 16.0,
@@ -5465,8 +5409,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.1,
-          "Col": 53.3,
+          "Row": 59.3,
+          "Col": 52.9,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 14.0,
@@ -5498,8 +5442,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.1,
-          "Col": 46.9,
+          "Row": 59.3,
+          "Col": 46.5,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 14.0,
@@ -5531,8 +5475,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.7,
-          "Col": 46.7,
+          "Row": 40.9,
+          "Col": 46.3,
           "SizeX": 2,
           "SizeY": 3,
           "PixelWidth": 14.0,
@@ -5564,8 +5508,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.1,
-          "Col": 48.3,
+          "Row": 59.3,
+          "Col": 47.9,
           "SizeX": 5,
           "SizeY": 3,
           "PixelWidth": 50.0,
@@ -5597,8 +5541,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 36.7,
-          "Col": 48.1,
+          "Row": 40.9,
+          "Col": 47.7,
           "SizeX": 5,
           "SizeY": 3,
           "PixelWidth": 50.0,
@@ -5630,8 +5574,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 39.5,
-          "Col": 41.0,
+          "Row": 43.7,
+          "Col": 40.6,
           "SizeX": 3,
           "SizeY": 2,
           "PixelWidth": 22.0,
@@ -5654,7 +5598,7 @@
       },
       {
         "Id": "cea0553d-0001-57aa-8ee4-82f87982bc54",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5663,35 +5607,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 35.0,
-          "Col": 43.0,
+          "Row": 39.2,
+          "Col": 42.6,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 38.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapTop",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "2fa6ccb4-bb5c-5fde-8d70-717e7f759088",
-        "Type": "Tank",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5700,35 +5639,30 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 55.0,
-          "Col": 43.0,
+          "Row": 59.2,
+          "Col": 42.6,
           "SizeX": 6,
           "SizeY": 4,
           "PixelWidth": 52.0,
           "PixelHeight": 32.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "Format": "{0:F1} %",
-        "MinValue": 0,
-        "MaxValue": 100,
-        "AlarmHigh": 90,
-        "AlarmLow": 10,
-        "ShowAlarmMarkers": false,
-        "ShowValue": false,
-        "VesselStyle": "Cylindrical",
-        "ValueColor": "#FF009CFF",
-        "ValueFontSize": 0,
-        "LabelInside": false
+        "VesselStyle": "CapBottom",
+        "Text": "",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
+        "StartFitting": "None",
+        "EndFitting": "None"
       },
       {
         "Id": "c26e9a68-7e34-51f1-96cd-19ee18edbe08",
-        "Type": "Pipe",
+        "Type": "Vessel",
         "Title": "",
         "Source": {
           "TagId": null,
@@ -5737,25 +5671,24 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 38.8,
-          "Col": 42.8,
+          "Row": 43.0,
+          "Col": 42.4,
           "SizeX": 6,
           "SizeY": 17,
           "PixelWidth": 56.0,
           "PixelHeight": 162.0
         },
-        "FontSize": 0,
+        "FontSize": 14,
         "AutoScaleText": true,
         "ShowTitle": false,
         "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "2.8,0;2.8,16.2",
-        "ActiveColor": "#FF067DB0",
-        "InactiveColor": "#FF8A9BAD",
-        "ShowFlanges": false,
-        "Thickness": 56.0,
+        "VesselStyle": "Cylinder",
+        "Text": "23e /1",
+        "TextColor": "#FF263238",
+        "Rotation": 0,
         "StartFitting": "None",
         "EndFitting": "None"
       },
@@ -5770,8 +5703,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 72.0,
-          "Col": 42.4,
+          "Row": 76.2,
+          "Col": 42.0,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 40.0,
@@ -5802,8 +5735,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 39.9,
-          "Col": 86.2,
+          "Row": 44.1,
+          "Col": 85.8,
           "SizeX": 2,
           "SizeY": 2,
           "PixelWidth": 20.0,
@@ -5835,8 +5768,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 43.2,
-          "Col": 35.4,
+          "Row": 47.4,
+          "Col": 35.0,
           "SizeX": 7,
           "SizeY": 2,
           "PixelWidth": 66.0,
@@ -5855,7 +5788,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "e24e6101-8c46-54b8-aa58-be36137d1e40",
@@ -5868,8 +5801,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 43.5,
-          "Col": 82.5,
+          "Row": 47.7,
+          "Col": 82.1,
           "SizeX": 7,
           "SizeY": 2,
           "PixelWidth": 66.0,
@@ -5882,13 +5815,13 @@
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "0,0.7;6.6,0.7",
+        "PipePoints": "6.6,0.7;0,0.7",
         "ActiveColor": "#FF37474F",
         "InactiveColor": "#FF37474F",
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "6802590b-5a37-50c2-8b13-6cc9097c3924",
@@ -5901,8 +5834,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 88.0,
-          "Col": 16.0,
+          "Row": 92.2,
+          "Col": 15.6,
           "SizeX": 7,
           "SizeY": 3,
           "PixelWidth": 65.0,
@@ -5934,8 +5867,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 79.0,
-          "Col": 6.9,
+          "Row": 83.2,
+          "Col": 6.5,
           "SizeX": 14,
           "SizeY": 3,
           "PixelWidth": 136.0,
@@ -5967,8 +5900,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 81.6,
-          "Col": 16.0,
+          "Row": 85.8,
+          "Col": 15.6,
           "SizeX": 2,
           "SizeY": 8,
           "PixelWidth": 18.0,
@@ -6000,8 +5933,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 43.3,
-          "Col": 31.3,
+          "Row": 47.5,
+          "Col": 30.9,
           "SizeX": 2,
           "SizeY": 44,
           "PixelWidth": 18.0,
@@ -6033,8 +5966,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 69.6,
-          "Col": 30.1,
+          "Row": 73.8,
+          "Col": 29.7,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -6065,8 +5998,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 12.0,
-          "Col": 71.6,
+          "Row": 16.2,
+          "Col": 71.2,
           "SizeX": 7,
           "SizeY": 2,
           "PixelWidth": 66.0,
@@ -6079,13 +6012,13 @@
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
-        "PipePoints": "0,0.7;6.6,0.7",
+        "PipePoints": "6.6,0.7;0,0.7",
         "ActiveColor": "#FF37474F",
         "InactiveColor": "#FF37474F",
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "ce1d1ec2-7f42-50e7-ac3f-75316f64821e",
@@ -6098,8 +6031,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 84.0,
-          "Col": 8.0,
+          "Row": 88.2,
+          "Col": 7.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 80.0,
@@ -6130,8 +6063,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 39.5,
-          "Col": 36.1,
+          "Row": 43.7,
+          "Col": 35.7,
           "SizeX": 3,
           "SizeY": 2,
           "PixelWidth": 21.0,
@@ -6163,8 +6096,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 42.2,
-          "Col": 83.4,
+          "Row": 46.4,
+          "Col": 83.0,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 40.0,
@@ -6195,8 +6128,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 41.5,
-          "Col": 37.3,
+          "Row": 45.7,
+          "Col": 36.9,
           "SizeX": 6,
           "SizeY": 3,
           "PixelWidth": 56.0,
@@ -6227,12 +6160,12 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 83.9,
-          "Col": 65.5,
+          "Row": 84.8,
+          "Col": 65.1,
           "SizeX": 8,
-          "SizeY": 7,
+          "SizeY": 10,
           "PixelWidth": 79.0,
-          "PixelHeight": 63.0
+          "PixelHeight": 96
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6246,7 +6179,7 @@
         "ControlWindowWidth": 420,
         "ControlWindowHeight": 640,
         "ShowStatusText": false,
-        "DisplayStyle": "Compact",
+        "DisplayStyle": "NativeHorizontal",
         "ControlMode": "CombinedVfd",
         "ModeSource": {
           "TagId": "P9b_MODE_FQ",
@@ -6339,8 +6272,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 82.5,
-          "Col": 73.3,
+          "Row": 86.7,
+          "Col": 72.9,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -6372,8 +6305,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 88.3,
-          "Col": 61.5,
+          "Row": 92.5,
+          "Col": 61.1,
           "SizeX": 3,
           "SizeY": 1,
           "PixelWidth": 27.0,
@@ -6392,7 +6325,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "c17f1ef1-a1aa-54a5-9488-d60c62d54e90",
@@ -6405,8 +6338,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 89.7,
-          "Col": 63.5,
+          "Row": 93.9,
+          "Col": 63.1,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -6437,8 +6370,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 89.6,
-          "Col": 59.4,
+          "Row": 93.8,
+          "Col": 59.0,
           "SizeX": 7,
           "SizeY": 3,
           "PixelWidth": 65.0,
@@ -6470,12 +6403,12 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 88.5,
-          "Col": 73.8,
+          "Row": 89.4,
+          "Col": 73.4,
           "SizeX": 8,
-          "SizeY": 7,
+          "SizeY": 10,
           "PixelWidth": 79.0,
-          "PixelHeight": 63.0
+          "PixelHeight": 96
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6489,7 +6422,7 @@
         "ControlWindowWidth": 420,
         "ControlWindowHeight": 640,
         "ShowStatusText": false,
-        "DisplayStyle": "Compact",
+        "DisplayStyle": "NativeHorizontal",
         "ControlMode": "CombinedVfd",
         "ModeSource": {
           "TagId": "P9g_MODE_FQ",
@@ -6582,8 +6515,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 87.2,
-          "Col": 81.6,
+          "Row": 91.4,
+          "Col": 81.2,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -6615,8 +6548,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 94.0,
-          "Col": 71.0,
+          "Row": 98.2,
+          "Col": 70.6,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -6647,8 +6580,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 90.8,
-          "Col": 60.9,
+          "Row": 95.0,
+          "Col": 60.5,
           "SizeX": 14,
           "SizeY": 2,
           "PixelWidth": 136.0,
@@ -6680,8 +6613,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 82.7,
-          "Col": 59.4,
+          "Row": 86.9,
+          "Col": 59.0,
           "SizeX": 2,
           "SizeY": 9,
           "PixelWidth": 18.0,
@@ -6713,8 +6646,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 86.1,
-          "Col": 60.8,
+          "Row": 90.3,
+          "Col": 60.4,
           "SizeX": 5,
           "SizeY": 2,
           "PixelWidth": 48.0,
@@ -6746,8 +6679,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 93.0,
-          "Col": 66.0,
+          "Row": 97.2,
+          "Col": 65.6,
           "SizeX": 3,
           "SizeY": 1,
           "PixelWidth": 30.0,
@@ -6766,7 +6699,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "c6af4ecd-43db-5a58-b126-9b65f1c6a3b6",
@@ -6779,8 +6712,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 76.2,
-          "Col": 82.9,
+          "Row": 80.4,
+          "Col": 82.5,
           "SizeX": 2,
           "SizeY": 13,
           "PixelWidth": 18.0,
@@ -6812,8 +6745,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 74.9,
-          "Col": 74.5,
+          "Row": 79.1,
+          "Col": 74.1,
           "SizeX": 4,
           "SizeY": 3,
           "PixelWidth": 32.0,
@@ -6845,8 +6778,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 76.5,
-          "Col": 74.6,
+          "Row": 80.7,
+          "Col": 74.2,
           "SizeX": 2,
           "SizeY": 8,
           "PixelWidth": 18.0,
@@ -6878,8 +6811,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 74.8,
-          "Col": 76.3,
+          "Row": 79.0,
+          "Col": 75.9,
           "SizeX": 21,
           "SizeY": 2,
           "PixelWidth": 207.0,
@@ -6911,8 +6844,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 51.0,
-          "Col": 136.0,
+          "Row": 55.2,
+          "Col": 135.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 80.0,
@@ -6943,8 +6876,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 82.2,
-          "Col": 80.4,
+          "Row": 86.4,
+          "Col": 80.0,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -6975,8 +6908,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 76.0,
-          "Col": 71.0,
+          "Row": 80.2,
+          "Col": 70.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 80.0,
@@ -7007,8 +6940,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 73.8,
-          "Col": 88.2,
+          "Row": 78.0,
+          "Col": 87.8,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -7039,8 +6972,8 @@
           "DataType": ""
         },
         "Position": {
-          "Row": 72.6,
-          "Col": 81.2,
+          "Row": 76.8,
+          "Col": 80.8,
           "SizeX": 6,
           "SizeY": 2,
           "PixelWidth": 53.0,
@@ -7059,7 +6992,7 @@
         "ShowFlanges": false,
         "Thickness": 2,
         "StartFitting": "None",
-        "EndFitting": "None"
+        "EndFitting": "Arrow"
       },
       {
         "Id": "3dfb2992-0a6e-5427-bdc0-cca747904513",
@@ -7072,8 +7005,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 19.5,
-          "Col": 93.3,
+          "Row": 23.7,
+          "Col": 92.9,
           "SizeX": 11,
           "SizeY": 4,
           "PixelWidth": 108.0,
@@ -7104,8 +7037,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 24.0,
-          "Col": 26.0,
+          "Row": 28.2,
+          "Col": 25.6,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -7136,12 +7069,12 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 87.0,
-          "Col": 22.4,
+          "Row": 87.9,
+          "Col": 22.0,
           "SizeX": 8,
-          "SizeY": 7,
+          "SizeY": 10,
           "PixelWidth": 79.0,
-          "PixelHeight": 63.0
+          "PixelHeight": 96
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -7155,7 +7088,7 @@
         "ControlWindowWidth": 420,
         "ControlWindowHeight": 640,
         "ShowStatusText": false,
-        "DisplayStyle": "Compact",
+        "DisplayStyle": "NativeHorizontal",
         "ControlMode": "CombinedVfd",
         "ModeSource": {
           "TagId": "P18g_MODE_FQ",
@@ -7248,8 +7181,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 39.0,
-          "Col": 18.2,
+          "Row": 43.2,
+          "Col": 17.8,
           "SizeX": 4,
           "SizeY": 10,
           "PixelWidth": 34.0,
@@ -7286,8 +7219,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 38.8,
-          "Col": 6.7,
+          "Row": 43.0,
+          "Col": 6.3,
           "SizeX": 4,
           "SizeY": 10,
           "PixelWidth": 34.0,
@@ -7324,8 +7257,8 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 62.4,
-          "Col": 77.7,
+          "Row": 66.6,
+          "Col": 77.3,
           "SizeX": 10,
           "SizeY": 3,
           "PixelWidth": 100.0,
@@ -7641,8 +7574,8 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 9.8,
-          "Col": 46.2,
+          "Row": 14.0,
+          "Col": 45.8,
           "SizeX": 7,
           "SizeY": 5,
           "PixelWidth": 64.0,
@@ -7897,8 +7830,8 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 35.6,
-          "Col": 23.2,
+          "Row": 39.8,
+          "Col": 22.8,
           "SizeX": 9,
           "SizeY": 4,
           "PixelWidth": 88.0,
@@ -8062,8 +7995,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 29.7,
-          "Col": 37.4,
+          "Row": 33.9,
+          "Col": 37.0,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,
@@ -8094,8 +8027,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 35.9,
-          "Col": 57.1,
+          "Row": 40.1,
+          "Col": 56.7,
           "SizeX": 10,
           "SizeY": 4,
           "PixelWidth": 94.0,
@@ -8126,8 +8059,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 40.1,
-          "Col": 57.0,
+          "Row": 44.3,
+          "Col": 56.6,
           "SizeX": 10,
           "SizeY": 4,
           "PixelWidth": 96.0,
@@ -8158,8 +8091,8 @@
           "DataType": "Bool"
         },
         "Position": {
-          "Row": 32.1,
-          "Col": 45.2,
+          "Row": 36.3,
+          "Col": 44.8,
           "SizeX": 46,
           "SizeY": 3,
           "PixelWidth": 455.0,
@@ -8193,8 +8126,8 @@
           "DataType": "Float32"
         },
         "Position": {
-          "Row": 25.3,
-          "Col": 58.1,
+          "Row": 29.5,
+          "Col": 57.7,
           "SizeX": 8,
           "SizeY": 4,
           "PixelWidth": 74.0,

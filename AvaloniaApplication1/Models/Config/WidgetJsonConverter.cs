@@ -35,6 +35,7 @@ namespace AvaloniaApplication1.Models.Config
                 "RealTimeTrend" => DeserializeTrendConfig(doc.RootElement.GetRawText(), deserializeOptions),
                 "Pipe" => JsonSerializer.Deserialize<PipeConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "Valve" => JsonSerializer.Deserialize<ValveConfig>(doc.RootElement.GetRawText(), deserializeOptions),
+                "Vessel" => JsonSerializer.Deserialize<VesselConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "Tank" => JsonSerializer.Deserialize<TankConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "Pump" => JsonSerializer.Deserialize<PumpConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "HeatExchanger" => JsonSerializer.Deserialize<HeatExchangerConfig>(doc.RootElement.GetRawText(), deserializeOptions),

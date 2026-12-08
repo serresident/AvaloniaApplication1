@@ -288,6 +288,17 @@ namespace AvaloniaApplication1.Models.Config
         public double LabelOffset { get; set; } = 0;
     }
 
+    public class VesselConfig : WidgetConfig
+    {
+        public VesselConfig() { Type = "Vessel"; }
+        public string VesselStyle { get; set; } = "Cylinder"; // Cylinder | Horizontal | Funnel | CapTop | CapBottom
+        public string Text { get; set; } = string.Empty;
+        public string TextColor { get; set; } = "#FF263238";
+        public double Rotation { get; set; } = 0;
+        public string StartFitting { get; set; } = "None";
+        public string EndFitting { get; set; } = "None";
+    }
+
     public class TankConfig : WidgetConfig
     {
         public TankConfig() { Type = "Tank"; }

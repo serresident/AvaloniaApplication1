@@ -69,7 +69,8 @@
                      <ItemsControl.DataTemplates>
                       <!-- ValueDisplay -->
                       <DataTemplate DataType="{x:Type vmWidgets:ValueDisplayViewModel}">
-                          <canvasOverlays:WidgetChrome CardPadding="4,2">
+                          <canvasOverlays:WidgetChrome CardPadding="{Binding ChromePadding}"
+                                                       NativeChrome="{Binding IsCompactLayout}">
                               <scada:ValueDisplayControl Title="{Binding Title}"
                                                          ShowTitle="{Binding ShowTitle}"
                                                          DisplayValue="{Binding DisplayValue}"
@@ -425,14 +426,28 @@
                            </Grid>
                        </DataTemplate>
 
+                       <!-- Vessel (колонна / теплообменник / ёмкость / днище) -->
+                       <DataTemplate DataType="{x:Type vmWidgets:VesselWidgetViewModel}">
+                           <canvasOverlays:WidgetChrome CardPadding="0" NativeChrome="True">
+                               <scada:VesselControl VesselStyle="{Binding VesselStyle}"
+                                                    Text="{Binding Text}"
+                                                    TextBrush="{Binding TextColor, Converter={StaticResource HexToBrush}}"
+                                                    FontSize="{Binding VesselFontSize}"
+                                                    Rotation="{Binding Rotation}"
+                                                    StartFitting="{Binding StartFitting}"
+                                                    EndFitting="{Binding EndFitting}" />
+                           </canvasOverlays:WidgetChrome>
+                       </DataTemplate>
+
                        <!-- Tank (Бак / Резервуар) -->
                        <DataTemplate DataType="{x:Type vmWidgets:TankWidgetViewModel}">
-                           <canvasOverlays:WidgetChrome CardPadding="2">
+                           <canvasOverlays:WidgetChrome CardPadding="{Binding ChromePadding}"
+                                                        NativeChrome="{Binding IsNativeInstrument}">
                                <Grid RowDefinitions="Auto,*,Auto">
                                    <Viewbox Grid.Row="0" MaxHeight="13" Stretch="Uniform" HorizontalAlignment="Center" IsVisible="{Binding ShowTitle}">
                                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" HorizontalAlignment="Center" />
                                    </Viewbox>
-                                   <scada:TankControl Grid.Row="1" Margin="4,2"
+                                   <scada:TankControl Grid.Row="1" Margin="{Binding InstrumentMargin}"
                                                       Level="{Binding CurrentLevel}"
                                                       MinValue="{Binding MinValue}"
                                                       MaxValue="{Binding MaxValue}"
@@ -453,12 +468,13 @@
 
                        <!-- Pump (Насос) -->
                        <DataTemplate DataType="{x:Type vmWidgets:PumpWidgetViewModel}">
-                           <canvasOverlays:WidgetChrome CardPadding="2">
+                           <canvasOverlays:WidgetChrome CardPadding="{Binding ChromePadding}"
+                                                        NativeChrome="{Binding IsNativeStyle}">
                                <Button Command="{Binding OpenControlPopupCommand}"
                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                        Background="Transparent" BorderThickness="0" Padding="0">
-                                   <Grid RowDefinitions="*,Auto" Margin="2">
-                                       <scada:PumpControl Grid.Row="0" Margin="2"
+                                   <Grid RowDefinitions="*,Auto" Margin="{Binding InstrumentMargin}">
+                                       <scada:PumpControl Grid.Row="0" Margin="0"
                                                           OperationalState="{Binding OperationalState}"
                                                           IsRunning="{Binding IsRunning}"
                                                           IsManualMode="{Binding IsManualMode}"
@@ -466,11 +482,13 @@
                                                           HasWarning="{Binding HasWarning}"
                                                           IsVfdMode="{Binding IsVfdMode}"
                                                           FrequencyText="{Binding FrequencyText}"
+                                                          TelemetryText="{Binding NativeTelemetryText}"
                                                           Rotation="{Binding Rotation}"
                                                           DisplayStyle="{Binding DisplayStyle}"
                                                           ActiveColor="{Binding ActiveColor}"
                                                           InactiveColor="{Binding InactiveColor}" />
-                                       <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,1,0,1">
+                                       <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,1,0,1"
+                                                   IsVisible="{Binding !IsNativeStyle}">
                                            <Viewbox MaxHeight="12" Stretch="Uniform" IsVisible="{Binding ShowTitle}">
                                                <TextBlock Text="{Binding Title}" FontSize="11" Foreground="{DynamicResource ThemeMutedTextBrush}" HorizontalAlignment="Center" />
                                            </Viewbox>

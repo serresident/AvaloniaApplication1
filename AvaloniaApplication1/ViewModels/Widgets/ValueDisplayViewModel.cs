@@ -1,3 +1,4 @@
+using Avalonia;
 using AvaloniaApplication1.ViewModels.Core;
 using System;
 using AvaloniaApplication1.Models;
@@ -32,6 +33,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public double ValueFontSize => TypedConfig.ValueFontSize <= 0 ? 28 : TypedConfig.ValueFontSize;
         public bool IsCompactLayout => string.Equals(TypedConfig.LayoutMode, "NativeValueBlock", StringComparison.OrdinalIgnoreCase);
         public bool IsStandardLayout => !IsCompactLayout;
+        public Thickness ChromePadding => IsCompactLayout ? new Thickness(0) : new Thickness(4, 2);
         public string CompactUnit => IsCompactLayout ? TypedConfig.Unit : string.Empty;
         public string CompactValue
         {
@@ -104,6 +106,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 TypedConfig.StaticText = valConfig.StaticText;
                 OnPropertyChanged(nameof(IsCompactLayout));
                 OnPropertyChanged(nameof(IsStandardLayout));
+                OnPropertyChanged(nameof(ChromePadding));
                 OnPropertyChanged(nameof(CompactValue));
                 OnPropertyChanged(nameof(CompactUnit));
                 OnPropertyChanged(nameof(Format));

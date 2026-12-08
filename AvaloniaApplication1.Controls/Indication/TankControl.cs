@@ -136,7 +136,7 @@ namespace AvaloniaApplication1.Controls.Indication
         private IBrush? _lowAlarmBrush;
         private IBrush? _offlineBrush;
         private IBrush? _gaugeBrush;
-        private IBrush? _instrumentMetalBrush;
+        private IBrush? _instrumentCircularMetalBrush;
         private Pen? _instrumentBorderPen;
         private Pen? _gaugeTickPen;
         private FormattedText? _gaugeZeroText;
@@ -160,7 +160,7 @@ namespace AvaloniaApplication1.Controls.Indication
             _lowAlarmBrush = null;
             _offlineBrush = null;
             _gaugeBrush = null;
-            _instrumentMetalBrush = null;
+            _instrumentCircularMetalBrush = null;
             _instrumentBorderPen = null;
             _gaugeTickPen = null;
             _gaugeZeroText = null;
@@ -285,28 +285,22 @@ namespace AvaloniaApplication1.Controls.Indication
             double pct,
             bool circular)
         {
-            _instrumentMetalBrush ??= CreateMetalBrush();
             _instrumentBorderPen ??= new Pen(new SolidColorBrush(Color.Parse("#FF6E7780")), 1.0);
             _gaugeTickPen ??= new Pen(new SolidColorBrush(Color.Parse("#FFE8EDF2")), 0.7);
 
             double instrumentSize = Math.Min(rect.Width, rect.Height);
             if (circular)
             {
+                _instrumentCircularMetalBrush ??= CreateCircularMetalBrush();
                 double radius = instrumentSize / 2.0;
-                context.DrawEllipse(_instrumentMetalBrush, borderPen, rect.Center, radius, radius);
-            }
-            else
-            {
-                context.DrawRectangle(_instrumentMetalBrush, borderPen, rect, 2.0, 2.0);
+                context.DrawEllipse(_instrumentCircularMetalBrush, borderPen, rect.Center, radius, radius);
             }
 
-            double gaugeWidth = circular
-                ? Math.Clamp(instrumentSize * 0.34, 24.0, 48.0)
-                : Math.Clamp(rect.Width * 1.25, 16.0, 48.0);
-            double gaugeHeight = circular ? instrumentSize * 0.84 : rect.Height * 0.84;
+            double gaugeWidth = circular ? Math.Min(58.0, rect.Width * 0.38) : rect.Width;
+            double gaugeHeight = circular ? instrumentSize * 0.85 : rect.Height;
             double gaugeX = rect.Center.X - gaugeWidth / 2.0;
             double gaugeY = rect.Center.Y - gaugeHeight / 2.0;
-            var gaugeRect = new Rect(gaugeX, gaugeY, gaugeWidth, gaugeHeight);
+            var gaugeRect = circular ? new Rect(gaugeX, gaugeY, gaugeWidth, gaugeHeight) : rect;
             context.DrawRectangle(_gaugeBrush, _instrumentBorderPen, gaugeRect);
 
             double fillHeight = Math.Max(0, (gaugeRect.Height - 4) * pct);
@@ -345,17 +339,17 @@ namespace AvaloniaApplication1.Controls.Indication
             DrawAlarmBadge(context, rect);
         }
 
-        private static IBrush CreateMetalBrush() => new LinearGradientBrush
+        private static IBrush CreateCircularMetalBrush() => new LinearGradientBrush
         {
-            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
+            StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
             GradientStops = new GradientStops
             {
-                new GradientStop(Color.Parse("#FF737D88"), 0.0),
-                new GradientStop(Color.Parse("#FFE8ECEF"), 0.28),
-                new GradientStop(Color.Parse("#FFF8F9FA"), 0.48),
-                new GradientStop(Color.Parse("#FFAAB3BC"), 0.76),
-                new GradientStop(Color.Parse("#FF65707B"), 1.0),
+                new GradientStop(Color.Parse("#FF33383E"), 0.0),
+                new GradientStop(Color.Parse("#FF616A74"), 0.24),
+                new GradientStop(Color.Parse("#FFD8DDE2"), 0.53),
+                new GradientStop(Color.Parse("#FF8B959F"), 0.78),
+                new GradientStop(Color.Parse("#FF343B43"), 1.0),
             }
         };
 

@@ -30,7 +30,8 @@ public static partial class Program
         if (cfg.Project.StartupView != "Mimic" || cfg.Project.WindowWidth != 1805 || cfg.Project.WindowHeight != 1121)
             throw new Exception("Kolonna startup view or native window dimensions mismatch");
         if (new ProjectConfig().StartupView != "Dashboard" || new WidgetPosition().PixelWidth.HasValue ||
-            new PumpConfig().DisplayStyle != "Standard" || new ContainerButtonConfig().DisplayStyle != "Standard")
+            new PumpConfig().DisplayStyle != "Standard" || new ContainerButtonConfig().DisplayStyle != "Standard" ||
+            new VesselConfig().VesselStyle != "Cylinder")
             throw new Exception("Generic project compatibility defaults changed");
 
         var plc = cfg.Connections.SingleOrDefault(c => c.Id == "plc_kolonna23b")
@@ -53,7 +54,8 @@ public static partial class Program
         if (widgets.OfType<ValueDisplayConfig>().Count(w => !string.IsNullOrEmpty(w.Source.Address)) != 29)
             throw new Exception("Kolonna dynamic value display count mismatch");
         if (widgets.OfType<PumpConfig>().Count() != 3 || widgets.OfType<ValveConfig>().Count() != 4 ||
-            widgets.OfType<ContainerButtonConfig>().Count() != 3 || widgets.OfType<TankConfig>().Count() != 20)
+            widgets.OfType<ContainerButtonConfig>().Count() != 3 || widgets.OfType<TankConfig>().Count() != 8 ||
+            widgets.OfType<VesselConfig>().Count() != 19 || widgets.OfType<PipeConfig>().Count() != 66)
             throw new Exception("Kolonna equipment count mismatch");
 
         var allWidgets = Flatten(widgets).ToList();
@@ -67,8 +69,9 @@ public static partial class Program
             throw new Exception("Kolonna automatic-mode state panels are incomplete");
         var statePanel = statePanels.SingleOrDefault(p => p.Position.PixelWidth == 599)
             ?? throw new Exception("Kolonna automatic-mode state panel is missing");
-        if (statePanel.Source.TagId != "xCubeAutoStart" || statePanel.Position.PixelHeight != 439)
-            throw new Exception("Kolonna automatic-mode state panel mapping mismatch");
+        if (statePanel.Source.TagId != "xCubeAutoStart" || statePanel.Position.PixelHeight != 439 ||
+            statePanel.Position.Row != 27.5 || statePanel.Position.Col != 33.8)
+            throw new Exception("Kolonna automatic-mode state panel mapping or native canvas offset mismatch");
         var pidText = statePanels.SingleOrDefault(p => p.Text.StartsWith("Активно ПИД", StringComparison.Ordinal))
             ?? throw new Exception("Kolonna active PID text is missing");
         var regulatorFrame = statePanels.SingleOrDefault(p => p.Position.PixelWidth == 118)
@@ -91,7 +94,8 @@ public static partial class Program
 
         foreach (var pump in widgets.OfType<PumpConfig>())
         {
-            if (pump.DisplayStyle != "Compact" || pump.ControlMode != PumpControlMode.CombinedVfd || pump.StatusWordMap.Count != 7 ||
+            if (pump.DisplayStyle != "NativeHorizontal" || pump.ControlMode != PumpControlMode.CombinedVfd || pump.StatusWordMap.Count != 7 ||
+                pump.Position.PixelHeight != 96 ||
                 string.IsNullOrEmpty(pump.Source.Address) || string.IsNullOrEmpty(pump.ModeSource?.Address) ||
                 string.IsNullOrEmpty(pump.SetpointSource?.Address) || string.IsNullOrEmpty(pump.FrequencyFeedbackSource?.Address) ||
                 string.IsNullOrEmpty(pump.CurrentFeedbackSource?.Address) || string.IsNullOrEmpty(pump.StatusWordSource?.Address))
@@ -112,7 +116,14 @@ public static partial class Program
             if (labelVm.DisplayValue != "23д")
                 throw new Exception($"Static ValueDisplay failed: {labelVm.DisplayValue}");
         }
-        if (!new TankConfig().ShowValue || widgets.OfType<TankConfig>().Count(w => !w.ShowValue) != 20 ||
+        var vessels = widgets.OfType<VesselConfig>().ToList();
+        if (vessels.Count(w => w.VesselStyle == "Cylinder") != 7 || vessels.Count(w => w.VesselStyle == "Funnel") != 2 ||
+            vessels.SingleOrDefault(w => w.Text == "23б") == null || vessels.Count(w => w.Rotation == 90) != 1 ||
+            !vessels.Any(w => w.Text.Contains("23e", StringComparison.Ordinal) && w.Text.Contains("/1", StringComparison.Ordinal)) ||
+            widgets.OfType<PipeConfig>().Count(w => w.EndFitting == "Arrow") != 11)
+            throw new Exception("Kolonna native vessel mapping mismatch");
+
+        if (!new TankConfig().ShowValue || widgets.OfType<TankConfig>().Count(w => !w.ShowValue) != 8 ||
             widgets.OfType<TankConfig>().Count(w => w.VesselStyle == "Circular") != 5 ||
             widgets.OfType<TankConfig>().Count(w => w.VesselStyle == "Gauge") != 3 ||
             widgets.OfType<TankConfig>().Count(w => (w.VesselStyle is "Gauge" or "Circular") && w.FillColor != "#FF009CFF") != 0)

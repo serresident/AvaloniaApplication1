@@ -37,6 +37,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 RealTimeTrendConfig c => new RealTimeTrendViewModel(c, _dataService, _projectContext),
                 PipeConfig c => new PipeWidgetViewModel(c, _dataService, _projectContext),
                 ValveConfig c => new ValveWidgetViewModel(c, _dataService, _projectContext),
+                VesselConfig c => new VesselWidgetViewModel(c, _dataService, _projectContext),
                 TankConfig c => new TankWidgetViewModel(c, _dataService, _projectContext, _themeService),
                 PumpConfig c => new PumpWidgetViewModel(c, _dataService, _projectContext),
                 HeatExchangerConfig c => new HeatExchangerWidgetViewModel(c, _dataService, _projectContext),

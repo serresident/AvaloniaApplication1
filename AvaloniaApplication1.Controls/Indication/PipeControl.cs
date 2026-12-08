@@ -410,6 +410,8 @@ namespace AvaloniaApplication1.Controls.Indication
                 Point elbow = endPoint + new Point(Math.Cos(endElbowDir) * elbowLength, Math.Sin(endElbowDir) * elbowLength);
                 AddSegment(segments, endPoint, elbow, baseColor, thickness);
             }
+            if (string.Equals(endFitting, "Arrow", StringComparison.OrdinalIgnoreCase))
+                segments.Add(CreateArrowhead(endPoint, endAngle, baseBrush, thickness));
 
             StreamGeometry? startFlange = null;
             if (hasStartFlange)
@@ -482,6 +484,28 @@ namespace AvaloniaApplication1.Controls.Indication
                     new GradientStop(DarkenColor(baseColor, 0.35), 1.0)
                 }
             };
+            return new SegmentRenderData(geometry, brush);
+        }
+
+        private static SegmentRenderData CreateArrowhead(Point tip, double angle, IBrush brush, double thickness)
+        {
+            double length = Math.Clamp(thickness * 4.0, 7.0, 12.0);
+            double width = Math.Clamp(thickness * 4.0, 7.0, 12.0);
+            double ux = Math.Cos(angle);
+            double uy = Math.Sin(angle);
+            double px = -uy;
+            double py = ux;
+            var baseCenter = new Point(tip.X - ux * length, tip.Y - uy * length);
+            var left = new Point(baseCenter.X + px * width / 2, baseCenter.Y + py * width / 2);
+            var right = new Point(baseCenter.X - px * width / 2, baseCenter.Y - py * width / 2);
+            var geometry = new StreamGeometry();
+            using (var ctx = geometry.Open())
+            {
+                ctx.BeginFigure(tip, true);
+                ctx.LineTo(left);
+                ctx.LineTo(right);
+                ctx.EndFigure(true);
+            }
             return new SegmentRenderData(geometry, brush);
         }
 

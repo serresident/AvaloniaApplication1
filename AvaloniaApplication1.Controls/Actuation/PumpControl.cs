@@ -35,6 +35,9 @@ namespace AvaloniaApplication1.Controls.Actuation
         public static readonly StyledProperty<string> FrequencyTextProperty =
             AvaloniaProperty.Register<PumpControl, string>(nameof(FrequencyText), string.Empty);
 
+        public static readonly StyledProperty<string> TelemetryTextProperty =
+            AvaloniaProperty.Register<PumpControl, string>(nameof(TelemetryText), string.Empty);
+
         public static readonly StyledProperty<int> RotationProperty =
             AvaloniaProperty.Register<PumpControl, int>(nameof(Rotation), 0);
 
@@ -57,6 +60,7 @@ namespace AvaloniaApplication1.Controls.Actuation
                 HasWarningProperty,
                 IsVfdModeProperty,
                 FrequencyTextProperty,
+                TelemetryTextProperty,
                 RotationProperty,
                 ActiveColorProperty,
                 InactiveColorProperty,
@@ -105,6 +109,12 @@ namespace AvaloniaApplication1.Controls.Actuation
             set => SetValue(FrequencyTextProperty, value);
         }
 
+        public string TelemetryText
+        {
+            get => GetValue(TelemetryTextProperty);
+            set => SetValue(TelemetryTextProperty, value);
+        }
+
         public int Rotation
         {
             get => GetValue(RotationProperty);
@@ -143,8 +153,11 @@ namespace AvaloniaApplication1.Controls.Actuation
         private IBrush? _warningBrush;
         private IBrush? _badgeTextBrush;
         private IBrush? _compactBadgeBrush;
+        private IBrush? _nativeHighlightBrush;
         private Pen? _compactBadgePen;
         private FormattedText? _compactLabelText;
+        private FormattedText? _nativeTelemetryText;
+        private IBrush? _nativeTelemetryBackground;
         private FormattedText? _manualBadgeText;
         private FormattedText? _faultBadgeText;
         private static readonly Typeface BadgeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.Bold);
@@ -162,8 +175,11 @@ namespace AvaloniaApplication1.Controls.Actuation
             _warningBrush = null;
             _badgeTextBrush = null;
             _compactBadgeBrush = null;
+            _nativeHighlightBrush = null;
             _compactBadgePen = null;
             _compactLabelText = null;
+            _nativeTelemetryText = null;
+            _nativeTelemetryBackground = null;
             _manualBadgeText = null;
             _faultBadgeText = null;
         }
@@ -176,6 +192,8 @@ namespace AvaloniaApplication1.Controls.Actuation
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (change.Property == TelemetryTextProperty)
+                _nativeTelemetryText = null;
             if (change.Property == OperationalStateProperty || change.Property == IsRunningProperty ||
                 change.Property == DisplayStyleProperty)
             {
@@ -198,7 +216,8 @@ namespace AvaloniaApplication1.Controls.Actuation
         private void UpdateAnimationTimer()
         {
             var effectiveRunning = OperationalState == EquipmentOperationalState.Running || (IsRunning && OperationalState != EquipmentOperationalState.Fault && OperationalState != EquipmentOperationalState.Offline);
-            bool isCompact = string.Equals(DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase);
+            bool isCompact = string.Equals(DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(DisplayStyle, "NativeHorizontal", StringComparison.OrdinalIgnoreCase);
             if (effectiveRunning && !isCompact && !IsSteadyAnimationSuppressed && VisualRoot != null)
             {
                 if (_animTimer == null)
@@ -239,6 +258,11 @@ namespace AvaloniaApplication1.Controls.Actuation
             if (string.Equals(DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase))
             {
                 RenderCompact(context, bounds, stateBrush);
+                return;
+            }
+            if (string.Equals(DisplayStyle, "NativeHorizontal", StringComparison.OrdinalIgnoreCase))
+            {
+                RenderNativeHorizontal(context, bounds, stateBrush);
                 return;
             }
             if (!ReferenceEquals(_lastStateBrush, stateBrush) || _volutePen == null || _impellerPen == null)
@@ -288,6 +312,53 @@ namespace AvaloniaApplication1.Controls.Actuation
             context.DrawEllipse(_hubBrush, null, center, hubR, hubR);
 
             DrawStatusBadges(context, bounds);
+        }
+
+        private void RenderNativeHorizontal(DrawingContext context, Rect bounds, IBrush stateBrush)
+        {
+            const double telemetryHeight = 33;
+            var bodyBounds = new Rect(0, telemetryHeight, bounds.Width, Math.Max(0, bounds.Height - telemetryHeight));
+            if (bodyBounds.Height < 20 || bodyBounds.Width < 20) return;
+
+            double radius = Math.Min(bodyBounds.Height * 0.47, bodyBounds.Width * 0.40);
+            var center = new Point(bodyBounds.Width * 0.43, bodyBounds.Y + bodyBounds.Height * 0.55);
+
+            var shaftRect = new Rect(1, center.Y - 5, Math.Max(1, bodyBounds.Width - 2), 10);
+            context.DrawRectangle(stateBrush, _casingPen, shaftRect, 2, 2);
+            var dischargeRect = new Rect(center.X + radius * 0.15, center.Y - radius - 7, 10, 12);
+            context.DrawRectangle(stateBrush, _casingPen, dischargeRect);
+            var baseRect = new Rect(center.X - radius * 0.65, center.Y + radius * 0.78, radius * 1.3, 5);
+            context.DrawRectangle(stateBrush, _casingPen, baseRect);
+
+            context.DrawEllipse(stateBrush, _casingPen, center, radius, radius);
+            _nativeHighlightBrush ??= new SolidColorBrush(Color.FromArgb(45, 255, 255, 255));
+            context.DrawEllipse(_nativeHighlightBrush, null,
+                new Point(center.X - radius * 0.12, center.Y - radius * 0.16), radius * 0.72, radius * 0.72);
+
+            _compactBadgeBrush ??= new SolidColorBrush(Color.Parse("#FFF6D51F"));
+            _compactBadgePen ??= new Pen(Brushes.Black, 1.0);
+            double badgeSize = 15;
+            var badgeRect = new Rect(center.X - badgeSize / 2, center.Y - badgeSize / 2, badgeSize, badgeSize);
+            context.DrawRectangle(_compactBadgeBrush, _compactBadgePen, badgeRect);
+            _compactLabelText ??= new FormattedText("P", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                BadgeTypeface, 13, Brushes.Black);
+            context.DrawText(_compactLabelText, new Point(
+                center.X - _compactLabelText.Width / 2,
+                center.Y - _compactLabelText.Height / 2));
+            DrawNativeTelemetry(context, center.X);
+            DrawStatusBadges(context, bounds, false);
+        }
+
+        private void DrawNativeTelemetry(DrawingContext context, double centerX)
+        {
+            if (string.IsNullOrWhiteSpace(TelemetryText)) return;
+            _nativeTelemetryText ??= new FormattedText(TelemetryText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Normal), 8, Brushes.White);
+            _nativeTelemetryBackground ??= new SolidColorBrush(Color.Parse("#FF0073CF"));
+            var textRect = new Rect(centerX - _nativeTelemetryText.Width / 2 - 2, 0,
+                _nativeTelemetryText.Width + 4, _nativeTelemetryText.Height + 3);
+            context.DrawRectangle(_nativeTelemetryBackground, null, textRect);
+            context.DrawText(_nativeTelemetryText, new Point(textRect.X + 2, textRect.Y + 1));
         }
 
         private void RenderCompact(DrawingContext context, Rect bounds, IBrush stateBrush)

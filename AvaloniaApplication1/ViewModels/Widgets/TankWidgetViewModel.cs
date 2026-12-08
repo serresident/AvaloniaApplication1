@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
+using Avalonia;
 using Avalonia.Threading;
 using AvaloniaApplication1.Models;
 using AvaloniaApplication1.Models.Config;
@@ -41,6 +42,9 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public bool ShowAlarmMarkers => TypedConfig.ShowAlarmMarkers;
         public bool ShowValue => TypedConfig.ShowValue;
         public string VesselStyle => string.IsNullOrEmpty(TypedConfig.VesselStyle) ? "Cylindrical" : TypedConfig.VesselStyle;
+        public bool IsNativeInstrument => VesselStyle is "Circular" or "Gauge";
+        public Thickness ChromePadding => IsNativeInstrument ? new Thickness(0) : new Thickness(2);
+        public Thickness InstrumentMargin => IsNativeInstrument ? new Thickness(0) : new Thickness(4, 2);
         public string FillColor => TypedConfig.FillColor;
         public string Format => string.IsNullOrEmpty(TypedConfig.Format) ? "{0:F1} %" : TypedConfig.Format;
         public string ValueColor => string.IsNullOrEmpty(TypedConfig.ValueColor) ? "#E5C158" : TypedConfig.ValueColor;
@@ -151,6 +155,9 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 OnPropertyChanged(nameof(ShowAlarmMarkers));
                 OnPropertyChanged(nameof(ShowValue));
                 OnPropertyChanged(nameof(VesselStyle));
+                OnPropertyChanged(nameof(IsNativeInstrument));
+                OnPropertyChanged(nameof(ChromePadding));
+                OnPropertyChanged(nameof(InstrumentMargin));
                 OnPropertyChanged(nameof(FillColor));
                 OnPropertyChanged(nameof(Format));
                 OnPropertyChanged(nameof(ValueColor));

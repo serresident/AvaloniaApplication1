@@ -16,6 +16,10 @@ MAP = REF / "kolonna_map.json"
 OUTPUT = ROOT / "AvaloniaApplication1" / "config_kolonna23b.json"
 CONN = "plc_kolonna23b"
 NAMESPACE = "urn:kolonna23b-runtime"
+# Native Shell places the Canvas at (6, 92); runtime workspace starts at (10, 50).
+NATIVE_CANVAS_OFFSET_X = -4
+NATIVE_CANVAS_OFFSET_Y = 42
+VESSEL_TUBES = {"WPF_Tube_2", "WPF_Tube_5", "WPF_Tube_6", "WPF_Tube_7", "WPF_Tube_37", "WPF_Tube_38", "WPF_Tube_46"}
 
 
 def local(tag: str) -> str:
@@ -84,8 +88,8 @@ def position(el: ET.Element, default_width: float = 30, default_height: float = 
     width = number(el, "Width", default_width)
     height = number(el, "Height", default_height)
     return {
-        "Row": number(el, "Canvas.Top") / 10,
-        "Col": number(el, "Canvas.Left") / 10,
+        "Row": (number(el, "Canvas.Top") + NATIVE_CANVAS_OFFSET_Y) / 10,
+        "Col": (number(el, "Canvas.Left") + NATIVE_CANVAS_OFFSET_X) / 10,
         "SizeX": max(1, math.ceil(width / 10)),
         "SizeY": max(1, math.ceil(height / 10)),
         "PixelWidth": width,
@@ -213,12 +217,26 @@ def state_panel(el: ET.Element, text: str = "", default_width: float = 30, defau
 
 
 def decorative_tank(el: ET.Element) -> dict:
-    result = base("Tank", "", el.attrib["Name"], position(el, 52, 38))
+    design = el.attrib.get("Design", "")
+    rotation = number(el, "RotateAngle")
+    style = "Funnel" if design == "PendingFunnelRoundRoof" else "Horizontal" if design == "Lying" else "CapBottom" if int(rotation) % 360 == 180 else "CapTop"
+    result = base("Vessel", "", el.attrib["Name"], position(el, 52, 38))
     result.update({
-        "Format": "{0:F1} %", "MinValue": 0, "MaxValue": 100,
-        "AlarmHigh": 90, "AlarmLow": 10, "ShowAlarmMarkers": False,
-        "ShowValue": False, "VesselStyle": "Rectangular" if el.attrib.get("Design") == "Lying" else "Cylindrical",
-        "ValueColor": "#FF009CFF", "ValueFontSize": 0, "LabelInside": False,
+        "VesselStyle": style, "Text": "", "TextColor": "#FF263238", "FontSize": 14,
+        "Rotation": rotation if design == "Lying" else 0, "StartFitting": "None", "EndFitting": "None",
+    })
+    return result
+
+
+def vessel_tube(el: ET.Element) -> dict:
+    result = base("Vessel", "", el.attrib["Name"], position(el, 56, 162))
+    text_element = next((n for n in el.iter() if local(n.tag) == "TextBlock"), None)
+    flanges = el.attrib.get("FlangeLayout", "None")
+    result.update({
+        "VesselStyle": "Cylinder", "Text": clean_text(text_element) if text_element is not None else "",
+        "TextColor": "#FF263238", "FontSize": 14, "Rotation": 0,
+        "StartFitting": "Flange" if flanges in ("Begin", "Both") else "None",
+        "EndFitting": "Flange" if flanges in ("End", "Both") else "None",
     })
     return result
 
@@ -271,11 +289,17 @@ def pump(el: ET.Element) -> dict:
     key = el.attrib.get("Name") or f"pump_{drive}"
     suffix = drive.split("_")[-1]
     title = {"18g": "Н-18г", "9b": "Н-9в", "9g": "Н-9г"}.get(suffix, f"Н-{suffix}")
-    result = base("Pump", title, key, position(el, 79, 63), binding(behavior.attrib["Dout"]), show_title=False)
+    pump_position = position(el, 79, 63)
+    # Reserve an in-bounds telemetry band above the 79x63 pump body. Drawing it at
+    # negative Y is clipped by the Button/ContentPresenter used by the runtime.
+    pump_position["Row"] -= 3.3
+    pump_position["SizeY"] = math.ceil(96 / 10)
+    pump_position["PixelHeight"] = 96
+    result = base("Pump", title, key, pump_position, binding(behavior.attrib["Dout"]), show_title=False)
     result.update({
         "ActiveColor": "#FF0073CF", "InactiveColor": "#FFB7C3D4",
         "ControlWindowWidth": 420, "ControlWindowHeight": 640, "ShowStatusText": False,
-        "DisplayStyle": "Compact", "ControlMode": "CombinedVfd", "ModeSource": source(binding(behavior.attrib["IsMan"])),
+        "DisplayStyle": "NativeHorizontal", "ControlMode": "CombinedVfd", "ModeSource": source(binding(behavior.attrib["IsMan"])),
         "FeedbackSource": None, "SetpointSource": source(binding(behavior.attrib["Out"])),
         "FrequencyFeedbackSource": source(binding(behavior.attrib["CurrentFreq"])),
         "CurrentFeedbackSource": source(binding(behavior.attrib["CurrentAmps"])),
@@ -354,13 +378,14 @@ def regulator(el: ET.Element, kind: str) -> dict:
 
 def arrow(el: ET.Element) -> dict:
     w, h = max(1, number(el, "Width", 20) / 10), max(1, number(el, "Height", 10) / 10)
+    rotation = int(number(el, "RotateAngle")) % 360
     if el.attrib.get("Design") == "ArrowVertical":
-        points = f"{w / 2:g},0;{w / 2:g},{h:g}"
+        points = f"{w / 2:g},{h:g};{w / 2:g},0" if rotation == 180 else f"{w / 2:g},0;{w / 2:g},{h:g}"
     else:
-        points = f"0,{h / 2:g};{w:g},{h / 2:g}"
+        points = f"{w:g},{h / 2:g};0,{h / 2:g}" if rotation == 180 else f"0,{h / 2:g};{w:g},{h / 2:g}"
     result = base("Pipe", "", el.attrib["Name"], position(el, 20, 10))
     result.update({"PipePoints": points, "ActiveColor": "#FF37474F", "InactiveColor": "#FF37474F",
-                   "ShowFlanges": False, "Thickness": 2, "StartFitting": "None", "EndFitting": "None"})
+                   "ShowFlanges": False, "Thickness": 2, "StartFitting": "None", "EndFitting": "Arrow"})
     return result
 
 
@@ -388,6 +413,8 @@ for el in list(canvas):
     elif kind == "Tube":
         if name in regulators:
             widgets.append(regulator(el, regulators[name]))
+        elif name in VESSEL_TUBES:
+            widgets.append(vessel_tube(el))
         elif name != "WPF_Tube_63":  # Duplicate legacy cube regulator at the same coordinates.
             widgets.append(pipe(el))
     elif kind == "Tank":
@@ -422,6 +449,9 @@ assert sum(w["Type"] == "Pump" for w in widgets) == 3
 assert sum(w["Type"] == "Valve" for w in widgets) == 4
 assert sum(w["Type"] == "ContainerButton" for w in widgets) == 3
 assert sum(w["Type"] == "StatePanel" for w in widgets) == 3
+assert sum(w["Type"] == "Vessel" for w in widgets) == 19
+assert sum(w["Type"] == "Tank" for w in widgets) == 8
+assert sum(w["Type"] == "Pipe" for w in widgets) == 66
 assert len(widgets) == 154
 
 config = {
@@ -451,5 +481,5 @@ config = {
 OUTPUT.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Generated {OUTPUT}")
 print(f"Tags: {len(config['Tags'])}; mimic widgets: {len(widgets)}")
-for kind in ("ValueDisplay", "Pipe", "Tank", "Pump", "Valve", "ContainerButton"):
+for kind in ("ValueDisplay", "Pipe", "Vessel", "Tank", "Pump", "Valve", "ContainerButton", "StatePanel"):
     print(f"  {kind}: {sum(w['Type'] == kind for w in widgets)}")
