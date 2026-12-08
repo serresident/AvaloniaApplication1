@@ -371,6 +371,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [ObservableProperty] private string _tankVesselStyle = "Cylindrical";
         public string[] AvailableTankVesselStyles => new[] { "Cylindrical", "Rectangular" };
         [ObservableProperty] private bool _tankShowAlarmMarkers = true;
+        [ObservableProperty] private bool _tankShowValue = true;
         [ObservableProperty] private double _tankAlarmHigh = 90.0;
         [ObservableProperty] private double _tankAlarmLow = 10.0;
 
@@ -890,6 +891,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     TankAlarmHigh = tc.AlarmHigh;
                     TankAlarmLow = tc.AlarmLow;
                     TankShowAlarmMarkers = tc.ShowAlarmMarkers;
+                    TankShowValue = tc.ShowValue;
                     TankVesselStyle = string.IsNullOrEmpty(tc.VesselStyle) ? "Cylindrical" : tc.VesselStyle;
                 }
                 if (existingConfig is PumpConfig pu)
@@ -1106,7 +1108,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         {
             WidgetConfig config = SelectedWidgetType switch
             {
-                "ValueDisplay" => new ValueDisplayConfig { Format = Format, ValueColor = ValueColor, ValueFontSize = ValueFontSize },
+                "ValueDisplay" => new ValueDisplayConfig { Format = Format, ValueColor = ValueColor, ValueFontSize = ValueFontSize, StaticText = (_existingConfig as ValueDisplayConfig)?.StaticText ?? string.Empty },
                 "PilotLight" => new PilotLightConfig { TrueColor = TrueColor, FalseColor = FalseColor },
                 "CommandButton" => new CommandButtonConfig
                 {
@@ -1170,6 +1172,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     AlarmHigh = TankAlarmHigh,
                     AlarmLow = TankAlarmLow,
                     ShowAlarmMarkers = TankShowAlarmMarkers,
+                    ShowValue = TankShowValue,
                     VesselStyle = TankVesselStyle,
                     ValueColor = ValueColor,
                     ValueFontSize = ValueFontSize

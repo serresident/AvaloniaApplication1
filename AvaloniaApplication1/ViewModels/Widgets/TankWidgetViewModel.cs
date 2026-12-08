@@ -39,6 +39,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public double AlarmHigh => TypedConfig.AlarmHigh;
         public double AlarmLow => TypedConfig.AlarmLow;
         public bool ShowAlarmMarkers => TypedConfig.ShowAlarmMarkers;
+        public bool ShowValue => TypedConfig.ShowValue;
         public string VesselStyle => string.IsNullOrEmpty(TypedConfig.VesselStyle) ? "Cylindrical" : TypedConfig.VesselStyle;
         public string Format => string.IsNullOrEmpty(TypedConfig.Format) ? "{0:F1} %" : TypedConfig.Format;
         public string ValueColor => string.IsNullOrEmpty(TypedConfig.ValueColor) ? "#E5C158" : TypedConfig.ValueColor;
@@ -135,6 +136,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 TypedConfig.AlarmHigh = tankConfig.AlarmHigh;
                 TypedConfig.AlarmLow = tankConfig.AlarmLow;
                 TypedConfig.ShowAlarmMarkers = tankConfig.ShowAlarmMarkers;
+                TypedConfig.ShowValue = tankConfig.ShowValue;
                 TypedConfig.VesselStyle = tankConfig.VesselStyle;
                 TypedConfig.Format = tankConfig.Format;
                 TypedConfig.ValueColor = tankConfig.ValueColor;
@@ -145,6 +147,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 OnPropertyChanged(nameof(AlarmHigh));
                 OnPropertyChanged(nameof(AlarmLow));
                 OnPropertyChanged(nameof(ShowAlarmMarkers));
+                OnPropertyChanged(nameof(ShowValue));
                 OnPropertyChanged(nameof(VesselStyle));
                 OnPropertyChanged(nameof(Format));
                 OnPropertyChanged(nameof(ValueColor));

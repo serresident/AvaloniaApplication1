@@ -416,7 +416,7 @@
                                                       IsLowAlarm="{Binding IsLowAlarm}"
                                                       IsOffline="{Binding IsOffline}"
                                                       VesselStyle="{Binding VesselStyle}" />
-                                   <Viewbox Grid.Row="2" MaxHeight="13" Stretch="Uniform" HorizontalAlignment="Center">
+                                   <Viewbox Grid.Row="2" MaxHeight="13" Stretch="Uniform" HorizontalAlignment="Center" IsVisible="{Binding ShowValue}">
                                        <TextBlock Text="{Binding DisplayValue}" Foreground="{Binding DisplayColor, Converter={StaticResource HexToBrush}}" FontSize="{Binding ValueFontSize}" FontWeight="Bold" HorizontalAlignment="Center" />
                                    </Viewbox>
                                </Grid>

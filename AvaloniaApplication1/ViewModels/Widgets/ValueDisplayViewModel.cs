@@ -44,6 +44,12 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
         private void UpdateDisplayValue(object? val = null)
         {
+            if (!string.IsNullOrEmpty(TypedConfig.StaticText))
+            {
+                DisplayValue = TypedConfig.StaticText;
+                return;
+            }
+
             if (HasCommError)
             {
                 DisplayValue = "---";
@@ -78,6 +84,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 TypedConfig.Format = valConfig.Format;
                 TypedConfig.ValueColor = valConfig.ValueColor;
                 TypedConfig.ValueFontSize = valConfig.ValueFontSize;
+                TypedConfig.StaticText = valConfig.StaticText;
                 OnPropertyChanged(nameof(Format));
                 OnPropertyChanged(nameof(ValueColor));
                 OnPropertyChanged(nameof(ValueFontSize));

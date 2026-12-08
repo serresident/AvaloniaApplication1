@@ -105,6 +105,8 @@ namespace AvaloniaApplication1.Models.Config
         public double ValueFontSize { get; set; } = 0;
         public string LayoutMode { get; set; } = "Vertical";    // Vertical | Horizontal | ValueOnly
         public string Unit { get; set; } = string.Empty;
+        // Optional static label mode for runtime-generated mimic text (no tag source required).
+        public string StaticText { get; set; } = string.Empty;
     }
 
     public class PilotLightConfig : WidgetConfig
@@ -274,6 +276,7 @@ namespace AvaloniaApplication1.Models.Config
         public double AlarmHigh { get; set; } = 90;
         public double AlarmLow { get; set; } = 10;
         public bool ShowAlarmMarkers { get; set; } = true;
+        public bool ShowValue { get; set; } = true;
         public string VesselStyle { get; set; } = "Cylindrical"; // Cylindrical | Rectangular
         public string ValueColor { get; set; } = string.Empty;
         public double ValueFontSize { get; set; } = 0;

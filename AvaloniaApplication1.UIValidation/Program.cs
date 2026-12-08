@@ -76,18 +76,21 @@ public static partial class Program
             {
             var applicationLogger = new FileApplicationLogger();
             var configService = new ConfigurationService(applicationLogger);
+            bool isKolonna = string.Equals(targetView, "Kolonna23b", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(targetView, "Kolonna23bMimic", StringComparison.OrdinalIgnoreCase);
             if (string.Equals(targetView, "MimicView", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "Mimic", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "MmaPark", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(targetView, "MimicRealLab", StringComparison.OrdinalIgnoreCase))
+                string.Equals(targetView, "MimicRealLab", StringComparison.OrdinalIgnoreCase) || isKolonna)
             {
+                string configFileName = isKolonna ? "config_kolonna23b.json" : "config_mma_park.json";
                 string[] candidates = new[]
                 {
-                    "config_mma_park.json",
-                    Path.Combine("AvaloniaApplication1", "config_mma_park.json"),
-                    Path.Combine("..", "AvaloniaApplication1", "config_mma_park.json"),
-                    Path.Combine(AppContext.BaseDirectory, "config_mma_park.json"),
-                    Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "AvaloniaApplication1", "config_mma_park.json")
+                    configFileName,
+                    Path.Combine("AvaloniaApplication1", configFileName),
+                    Path.Combine("..", "AvaloniaApplication1", configFileName),
+                    Path.Combine(AppContext.BaseDirectory, configFileName),
+                    Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "AvaloniaApplication1", configFileName)
                 };
 
                 string? mmaConfigPath = candidates.FirstOrDefault(File.Exists);
@@ -160,7 +163,7 @@ public static partial class Program
             else if (string.Equals(targetView, "MimicView", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "Mimic", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "MmaPark", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(targetView, "MimicRealLab", StringComparison.OrdinalIgnoreCase))
+                string.Equals(targetView, "MimicRealLab", StringComparison.OrdinalIgnoreCase) || isKolonna)
             {
                 mainVm.ShowMimicCommand.Execute(null);
                 for (int i = 0; i < 20; i++)
@@ -172,8 +175,8 @@ public static partial class Program
                 window = new MainWindow
                 {
                     DataContext = mainVm,
-                    Width = 1400,
-                    Height = 768
+                    Width = isKolonna ? 1500 : 1400,
+                    Height = isKolonna ? 1100 : 768
                 };
             }
             else if (string.Equals(targetView, "DashboardView", StringComparison.OrdinalIgnoreCase))
@@ -513,6 +516,15 @@ public static partial class Program
             AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
             Dispatcher.UIThread.RunJobs();
 
+            if (isKolonna)
+            {
+                int valueControls = window.GetVisualDescendants().OfType<ValueDisplayControl>().Count();
+                int tankControls = window.GetVisualDescendants().OfType<TankControl>().Count();
+                int pumpControls = window.GetVisualDescendants().OfType<PumpControl>().Count();
+                if (valueControls != 48 || tankControls != 20 || pumpControls != 3)
+                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/48, Tank={tankControls}/20, Pump={pumpControls}/3");
+            }
+
             var frame = window.CaptureRenderedFrame();
             if (frame != null)
             {
@@ -615,10 +627,11 @@ public static partial class Program
         RunTest34(mainVm, sp);
         RunTest35(mainVm, sp);
         RunTest36(mainVm, sp);
+        RunTest37(mainVm, sp);
 #if DEBUG
-        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (36/36) PASSED SUCCESSFULLY!");
+        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (37/37) PASSED SUCCESSFULLY!");
 #else
-        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (35/35) PASSED SUCCESSFULLY!");
+        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (36/36) PASSED SUCCESSFULLY!");
 #endif
     }
 

@@ -17,6 +17,7 @@ artifacts/dumps/
 artifacts/ui_preview.png
 artifacts/ui_tree.json
 artifacts/logs/
+artifacts/reference/
 
 # Local nested workspace copy
 /avanHMI/
