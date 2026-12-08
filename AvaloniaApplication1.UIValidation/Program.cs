@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Styling;
 using Avalonia.Headless;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Avalonia.Threading;
@@ -78,6 +79,7 @@ public static partial class Program
             var configService = new ConfigurationService(applicationLogger);
             bool isKolonna = string.Equals(targetView, "Kolonna23b", StringComparison.OrdinalIgnoreCase) ||
                              string.Equals(targetView, "Kolonna23bMimic", StringComparison.OrdinalIgnoreCase);
+            string? kolonnaConfigPath = null;
             if (string.Equals(targetView, "MimicView", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "Mimic", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "MmaPark", StringComparison.OrdinalIgnoreCase) ||
@@ -97,6 +99,7 @@ public static partial class Program
                 if (mmaConfigPath != null)
                 {
                     configService.CurrentFilePath = mmaConfigPath;
+                    if (isKolonna) kolonnaConfigPath = mmaConfigPath;
                     Console.WriteLine($"[UIValidation] Preloaded config path: {Path.GetFullPath(mmaConfigPath)}");
                 }
             }
@@ -142,6 +145,27 @@ public static partial class Program
                 Thread.Sleep(50);
             }
 
+            if (isKolonna && kolonnaConfigPath != null && sp.GetRequiredService<IDataCoreService>() is MockDataCoreService previewCore)
+            {
+                var previewConfig = JsonSerializer.Deserialize<HmiConfiguration>(File.ReadAllText(kolonnaConfigPath));
+                foreach (var tag in previewConfig?.Tags ?? Enumerable.Empty<TagDefinition>())
+                {
+                    object value = tag.DataType switch
+                    {
+                        "Bool" => tag.TagId == "xCubeAutoStart",
+                        "UInt32" => 0u,
+                        _ when tag.TagId.StartsWith("AI_L", StringComparison.Ordinal) => 55.0,
+                        _ when tag.TagId.StartsWith("AI_T", StringComparison.Ordinal) => 75.8,
+                        _ when tag.TagId.StartsWith("AI_P", StringComparison.Ordinal) => 1.3,
+                        _ when tag.TagId.StartsWith("AI_F", StringComparison.Ordinal) => 1.1,
+                        _ when tag.TagId.Contains("CurrentFreq", StringComparison.Ordinal) => 30.5,
+                        _ => 0.0
+                    };
+                    previewCore.PublishTag(new TagData(tag.ConnId, tag.Address, value));
+                }
+                Dispatcher.UIThread.RunJobs();
+            }
+
             Window window;
             if (string.Equals(targetView, "MainWindowDesign", StringComparison.OrdinalIgnoreCase))
             {
@@ -165,7 +189,8 @@ public static partial class Program
                 string.Equals(targetView, "MmaPark", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(targetView, "MimicRealLab", StringComparison.OrdinalIgnoreCase) || isKolonna)
             {
-                mainVm.ShowMimicCommand.Execute(null);
+                if (!string.Equals(targetView, "Kolonna23b", StringComparison.OrdinalIgnoreCase))
+                    mainVm.ShowMimicCommand.Execute(null);
                 for (int i = 0; i < 20; i++)
                 {
                     Dispatcher.UIThread.RunJobs();
@@ -175,8 +200,8 @@ public static partial class Program
                 window = new MainWindow
                 {
                     DataContext = mainVm,
-                    Width = isKolonna ? 1500 : 1400,
-                    Height = isKolonna ? 1100 : 768
+                    Width = isKolonna ? mainVm.WindowWidth : 1400,
+                    Height = isKolonna ? mainVm.WindowHeight : 768
                 };
             }
             else if (string.Equals(targetView, "DashboardView", StringComparison.OrdinalIgnoreCase))
@@ -521,8 +546,18 @@ public static partial class Program
                 int valueControls = window.GetVisualDescendants().OfType<ValueDisplayControl>().Count();
                 int tankControls = window.GetVisualDescendants().OfType<TankControl>().Count();
                 int pumpControls = window.GetVisualDescendants().OfType<PumpControl>().Count();
-                if (valueControls != 48 || tankControls != 20 || pumpControls != 3)
-                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/48, Tank={tankControls}/20, Pump={pumpControls}/3");
+                int statePanels = window.GetVisualDescendants().OfType<ContentPresenter>()
+                    .Count(p => p.DataContext is StatePanelWidgetViewModel);
+                if (valueControls != 48 || tankControls != 20 || pumpControls != 3 || statePanels != 3)
+                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/48, Tank={tankControls}/20, Pump={pumpControls}/3, StatePanel={statePanels}/3");
+                var regulatorFrame = window.GetVisualDescendants().OfType<ContentPresenter>()
+                    .Where(p => p.DataContext is StatePanelWidgetViewModel vm && vm.TypedConfig.Position.PixelWidth == 118)
+                    .SelectMany(p => p.GetVisualDescendants()).OfType<Border>().FirstOrDefault();
+                if (regulatorFrame == null || !regulatorFrame.IsVisible || regulatorFrame.BorderThickness != new Thickness(3) ||
+                    regulatorFrame.BorderBrush is not ISolidColorBrush frameBrush || frameBrush.Color != Color.Parse("#FFF51111"))
+                    throw new Exception($"Kolonna regulator frame was not realized: visible={regulatorFrame?.IsVisible}, thickness={regulatorFrame?.BorderThickness}, brush={regulatorFrame?.BorderBrush}");
+                if (!mainVm.IsMimicActive || window.Width != 1805 || window.Height != 1121)
+                    throw new Exception($"Kolonna startup mismatch: mimic={mainVm.IsMimicActive}, window={window.Width}x{window.Height}");
             }
 
             var frame = window.CaptureRenderedFrame();

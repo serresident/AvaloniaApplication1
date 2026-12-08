@@ -55,6 +55,12 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         private bool _isMimicActive;
 
         [ObservableProperty]
+        private double _windowWidth = 1400;
+
+        [ObservableProperty]
+        private double _windowHeight = 900;
+
+        [ObservableProperty]
         private string? _toastMessage;
 
         [ObservableProperty]
@@ -579,6 +585,11 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 _currentConfig,
                 _dialogService,
                 _widgetFactory);
+
+            var project = _currentConfig.Project ?? new ProjectConfig();
+            WindowWidth = project.WindowWidth > 0 ? project.WindowWidth : 1400;
+            WindowHeight = project.WindowHeight > 0 ? project.WindowHeight : 900;
+            IsMimicActive = string.Equals(project.StartupView, "Mimic", StringComparison.OrdinalIgnoreCase);
 
             // Start background polling for Modbus/MQTT drivers
             _dataCoreService.StartAsync().FireAndForget(_logger, context: "MainViewModel.LoadConfig");

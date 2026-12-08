@@ -269,6 +269,19 @@ namespace AvaloniaApplication1.Views.Canvas
 
         private readonly Dictionary<Control, WidgetViewModelBase> _boundChildVms = new();
 
+        public Size GetWidgetPixelSize(WidgetViewModelBase vm)
+        {
+            return new Size(
+                Math.Max(1, vm.PixelWidth ?? vm.SizeX * CellWidth),
+                Math.Max(1, vm.PixelHeight ?? vm.SizeY * CellHeight));
+        }
+
+        public Rect GetWidgetBounds(WidgetViewModelBase vm)
+        {
+            var size = GetWidgetPixelSize(vm);
+            return new Rect(vm.Col * CellWidth, vm.Row * CellHeight, size.Width, size.Height);
+        }
+
         public Control? FindChildForVm(WidgetViewModelBase vm)
         {
             foreach (var kvp in _boundChildVms)
@@ -318,7 +331,9 @@ namespace AvaloniaApplication1.Views.Canvas
                 if (e.PropertyName == nameof(WidgetViewModelBase.Col) ||
                     e.PropertyName == nameof(WidgetViewModelBase.Row) ||
                     e.PropertyName == nameof(WidgetViewModelBase.SizeX) ||
-                    e.PropertyName == nameof(WidgetViewModelBase.SizeY))
+                    e.PropertyName == nameof(WidgetViewModelBase.SizeY) ||
+                    e.PropertyName == nameof(WidgetViewModelBase.PixelWidth) ||
+                    e.PropertyName == nameof(WidgetViewModelBase.PixelHeight))
                 {
                     if (targetChild != null)
                     {
@@ -689,14 +704,7 @@ namespace AvaloniaApplication1.Views.Canvas
                         }
                         else
                         {
-                            double col = vm.Col;
-                            double row = vm.Row;
-                            int sizeX = vm.SizeX;
-                            int sizeY = vm.SizeY;
-
-                            var childBounds = new Rect(
-                                col * CellWidth, row * CellHeight,
-                                sizeX * CellWidth, sizeY * CellHeight);
+                            var childBounds = GetWidgetBounds(vm);
 
                             if (childBounds.Contains(point))
                             {
@@ -768,7 +776,7 @@ namespace AvaloniaApplication1.Views.Canvas
                 double row = clickedVm.Row;
                 int sizeX = clickedVm.SizeX;
                 int sizeY = clickedVm.SizeY;
-                var childBounds = new Rect(col * CellWidth, row * CellHeight, sizeX * CellWidth, sizeY * CellHeight);
+                var childBounds = GetWidgetBounds(clickedVm);
 
                 // Правый клик (ПКМ) — открываем надежное контекстное меню точно для выбранного виджета
                 if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
@@ -1041,13 +1049,7 @@ namespace AvaloniaApplication1.Views.Canvas
                     bool overResize = false;
                     if (SelectedVm != null && GetSelectedWidgets().Count == 1)
                     {
-                        double col = SelectedVm.Col;
-                        double row = SelectedVm.Row;
-                        int sizeX = SelectedVm.SizeX;
-                        int sizeY = SelectedVm.SizeY;
-                        var childBounds = new Rect(
-                            col * CellWidth, row * CellHeight,
-                            sizeX * CellWidth, sizeY * CellHeight);
+                        var childBounds = GetWidgetBounds(SelectedVm);
 
                         var resizeRect = new Rect(childBounds.Right - 20, childBounds.Bottom - 20, 20, 20);
                         if (resizeRect.Contains(point))
@@ -1246,6 +1248,10 @@ namespace AvaloniaApplication1.Views.Canvas
 
                 _dragVm.SizeX = newSizeX;
                 _dragVm.SizeY = newSizeY;
+                if (_dragVm.PixelWidth.HasValue)
+                    _dragVm.PixelWidth = newSizeX * CellWidth;
+                if (_dragVm.PixelHeight.HasValue)
+                    _dragVm.PixelHeight = newSizeY * CellHeight;
 
                 if (_dragChild != null)
                 {
@@ -1255,6 +1261,8 @@ namespace AvaloniaApplication1.Views.Canvas
 
                 _dragVm.OriginalConfig.Position.SizeX = newSizeX;
                 _dragVm.OriginalConfig.Position.SizeY = newSizeY;
+                _dragVm.OriginalConfig.Position.PixelWidth = _dragVm.PixelWidth;
+                _dragVm.OriginalConfig.Position.PixelHeight = _dragVm.PixelHeight;
 
                 InvalidateMeasure();
                 InvalidateArrange();
@@ -1316,12 +1324,18 @@ namespace AvaloniaApplication1.Views.Canvas
                         int valveSize = Math.Max(1, Math.Max(valveVm.SizeX, valveVm.SizeY));
                         valveVm.SizeX = valveSize;
                         valveVm.SizeY = valveSize;
+                        if (valveVm.PixelWidth.HasValue)
+                            valveVm.PixelWidth = valveSize * CellWidth;
+                        if (valveVm.PixelHeight.HasValue)
+                            valveVm.PixelHeight = valveSize * CellHeight;
                         valveVm.Col = splitResult.ValveSnappedColRow.X;
                         valveVm.Row = splitResult.ValveSnappedColRow.Y;
                         valveVm.Rotation = splitResult.ValveRotation;
                         valveVm.IsVertical = splitResult.ValveIsVertical;
                         valveVm.OriginalConfig.Position.SizeX = valveSize;
                         valveVm.OriginalConfig.Position.SizeY = valveSize;
+                        valveVm.OriginalConfig.Position.PixelWidth = valveVm.PixelWidth;
+                        valveVm.OriginalConfig.Position.PixelHeight = valveVm.PixelHeight;
                         valveVm.OriginalConfig.Position.Col = valveVm.Col;
                         valveVm.OriginalConfig.Position.Row = valveVm.Row;
                         valveVm.TypedConfig.Rotation = valveVm.Rotation;
@@ -1505,12 +1519,13 @@ namespace AvaloniaApplication1.Views.Canvas
                 int sizeX = vm != null ? vm.SizeX : GetSizeX(child);
                 int sizeY = vm != null ? vm.SizeY : GetSizeY(child);
 
-                double w = sizeX * CellWidth;
-                double h = sizeY * CellHeight;
-                child.Measure(new Size(w, h));
+                var pixelSize = vm != null
+                    ? GetWidgetPixelSize(vm)
+                    : new Size(sizeX * CellWidth, sizeY * CellHeight);
+                child.Measure(pixelSize);
 
-                maxWidth = Math.Max(maxWidth, (col + sizeX) * CellWidth);
-                maxHeight = Math.Max(maxHeight, (row + sizeY) * CellHeight);
+                maxWidth = Math.Max(maxWidth, col * CellWidth + pixelSize.Width);
+                maxHeight = Math.Max(maxHeight, row * CellHeight + pixelSize.Height);
             }
 
             return new Size(maxWidth, maxHeight);
@@ -1528,10 +1543,11 @@ namespace AvaloniaApplication1.Views.Canvas
 
                 double x = col * CellWidth;
                 double y = row * CellHeight;
-                double w = sizeX * CellWidth;
-                double h = sizeY * CellHeight;
+                var pixelSize = vm != null
+                    ? GetWidgetPixelSize(vm)
+                    : new Size(sizeX * CellWidth, sizeY * CellHeight);
                 
-                child.Arrange(new Rect(x, y, w, h));
+                child.Arrange(new Rect(x, y, pixelSize.Width, pixelSize.Height));
             }
 
             return finalSize;

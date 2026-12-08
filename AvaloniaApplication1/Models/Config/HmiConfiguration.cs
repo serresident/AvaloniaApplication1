@@ -25,6 +25,9 @@ namespace AvaloniaApplication1.Models.Config
         public string Version { get; set; } = "1.0.0";
         public bool IsCompactMode { get; set; } = false;
         public string Theme { get; set; } = "Dark";
+        public string StartupView { get; set; } = "Dashboard";
+        public double WindowWidth { get; set; } = 1400;
+        public double WindowHeight { get; set; } = 900;
         public PipingPresetsConfig PipingPresets { get; set; } = new();
     }
 
@@ -116,12 +119,30 @@ namespace AvaloniaApplication1.Models.Config
         public string FalseColor { get; set; } = "#440000";
     }
 
+    public class StatePanelConfig : WidgetConfig
+    {
+        public StatePanelConfig() { Type = "StatePanel"; }
+        public string Fill { get; set; } = "#2A579A";
+        public string BorderColor { get; set; } = "#FF000000";
+        public double BorderThickness { get; set; } = 1;
+        public double CornerRadius { get; set; } = 0;
+        public bool VisibleWhen { get; set; } = true;
+        public string Text { get; set; } = string.Empty;
+        public string Foreground { get; set; } = "#FF000000";
+        public double TextFontSize { get; set; } = 12;
+        public double TextPadding { get; set; } = 0;
+    }
+
     public class ContainerButtonConfig : WidgetConfig
     {
         public ContainerButtonConfig() { Type = "ContainerButton"; }
         public int CellSize { get; set; } = 40;
         public double ZoomScale { get; set; } = 1.0;
         public List<WidgetConfig> Children { get; set; } = new();
+        public string DisplayStyle { get; set; } = "Standard";
+        public string Background { get; set; } = "#FF005A9E";
+        public string ActiveBackground { get; set; } = "#FF005A9E";
+        public string Foreground { get; set; } = "#FFFFFFFF";
     }
 
     public class CommandButtonConfig : WidgetConfig
@@ -277,7 +298,8 @@ namespace AvaloniaApplication1.Models.Config
         public double AlarmLow { get; set; } = 10;
         public bool ShowAlarmMarkers { get; set; } = true;
         public bool ShowValue { get; set; } = true;
-        public string VesselStyle { get; set; } = "Cylindrical"; // Cylindrical | Rectangular
+        public string VesselStyle { get; set; } = "Cylindrical"; // Cylindrical | Rectangular | Circular | Gauge
+        public string FillColor { get; set; } = string.Empty;
         public string ValueColor { get; set; } = string.Empty;
         public double ValueFontSize { get; set; } = 0;
         public bool LabelInside { get; set; } = false;
@@ -310,6 +332,7 @@ namespace AvaloniaApplication1.Models.Config
         public double ControlWindowWidth { get; set; } = 0;
         public double ControlWindowHeight { get; set; } = 0;
         public bool ShowStatusText { get; set; } = true;
+        public string DisplayStyle { get; set; } = "Standard";
 
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public PumpControlMode ControlMode { get; set; } = PumpControlMode.Discrete;
@@ -389,5 +412,7 @@ namespace AvaloniaApplication1.Models.Config
         public double Col { get; set; } = 0;
         public int SizeX { get; set; } = 1;
         public int SizeY { get; set; } = 1;
+        public double? PixelWidth { get; set; }
+        public double? PixelHeight { get; set; }
     }
 }

@@ -27,6 +27,7 @@ namespace AvaloniaApplication1.Models.Config
             {
                 "ValueDisplay" => JsonSerializer.Deserialize<ValueDisplayConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "PilotLight" => JsonSerializer.Deserialize<PilotLightConfig>(doc.RootElement.GetRawText(), deserializeOptions),
+                "StatePanel" => JsonSerializer.Deserialize<StatePanelConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "ContainerButton" => JsonSerializer.Deserialize<ContainerButtonConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "CommandButton" => JsonSerializer.Deserialize<CommandButtonConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "Slider" => JsonSerializer.Deserialize<SliderConfig>(doc.RootElement.GetRawText(), deserializeOptions),

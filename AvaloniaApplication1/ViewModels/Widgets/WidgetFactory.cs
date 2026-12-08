@@ -29,6 +29,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             {
                 ValueDisplayConfig c => new ValueDisplayViewModel(c, _dataService, _projectContext),
                 PilotLightConfig c => new PilotLightViewModel(c, _dataService, _projectContext),
+                StatePanelConfig c => new StatePanelWidgetViewModel(c, _dataService, _projectContext),
                 ContainerButtonConfig c => new ContainerButtonViewModel(c, _dataService, _projectContext),
                 CommandButtonConfig c => new CommandButtonViewModel(c, _dataService, _projectContext),
                 SliderConfig c => new SliderViewModel(c, _dataService, _projectContext),

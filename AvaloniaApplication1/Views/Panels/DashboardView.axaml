@@ -73,6 +73,10 @@
                               <scada:ValueDisplayControl Title="{Binding Title}"
                                                          ShowTitle="{Binding ShowTitle}"
                                                          DisplayValue="{Binding DisplayValue}"
+                                                         CompactValue="{Binding CompactValue}"
+                                                         CompactUnit="{Binding CompactUnit}"
+                                                         CompactLayout="{Binding IsCompactLayout}"
+                                                         StandardLayout="{Binding IsStandardLayout}"
                                                          ValueBrush="{Binding ValueColor, Converter={StaticResource HexToBrush}}" />
                           </canvasOverlays:WidgetChrome>
                       </DataTemplate>
@@ -90,6 +94,25 @@
                                                            InactiveColor="{Binding TypedConfig.FalseColor}" />
                               </Grid>
                           </canvasOverlays:WidgetChrome>
+                      </DataTemplate>
+
+                      <!-- StatePanel -->
+                      <DataTemplate DataType="{x:Type vmWidgets:StatePanelWidgetViewModel}">
+                          <Border Background="{Binding Fill, Converter={StaticResource HexToBrush}}"
+                                  BorderBrush="{Binding BorderColor, Converter={StaticResource HexToBrush}}"
+                                  BorderThickness="{Binding BorderThickness}"
+                                  CornerRadius="{Binding CornerRadius}"
+                                  Padding="{Binding TextPadding}"
+                                  IsVisible="{Binding IsPanelVisible}">
+                              <TextBlock Text="{Binding Text}"
+                                         Foreground="{Binding Foreground, Converter={StaticResource HexToBrush}}"
+                                         FontSize="{Binding TextFontSize}"
+                                         TextWrapping="Wrap"
+                                         TextAlignment="Left"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Center"
+                                         IsVisible="{Binding HasText}" />
+                          </Border>
                       </DataTemplate>
 
                       <!-- CommandButton -->
@@ -126,7 +149,11 @@
                               <Border Classes="widget-card" Classes.has-border="{Binding ShowBorder}"
                                       BorderThickness="1" CornerRadius="6" Margin="1" Padding="0">
                                   <scada:ContainerButtonControl Command="{Binding OpenContainerCommand}"
-                                                                Title="{Binding Title}" />
+                                                                Title="{Binding Title}"
+                                                                StandardLayout="{Binding IsStandardLayout}"
+                                                                NativeRegulatorLayout="{Binding IsNativeRegulator}"
+                                                                ButtonBackground="{Binding ButtonBackground}"
+                                                                ButtonForeground="{Binding ButtonForeground}" />
                               </Border>
                               <!-- Design Overlay -->
                               <Border IsVisible="{Binding IsSelected}" Name="DragHandle" Background="{x:Null}" BorderBrush="#007ACC" BorderThickness="2" CornerRadius="6" Margin="1" ZIndex="100" ClipToBounds="False">
@@ -415,7 +442,8 @@
                                                       IsHighAlarm="{Binding IsHighAlarm}"
                                                       IsLowAlarm="{Binding IsLowAlarm}"
                                                       IsOffline="{Binding IsOffline}"
-                                                      VesselStyle="{Binding VesselStyle}" />
+                                                      VesselStyle="{Binding VesselStyle}"
+                                                      FillColor="{Binding FillColor}" />
                                    <Viewbox Grid.Row="2" MaxHeight="13" Stretch="Uniform" HorizontalAlignment="Center" IsVisible="{Binding ShowValue}">
                                        <TextBlock Text="{Binding DisplayValue}" Foreground="{Binding DisplayColor, Converter={StaticResource HexToBrush}}" FontSize="{Binding ValueFontSize}" FontWeight="Bold" HorizontalAlignment="Center" />
                                    </Viewbox>
@@ -439,6 +467,7 @@
                                                           IsVfdMode="{Binding IsVfdMode}"
                                                           FrequencyText="{Binding FrequencyText}"
                                                           Rotation="{Binding Rotation}"
+                                                          DisplayStyle="{Binding DisplayStyle}"
                                                           ActiveColor="{Binding ActiveColor}"
                                                           InactiveColor="{Binding InactiveColor}" />
                                        <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,1,0,1">

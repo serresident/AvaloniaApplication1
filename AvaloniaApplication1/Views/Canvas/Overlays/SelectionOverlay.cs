@@ -180,8 +180,8 @@ namespace AvaloniaApplication1.Views.Canvas.Overlays
 
                 double x = col * _panel.CellWidth;
                 double y = row * _panel.CellHeight;
-                double w = sizeX * _panel.CellWidth;
-                double h = sizeY * _panel.CellHeight;
+                double w = widgetVm.PixelWidth ?? sizeX * _panel.CellWidth;
+                double h = widgetVm.PixelHeight ?? sizeY * _panel.CellHeight;
 
                 if (x < groupMinX) groupMinX = x;
                 if (y < groupMinY) groupMinY = y;

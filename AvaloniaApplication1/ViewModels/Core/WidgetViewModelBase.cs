@@ -38,6 +38,12 @@ namespace AvaloniaApplication1.ViewModels.Core
 
         [ObservableProperty]
         private int _sizeY;
+
+        [ObservableProperty]
+        private double? _pixelWidth;
+
+        [ObservableProperty]
+        private double? _pixelHeight;
         
         [ObservableProperty]
         private DataSourceConfig? _source;
@@ -141,6 +147,8 @@ namespace AvaloniaApplication1.ViewModels.Core
             Col = config.Position.Col;
             SizeX = config.Position.SizeX;
             SizeY = config.Position.SizeY;
+            PixelWidth = config.Position.PixelWidth;
+            PixelHeight = config.Position.PixelHeight;
             Source = config.Source;
 
             FontSize = config.FontSize;
@@ -289,6 +297,8 @@ namespace AvaloniaApplication1.ViewModels.Core
             Row = newConfig.Position.Row;
             SizeX = newConfig.Position.SizeX;
             SizeY = newConfig.Position.SizeY;
+            PixelWidth = newConfig.Position.PixelWidth;
+            PixelHeight = newConfig.Position.PixelHeight;
             FontSize = newConfig.FontSize;
             AutoScaleText = newConfig.AutoScaleText;
             ShowTitle = newConfig.ShowTitle;
@@ -304,6 +314,8 @@ namespace AvaloniaApplication1.ViewModels.Core
                 OriginalConfig.Position.Row = newConfig.Position.Row;
                 OriginalConfig.Position.SizeX = newConfig.Position.SizeX;
                 OriginalConfig.Position.SizeY = newConfig.Position.SizeY;
+                OriginalConfig.Position.PixelWidth = newConfig.Position.PixelWidth;
+                OriginalConfig.Position.PixelHeight = newConfig.Position.PixelHeight;
                 OriginalConfig.FontSize = newConfig.FontSize;
                 OriginalConfig.AutoScaleText = newConfig.AutoScaleText;
                 OriginalConfig.ShowTitle = newConfig.ShowTitle;

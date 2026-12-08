@@ -44,6 +44,9 @@ namespace AvaloniaApplication1.Controls.Actuation
         public static readonly StyledProperty<string> InactiveColorProperty =
             AvaloniaProperty.Register<PumpControl, string>(nameof(InactiveColor), string.Empty);
 
+        public static readonly StyledProperty<string> DisplayStyleProperty =
+            AvaloniaProperty.Register<PumpControl, string>(nameof(DisplayStyle), "Standard");
+
         static PumpControl()
         {
             AffectsRender<PumpControl>(
@@ -56,7 +59,8 @@ namespace AvaloniaApplication1.Controls.Actuation
                 FrequencyTextProperty,
                 RotationProperty,
                 ActiveColorProperty,
-                InactiveColorProperty);
+                InactiveColorProperty,
+                DisplayStyleProperty);
         }
 
         public EquipmentOperationalState OperationalState
@@ -119,6 +123,12 @@ namespace AvaloniaApplication1.Controls.Actuation
             set => SetValue(InactiveColorProperty, value);
         }
 
+        public string DisplayStyle
+        {
+            get => GetValue(DisplayStyleProperty);
+            set => SetValue(DisplayStyleProperty, value);
+        }
+
         private DispatcherTimer? _animTimer;
         private double _impellerAngle;
 
@@ -132,6 +142,11 @@ namespace AvaloniaApplication1.Controls.Actuation
         private IBrush? _faultBrush;
         private IBrush? _warningBrush;
         private IBrush? _badgeTextBrush;
+        private IBrush? _compactBadgeBrush;
+        private Pen? _compactBadgePen;
+        private FormattedText? _compactLabelText;
+        private FormattedText? _manualBadgeText;
+        private FormattedText? _faultBadgeText;
         private static readonly Typeface BadgeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.Bold);
 
         protected override void InvalidateCachedBrushes()
@@ -146,6 +161,11 @@ namespace AvaloniaApplication1.Controls.Actuation
             _faultBrush = null;
             _warningBrush = null;
             _badgeTextBrush = null;
+            _compactBadgeBrush = null;
+            _compactBadgePen = null;
+            _compactLabelText = null;
+            _manualBadgeText = null;
+            _faultBadgeText = null;
         }
 
         protected override void OnThemeChanged()
@@ -156,7 +176,8 @@ namespace AvaloniaApplication1.Controls.Actuation
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property == OperationalStateProperty || change.Property == IsRunningProperty)
+            if (change.Property == OperationalStateProperty || change.Property == IsRunningProperty ||
+                change.Property == DisplayStyleProperty)
             {
                 UpdateAnimationTimer();
             }
@@ -177,7 +198,8 @@ namespace AvaloniaApplication1.Controls.Actuation
         private void UpdateAnimationTimer()
         {
             var effectiveRunning = OperationalState == EquipmentOperationalState.Running || (IsRunning && OperationalState != EquipmentOperationalState.Fault && OperationalState != EquipmentOperationalState.Offline);
-            if (effectiveRunning && !IsSteadyAnimationSuppressed && VisualRoot != null)
+            bool isCompact = string.Equals(DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase);
+            if (effectiveRunning && !isCompact && !IsSteadyAnimationSuppressed && VisualRoot != null)
             {
                 if (_animTimer == null)
                 {
@@ -214,6 +236,11 @@ namespace AvaloniaApplication1.Controls.Actuation
             var stateBrush = ResolveEquipmentStateBrush(effectiveState, ActiveColor, InactiveColor);
             _casingBgBrush ??= ResolveThemeBrush("ThemeBackgroundBrush", Color.Parse("#1E1E1E"));
             _casingPen ??= new Pen(ResolveThemeBrush("HmiNormalBorderBrush", Color.Parse("#64748B")), 2.0);
+            if (string.Equals(DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase))
+            {
+                RenderCompact(context, bounds, stateBrush);
+                return;
+            }
             if (!ReferenceEquals(_lastStateBrush, stateBrush) || _volutePen == null || _impellerPen == null)
             {
                 _lastStateBrush = stateBrush;
@@ -260,18 +287,43 @@ namespace AvaloniaApplication1.Controls.Actuation
             var hubR = Math.Max(3.5, radius * 0.22);
             context.DrawEllipse(_hubBrush, null, center, hubR, hubR);
 
-            // Manual Override [M] badge (top-left)
-            if (IsManualMode)
+            DrawStatusBadges(context, bounds);
+        }
+
+        private void RenderCompact(DrawingContext context, Rect bounds, IBrush stateBrush)
+        {
+            double radius = Math.Max(4, Math.Min(bounds.Width, bounds.Height) / 2.0 - 3.0);
+            var center = new Point(bounds.Width / 2.0, bounds.Height / 2.0);
+            context.DrawEllipse(stateBrush, _casingPen, center, radius, radius);
+
+            _compactBadgeBrush ??= new SolidColorBrush(Color.Parse("#FFF6D51F"));
+            _compactBadgePen ??= new Pen(Brushes.Black, 1.0);
+            double badgeSize = Math.Clamp(radius * 0.55, 12.0, 18.0);
+            var badgeRect = new Rect(center.X - badgeSize / 2.0, center.Y - badgeSize / 2.0, badgeSize, badgeSize);
+            context.DrawRectangle(_compactBadgeBrush, _compactBadgePen, badgeRect);
+            _compactLabelText ??= new FormattedText("P", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                BadgeTypeface, 13, Brushes.Black);
+            context.DrawText(_compactLabelText, new Point(
+                center.X - _compactLabelText.Width / 2.0,
+                center.Y - _compactLabelText.Height / 2.0));
+            DrawStatusBadges(context, bounds, false);
+        }
+
+        private void DrawStatusBadges(DrawingContext context, Rect bounds, bool showManual = true)
+        {
+            if (showManual && IsManualMode)
             {
                 _overrideBrush ??= ResolveThemeBrush("HmiOverrideBrush", Color.Parse("#0284C7"));
                 _badgeTextBrush ??= Brushes.White;
                 var badgeRect = new Rect(2, 2, 16, 14);
                 context.DrawRectangle(_overrideBrush, null, badgeRect, 3, 3);
-                var ft = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, BadgeTypeface, 9.5, _badgeTextBrush);
-                context.DrawText(ft, new Point(badgeRect.X + (badgeRect.Width - ft.Width) / 2, badgeRect.Y + (badgeRect.Height - ft.Height) / 2));
+                _manualBadgeText ??= new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    BadgeTypeface, 9.5, _badgeTextBrush);
+                context.DrawText(_manualBadgeText, new Point(
+                    badgeRect.X + (badgeRect.Width - _manualBadgeText.Width) / 2,
+                    badgeRect.Y + (badgeRect.Height - _manualBadgeText.Height) / 2));
             }
 
-            // Fault / Warning [!] badge (top-right)
             if (IsFault || HasWarning)
             {
                 _faultBrush ??= ResolveThemeBrush("HmiFaultBrush", Color.Parse("#DC2626"));
@@ -280,8 +332,11 @@ namespace AvaloniaApplication1.Controls.Actuation
                 var badgeBrush = IsFault ? _faultBrush : _warningBrush;
                 var badgeRect = new Rect(Math.Max(2, bounds.Width - 18), 2, 16, 14);
                 context.DrawRectangle(badgeBrush, null, badgeRect, 3, 3);
-                var ft = new FormattedText("!", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, BadgeTypeface, 10, _badgeTextBrush);
-                context.DrawText(ft, new Point(badgeRect.X + (badgeRect.Width - ft.Width) / 2, badgeRect.Y + (badgeRect.Height - ft.Height) / 2));
+                _faultBadgeText ??= new FormattedText("!", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    BadgeTypeface, 10, _badgeTextBrush);
+                context.DrawText(_faultBadgeText, new Point(
+                    badgeRect.X + (badgeRect.Width - _faultBadgeText.Width) / 2,
+                    badgeRect.Y + (badgeRect.Height - _faultBadgeText.Height) / 2));
             }
         }
     }

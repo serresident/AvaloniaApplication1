@@ -88,6 +88,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public string ActiveColor => TypedConfig.ActiveColor ?? string.Empty;
         public string InactiveColor => TypedConfig.InactiveColor ?? string.Empty;
         public int Rotation => TypedConfig.Rotation;
+        public string DisplayStyle => TypedConfig.DisplayStyle;
+        public bool IsCompactDisplay => string.Equals(TypedConfig.DisplayStyle, "Compact", StringComparison.OrdinalIgnoreCase);
         public string FrequencyUnit => string.IsNullOrEmpty(TypedConfig.FrequencyUnit) ? "Hz" : TypedConfig.FrequencyUnit;
         public double MinFrequency => TypedConfig.MinFrequency;
         public double MaxFrequency => TypedConfig.MaxFrequency > TypedConfig.MinFrequency ? TypedConfig.MaxFrequency : 50.0;
@@ -272,7 +274,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 EquipmentOperationalState.Fault => "FAULT",
                 EquipmentOperationalState.Transit => IsCommandOn ? "STARTING" : "STOPPING",
                 EquipmentOperationalState.Running => IsVfdMode ? FrequencyText : "RUNNING",
-                _ => "STOPPED"
+                _ => IsCompactDisplay ? string.Empty : "STOPPED"
             };
 
             var isIndustrialGray = string.Equals(
@@ -442,6 +444,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 TypedConfig.ActiveColor = pumpConfig.ActiveColor;
                 TypedConfig.InactiveColor = pumpConfig.InactiveColor;
                 TypedConfig.ControlMode = pumpConfig.ControlMode;
+                TypedConfig.DisplayStyle = pumpConfig.DisplayStyle;
                 TypedConfig.ModeSource = pumpConfig.ModeSource;
                 TypedConfig.FeedbackSource = pumpConfig.FeedbackSource;
                 TypedConfig.SetpointSource = pumpConfig.SetpointSource;
@@ -460,6 +463,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 OnPropertyChanged(nameof(InactiveColor));
                 OnPropertyChanged(nameof(ControlMode));
                 OnPropertyChanged(nameof(IsVfdMode));
+                OnPropertyChanged(nameof(DisplayStyle));
+                OnPropertyChanged(nameof(IsCompactDisplay));
                 OnPropertyChanged(nameof(HasModeSource));
                 OnPropertyChanged(nameof(HasFeedbackSource));
                 OnPropertyChanged(nameof(HasSetpointSource));

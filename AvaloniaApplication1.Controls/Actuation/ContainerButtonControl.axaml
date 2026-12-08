@@ -3,14 +3,30 @@
              x:Class="AvaloniaApplication1.Controls.Actuation.ContainerButtonControl"
              x:Name="Root"
              x:CompileBindings="False">
-    <Button Command="{Binding #Root.Command}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="6"
-            Background="#005A9E" Padding="2,1" MinHeight="14" MinWidth="14"
-            HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-        <Grid RowDefinitions="Auto,*" Margin="4">
-            <TextBlock Grid.Row="0" Text="📁" FontSize="18" HorizontalAlignment="Center" Foreground="White" />
-            <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{Binding #Root.Title}" FontWeight="Bold" HorizontalAlignment="Center" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" />
-            </Viewbox>
-        </Grid>
-    </Button>
+    <Grid>
+        <Button Command="{Binding #Root.Command}"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="6"
+                Background="#005A9E" Padding="2,1" MinHeight="14" MinWidth="14"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                IsVisible="{Binding #Root.StandardLayout}">
+            <Grid RowDefinitions="Auto,*" Margin="4">
+                <TextBlock Grid.Row="0" Text="📁" FontSize="18" HorizontalAlignment="Center" Foreground="White" />
+                <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding #Root.Title}" FontWeight="Bold" HorizontalAlignment="Center" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" />
+                </Viewbox>
+            </Grid>
+        </Button>
+        <Button Command="{Binding #Root.Command}"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="0"
+                Background="{Binding #Root.ButtonBackground}"
+                BorderBrush="#FF4A5560" BorderThickness="1" Padding="2,1" MinHeight="14" MinWidth="14"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                IsVisible="{Binding #Root.NativeRegulatorLayout}">
+            <TextBlock Text="{Binding #Root.Title}"
+                       Foreground="{Binding #Root.ButtonForeground}"
+                       FontSize="10" FontWeight="Bold" LineHeight="12"
+                       TextWrapping="Wrap" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Button>
+    </Grid>
 </UserControl>

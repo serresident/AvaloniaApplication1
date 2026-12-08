@@ -6,6 +6,9 @@
     "Version": "1.0.0",
     "IsCompactMode": false,
     "Theme": "Light",
+    "StartupView": "Mimic",
+    "WindowWidth": 1805,
+    "WindowHeight": 1121,
     "PipingPresets": {
       "DefaultPipeThickness": 12,
       "DefaultValveSize": 4,
@@ -2144,6 +2147,76 @@
     "ZoomScale": 1.0,
     "Widgets": [
       {
+        "Id": "7b26c6bd-b48b-5c51-b9a3-795fe70fa481",
+        "Type": "StatePanel",
+        "Title": "",
+        "Source": {
+          "TagId": "xCubeAutoStart",
+          "ConnId": "plc_kolonna23b",
+          "Address": "00031",
+          "DataType": "Bool"
+        },
+        "Position": {
+          "Row": 23.3,
+          "Col": 34.2,
+          "SizeX": 60,
+          "SizeY": 44,
+          "PixelWidth": 599.0,
+          "PixelHeight": 439.0
+        },
+        "FontSize": 0,
+        "AutoScaleText": true,
+        "ShowTitle": false,
+        "ShowBorder": false,
+        "LabelPosition": "Default",
+        "CompactMode": false,
+        "GroupId": null,
+        "Fill": "#2A579A",
+        "BorderColor": "Black",
+        "BorderThickness": 1.0,
+        "CornerRadius": 0.0,
+        "VisibleWhen": true,
+        "Text": "",
+        "Foreground": "#FF263238",
+        "TextFontSize": 12.0,
+        "TextPadding": 0
+      },
+      {
+        "Id": "77257eaf-b969-5659-8611-f87c204dd977",
+        "Type": "StatePanel",
+        "Title": "",
+        "Source": {
+          "TagId": "xCubeAutoStart",
+          "ConnId": "plc_kolonna23b",
+          "Address": "00031",
+          "DataType": "Bool"
+        },
+        "Position": {
+          "Row": 61.8,
+          "Col": 76.8,
+          "SizeX": 12,
+          "SizeY": 4,
+          "PixelWidth": 118.0,
+          "PixelHeight": 40.0
+        },
+        "FontSize": 0,
+        "AutoScaleText": true,
+        "ShowTitle": false,
+        "ShowBorder": false,
+        "LabelPosition": "Default",
+        "CompactMode": false,
+        "GroupId": null,
+        "Fill": "#00FFFFFF",
+        "BorderColor": "#FFF51111",
+        "BorderThickness": 3,
+        "CornerRadius": 0.0,
+        "VisibleWhen": true,
+        "Text": "",
+        "Foreground": "#FF263238",
+        "TextFontSize": 12.0,
+        "TextPadding": 0
+      },
+      {
         "Id": "91083e06-ee3b-5892-b783-e44a055b5a63",
         "Type": "Pipe",
         "Title": "",
@@ -2157,7 +2230,9 @@
           "Row": 27.2,
           "Col": 33.8,
           "SizeX": 27,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 270.0,
+          "PixelHeight": 17.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2188,7 +2263,9 @@
           "Row": 35.0,
           "Col": 76.4,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 38.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2223,7 +2300,9 @@
           "Row": 55.0,
           "Col": 76.4,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 32.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2258,7 +2337,9 @@
           "Row": 38.8,
           "Col": 76.2,
           "SizeX": 6,
-          "SizeY": 17
+          "SizeY": 17,
+          "PixelWidth": 56.0,
+          "PixelHeight": 162.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2289,7 +2370,9 @@
           "Row": 36.6,
           "Col": 74.9,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 15.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2320,7 +2403,9 @@
           "Row": 55.0,
           "Col": 74.8,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 15.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2351,7 +2436,9 @@
           "Row": 8.2,
           "Col": 54.4,
           "SizeX": 15,
-          "SizeY": 15
+          "SizeY": 15,
+          "PixelWidth": 143.0,
+          "PixelHeight": 150.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2382,7 +2469,9 @@
           "Row": 23.2,
           "Col": 54.4,
           "SizeX": 15,
-          "SizeY": 13
+          "SizeY": 13,
+          "PixelWidth": 143.0,
+          "PixelHeight": 122.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2413,7 +2502,9 @@
           "Row": 35.4,
           "Col": 54.4,
           "SizeX": 15,
-          "SizeY": 28
+          "SizeY": 28,
+          "PixelWidth": 143.0,
+          "PixelHeight": 278.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2444,7 +2535,9 @@
           "Row": 43.9,
           "Col": 55.5,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2474,7 +2567,9 @@
           "Row": 55.0,
           "Col": 68.4,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 15.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2505,7 +2600,9 @@
           "Row": 36.6,
           "Col": 68.4,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 15.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2536,7 +2633,9 @@
           "Row": 55.0,
           "Col": 69.8,
           "SizeX": 5,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 50.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2567,7 +2666,9 @@
           "Row": 36.6,
           "Col": 69.9,
           "SizeX": 5,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 50.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2598,7 +2699,9 @@
           "Row": 10.1,
           "Col": 68.3,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 12.0,
+          "PixelHeight": 17.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2629,7 +2732,9 @@
           "Row": 65.0,
           "Col": 0.0,
           "SizeX": 16,
-          "SizeY": 15
+          "SizeY": 15,
+          "PixelWidth": 157.0,
+          "PixelHeight": 141.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2643,9 +2748,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Circular",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -2664,7 +2770,9 @@
           "Row": 37.2,
           "Col": 3.8,
           "SizeX": 7,
-          "SizeY": 17
+          "SizeY": 17,
+          "PixelWidth": 67.0,
+          "PixelHeight": 168.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2699,7 +2807,9 @@
           "Row": 36.9,
           "Col": 3.1,
           "SizeX": 8,
-          "SizeY": 1
+          "SizeY": 1,
+          "PixelWidth": 80.0,
+          "PixelHeight": 5.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2730,7 +2840,9 @@
           "Row": 35.0,
           "Col": 27.0,
           "SizeX": 11,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 105.0,
+          "PixelHeight": 33.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2765,7 +2877,9 @@
           "Row": 27.3,
           "Col": 31.3,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 28.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2796,7 +2910,9 @@
           "Row": 30.0,
           "Col": 31.4,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 17.0,
+          "PixelHeight": 15.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2827,7 +2943,9 @@
           "Row": 33.8,
           "Col": 31.0,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2857,7 +2975,9 @@
           "Row": 7.1,
           "Col": 60.6,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 18.0,
+          "PixelHeight": 11.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2888,7 +3008,9 @@
           "Row": 1.9,
           "Col": 60.6,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 28.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2919,7 +3041,9 @@
           "Row": 1.8,
           "Col": 63.4,
           "SizeX": 35,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 344.0,
+          "PixelHeight": 17.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2950,7 +3074,9 @@
           "Row": 4.6,
           "Col": 60.7,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 17.0,
+          "PixelHeight": 26.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -2981,7 +3107,9 @@
           "Row": 1.8,
           "Col": 97.8,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 28.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3012,7 +3140,9 @@
           "Row": 4.5,
           "Col": 99.0,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 18.0,
+          "PixelHeight": 12.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3043,7 +3173,9 @@
           "Row": 8.9,
           "Col": 94.8,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 28.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3074,7 +3206,9 @@
           "Row": 10.1,
           "Col": 69.5,
           "SizeX": 17,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 167.0,
+          "PixelHeight": 17.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3105,7 +3239,9 @@
           "Row": 40.0,
           "Col": 81.4,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 20.0,
+          "PixelHeight": 19.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3136,7 +3272,9 @@
           "Row": 37.2,
           "Col": 15.0,
           "SizeX": 7,
-          "SizeY": 17
+          "SizeY": 17,
+          "PixelWidth": 67.0,
+          "PixelHeight": 168.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3171,7 +3309,9 @@
           "Row": 36.8,
           "Col": 14.3,
           "SizeX": 8,
-          "SizeY": 1
+          "SizeY": 1,
+          "PixelWidth": 80.0,
+          "PixelHeight": 5.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3202,7 +3342,9 @@
           "Row": 41.9,
           "Col": 31.4,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 17.0,
+          "PixelHeight": 15.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3233,7 +3375,9 @@
           "Row": 32.5,
           "Col": 29.4,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 12.0,
+          "PixelHeight": 16.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3264,7 +3408,9 @@
           "Row": 37.7,
           "Col": 83.3,
           "SizeX": 3,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 30.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3311,7 +3457,9 @@
           "Row": 37.3,
           "Col": 38.1,
           "SizeX": 3,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 30.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3358,7 +3506,9 @@
           "Row": 30.1,
           "Col": 27.0,
           "SizeX": 3,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 30.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3405,7 +3555,9 @@
           "Row": 7.8,
           "Col": 85.7,
           "SizeX": 3,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 30.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3452,7 +3604,9 @@
           "Row": 32.7,
           "Col": 22.7,
           "SizeX": 3,
-          "SizeY": 1
+          "SizeY": 1,
+          "PixelWidth": 27.0,
+          "PixelHeight": 10.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3483,7 +3637,9 @@
           "Row": 30.9,
           "Col": 23.1,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3513,7 +3669,9 @@
           "Row": 32.5,
           "Col": 25.9,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 12.0,
+          "PixelHeight": 16.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3544,7 +3702,9 @@
           "Row": 65.2,
           "Col": 52.6,
           "SizeX": 16,
-          "SizeY": 20
+          "SizeY": 20,
+          "PixelWidth": 155.0,
+          "PixelHeight": 197.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3558,9 +3718,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Circular",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -3579,7 +3740,9 @@
           "Row": 59.4,
           "Col": 14.0,
           "SizeX": 2,
-          "SizeY": 5
+          "SizeY": 5,
+          "PixelWidth": 17.0,
+          "PixelHeight": 43.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3610,7 +3773,9 @@
           "Row": 37.9,
           "Col": 15.8,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3640,7 +3805,9 @@
           "Row": 37.9,
           "Col": 4.1,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3670,7 +3837,9 @@
           "Row": 85.6,
           "Col": 30.0,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3701,7 +3870,9 @@
           "Row": 69.1,
           "Col": -10.7,
           "SizeX": 2,
-          "SizeY": 20
+          "SizeY": 20,
+          "PixelWidth": 17.0,
+          "PixelHeight": 196.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3732,7 +3903,9 @@
           "Row": 86.7,
           "Col": 18.2,
           "SizeX": 3,
-          "SizeY": 1
+          "SizeY": 1,
+          "PixelWidth": 27.0,
+          "PixelHeight": 10.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3763,7 +3936,9 @@
           "Row": 63.1,
           "Col": 60.4,
           "SizeX": 2,
-          "SizeY": 5
+          "SizeY": 5,
+          "PixelWidth": 17.0,
+          "PixelHeight": 43.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3794,7 +3969,9 @@
           "Row": 65.4,
           "Col": 63.2,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 17.0,
+          "PixelHeight": 17.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3825,7 +4002,9 @@
           "Row": 63.7,
           "Col": 62.6,
           "SizeX": 12,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 120.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3855,7 +4034,9 @@
           "Row": 24.3,
           "Col": 30.0,
           "SizeX": 6,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 53.0,
+          "PixelHeight": 14.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3886,7 +4067,9 @@
           "Row": 91.9,
           "Col": 18.2,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 40.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3916,7 +4099,9 @@
           "Row": 71.3,
           "Col": 1.5,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3946,7 +4131,9 @@
           "Row": 75.1,
           "Col": 53.8,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -3976,7 +4163,9 @@
           "Row": 39.9,
           "Col": 90.8,
           "SizeX": 17,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 168.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4006,7 +4195,9 @@
           "Row": 64.9,
           "Col": 14.6,
           "SizeX": 16,
-          "SizeY": 15
+          "SizeY": 15,
+          "PixelWidth": 157.0,
+          "PixelHeight": 141.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4020,9 +4211,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Circular",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -4041,7 +4233,9 @@
           "Row": 79.0,
           "Col": 20.2,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 28.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4072,7 +4266,9 @@
           "Row": 79.0,
           "Col": 6.9,
           "SizeX": 14,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 136.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4103,7 +4299,9 @@
           "Row": 71.6,
           "Col": 16.2,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4133,7 +4331,9 @@
           "Row": 49.0,
           "Col": 98.0,
           "SizeX": 16,
-          "SizeY": 14
+          "SizeY": 14,
+          "PixelWidth": 156.0,
+          "PixelHeight": 140.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4147,9 +4347,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Circular",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -4168,7 +4369,9 @@
           "Row": 49.0,
           "Col": 113.1,
           "SizeX": 16,
-          "SizeY": 14
+          "SizeY": 14,
+          "PixelWidth": 158.0,
+          "PixelHeight": 140.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4182,9 +4385,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Circular",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -4203,7 +4407,9 @@
           "Row": 63.3,
           "Col": 119.1,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4234,7 +4440,9 @@
           "Row": 56.2,
           "Col": 101.1,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4264,7 +4472,9 @@
           "Row": 55.5,
           "Col": 115.5,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4294,7 +4504,9 @@
           "Row": 45.3,
           "Col": 61.0,
           "SizeX": 6,
-          "SizeY": 13
+          "SizeY": 13,
+          "PixelWidth": 58.0,
+          "PixelHeight": 125.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4308,9 +4520,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Gauge",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -4329,7 +4542,9 @@
           "Row": 17.6,
           "Col": 55.5,
           "SizeX": 13,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 128.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4359,7 +4574,9 @@
           "Row": 69.0,
           "Col": 48.5,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4371,7 +4588,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -4389,7 +4606,9 @@
           "Row": 58.0,
           "Col": 58.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 80.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4401,7 +4620,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -4419,7 +4638,9 @@
           "Row": 9.2,
           "Col": 58.2,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4431,7 +4652,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -4449,7 +4670,9 @@
           "Row": 3.4,
           "Col": 52.3,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4461,7 +4684,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -4479,7 +4702,9 @@
           "Row": 6.0,
           "Col": 77.2,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4491,7 +4716,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -4509,7 +4734,9 @@
           "Row": 61.5,
           "Col": 4.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4521,7 +4748,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4539,7 +4766,9 @@
           "Row": 61.5,
           "Col": 18.4,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4551,7 +4780,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4569,7 +4798,9 @@
           "Row": 62.1,
           "Col": 102.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4581,7 +4812,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4599,7 +4830,9 @@
           "Row": 62.1,
           "Col": 117.7,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4611,7 +4844,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4629,7 +4862,9 @@
           "Row": 73.7,
           "Col": 48.6,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4641,7 +4876,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4659,7 +4894,9 @@
           "Row": 46.0,
           "Col": 52.1,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4671,7 +4908,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4689,7 +4926,9 @@
           "Row": 32.1,
           "Col": 3.5,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4701,7 +4940,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4719,7 +4958,9 @@
           "Row": 32.1,
           "Col": 14.4,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4731,7 +4972,7 @@
         "Format": "{0:F1} %",
         "ValueColor": "#FF00AAFF",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "%",
         "StaticText": ""
       },
@@ -4749,7 +4990,9 @@
           "Row": 30.1,
           "Col": 86.8,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4761,7 +5004,7 @@
         "Format": "{0:F1} кг/см2",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кг/см2",
         "StaticText": ""
       },
@@ -4779,7 +5022,9 @@
           "Row": 3.7,
           "Col": 63.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4791,7 +5036,7 @@
         "Format": "{0:F1} кПа",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кПа",
         "StaticText": ""
       },
@@ -4809,7 +5054,9 @@
           "Row": 16.0,
           "Col": 75.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 80.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4821,7 +5068,7 @@
         "Format": "{0:F1} м3/ч",
         "ValueColor": "#FFE91E63",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "м3/ч",
         "StaticText": ""
       },
@@ -4839,7 +5086,9 @@
           "Row": 0.7,
           "Col": 92.9,
           "SizeX": 9,
-          "SizeY": 5
+          "SizeY": 5,
+          "PixelWidth": 88.0,
+          "PixelHeight": 50.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4874,7 +5123,9 @@
           "Row": 2.3,
           "Col": 96.3,
           "SizeX": 3,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 30.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4904,7 +5155,9 @@
           "Row": 10.1,
           "Col": 88.6,
           "SizeX": 8,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 75.0,
+          "PixelHeight": 17.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4935,7 +5188,9 @@
           "Row": 5.7,
           "Col": 96.0,
           "SizeX": 2,
-          "SizeY": 5
+          "SizeY": 5,
+          "PixelWidth": 17.0,
+          "PixelHeight": 45.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -4966,7 +5221,9 @@
           "Row": 35.0,
           "Col": 76.4,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 38.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5001,7 +5258,9 @@
           "Row": 55.0,
           "Col": 76.4,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 32.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5036,7 +5295,9 @@
           "Row": 38.8,
           "Col": 76.2,
           "SizeX": 6,
-          "SizeY": 17
+          "SizeY": 17,
+          "PixelWidth": 56.0,
+          "PixelHeight": 162.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5067,7 +5328,9 @@
           "Row": 35.0,
           "Col": 76.4,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 38.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5102,7 +5365,9 @@
           "Row": 55.0,
           "Col": 76.4,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 32.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5137,7 +5402,9 @@
           "Row": 38.8,
           "Col": 76.2,
           "SizeX": 6,
-          "SizeY": 17
+          "SizeY": 17,
+          "PixelWidth": 56.0,
+          "PixelHeight": 162.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5168,7 +5435,9 @@
           "Row": 36.7,
           "Col": 53.1,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 16.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5199,7 +5468,9 @@
           "Row": 55.1,
           "Col": 53.3,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 14.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5230,7 +5501,9 @@
           "Row": 55.1,
           "Col": 46.9,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 14.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5261,7 +5534,9 @@
           "Row": 36.7,
           "Col": 46.7,
           "SizeX": 2,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 14.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5292,7 +5567,9 @@
           "Row": 55.1,
           "Col": 48.3,
           "SizeX": 5,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 50.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5323,7 +5600,9 @@
           "Row": 36.7,
           "Col": 48.1,
           "SizeX": 5,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 50.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5354,7 +5633,9 @@
           "Row": 39.5,
           "Col": 41.0,
           "SizeX": 3,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 22.0,
+          "PixelHeight": 20.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5385,7 +5666,9 @@
           "Row": 35.0,
           "Col": 43.0,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 38.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5420,7 +5703,9 @@
           "Row": 55.0,
           "Col": 43.0,
           "SizeX": 6,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 52.0,
+          "PixelHeight": 32.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5455,7 +5740,9 @@
           "Row": 38.8,
           "Col": 42.8,
           "SizeX": 6,
-          "SizeY": 17
+          "SizeY": 17,
+          "PixelWidth": 56.0,
+          "PixelHeight": 162.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5486,7 +5773,9 @@
           "Row": 72.0,
           "Col": 42.4,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 40.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5516,7 +5805,9 @@
           "Row": 39.9,
           "Col": 86.2,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 20.0,
+          "PixelHeight": 19.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5547,7 +5838,9 @@
           "Row": 43.2,
           "Col": 35.4,
           "SizeX": 7,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 66.0,
+          "PixelHeight": 14.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5578,7 +5871,9 @@
           "Row": 43.5,
           "Col": 82.5,
           "SizeX": 7,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 66.0,
+          "PixelHeight": 14.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5609,7 +5904,9 @@
           "Row": 88.0,
           "Col": 16.0,
           "SizeX": 7,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 65.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5640,7 +5937,9 @@
           "Row": 79.0,
           "Col": 6.9,
           "SizeX": 14,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 136.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5671,7 +5970,9 @@
           "Row": 81.6,
           "Col": 16.0,
           "SizeX": 2,
-          "SizeY": 8
+          "SizeY": 8,
+          "PixelWidth": 18.0,
+          "PixelHeight": 77.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5702,7 +6003,9 @@
           "Row": 43.3,
           "Col": 31.3,
           "SizeX": 2,
-          "SizeY": 44
+          "SizeY": 44,
+          "PixelWidth": 18.0,
+          "PixelHeight": 436.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5733,7 +6036,9 @@
           "Row": 69.6,
           "Col": 30.1,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5745,7 +6050,7 @@
         "Format": "{0:F1} м3/ч",
         "ValueColor": "#FFE91E63",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "м3/ч",
         "StaticText": ""
       },
@@ -5763,7 +6068,9 @@
           "Row": 12.0,
           "Col": 71.6,
           "SizeX": 7,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 66.0,
+          "PixelHeight": 14.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5794,7 +6101,9 @@
           "Row": 84.0,
           "Col": 8.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 80.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5806,7 +6115,7 @@
         "Format": "{0:F1} кг/см2",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кг/см2",
         "StaticText": ""
       },
@@ -5824,7 +6133,9 @@
           "Row": 39.5,
           "Col": 36.1,
           "SizeX": 3,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 21.0,
+          "PixelHeight": 20.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5855,7 +6166,9 @@
           "Row": 42.2,
           "Col": 83.4,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 40.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5885,7 +6198,9 @@
           "Row": 41.5,
           "Col": 37.3,
           "SizeX": 6,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 56.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5915,7 +6230,9 @@
           "Row": 83.9,
           "Col": 65.5,
           "SizeX": 8,
-          "SizeY": 7
+          "SizeY": 7,
+          "PixelWidth": 79.0,
+          "PixelHeight": 63.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -5929,6 +6246,7 @@
         "ControlWindowWidth": 420,
         "ControlWindowHeight": 640,
         "ShowStatusText": false,
+        "DisplayStyle": "Compact",
         "ControlMode": "CombinedVfd",
         "ModeSource": {
           "TagId": "P9b_MODE_FQ",
@@ -6024,7 +6342,9 @@
           "Row": 82.5,
           "Col": 73.3,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6055,7 +6375,9 @@
           "Row": 88.3,
           "Col": 61.5,
           "SizeX": 3,
-          "SizeY": 1
+          "SizeY": 1,
+          "PixelWidth": 27.0,
+          "PixelHeight": 10.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6086,7 +6408,9 @@
           "Row": 89.7,
           "Col": 63.5,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6116,7 +6440,9 @@
           "Row": 89.6,
           "Col": 59.4,
           "SizeX": 7,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 65.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6147,7 +6473,9 @@
           "Row": 88.5,
           "Col": 73.8,
           "SizeX": 8,
-          "SizeY": 7
+          "SizeY": 7,
+          "PixelWidth": 79.0,
+          "PixelHeight": 63.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6161,6 +6489,7 @@
         "ControlWindowWidth": 420,
         "ControlWindowHeight": 640,
         "ShowStatusText": false,
+        "DisplayStyle": "Compact",
         "ControlMode": "CombinedVfd",
         "ModeSource": {
           "TagId": "P9g_MODE_FQ",
@@ -6256,7 +6585,9 @@
           "Row": 87.2,
           "Col": 81.6,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6287,7 +6618,9 @@
           "Row": 94.0,
           "Col": 71.0,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 22.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6317,7 +6650,9 @@
           "Row": 90.8,
           "Col": 60.9,
           "SizeX": 14,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 136.0,
+          "PixelHeight": 18.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6348,7 +6683,9 @@
           "Row": 82.7,
           "Col": 59.4,
           "SizeX": 2,
-          "SizeY": 9
+          "SizeY": 9,
+          "PixelWidth": 18.0,
+          "PixelHeight": 81.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6379,7 +6716,9 @@
           "Row": 86.1,
           "Col": 60.8,
           "SizeX": 5,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 48.0,
+          "PixelHeight": 18.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6410,7 +6749,9 @@
           "Row": 93.0,
           "Col": 66.0,
           "SizeX": 3,
-          "SizeY": 1
+          "SizeY": 1,
+          "PixelWidth": 30.0,
+          "PixelHeight": 10.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6441,7 +6782,9 @@
           "Row": 76.2,
           "Col": 82.9,
           "SizeX": 2,
-          "SizeY": 13
+          "SizeY": 13,
+          "PixelWidth": 18.0,
+          "PixelHeight": 124.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6472,7 +6815,9 @@
           "Row": 74.9,
           "Col": 74.5,
           "SizeX": 4,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 32.0,
+          "PixelHeight": 30.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6503,7 +6848,9 @@
           "Row": 76.5,
           "Col": 74.6,
           "SizeX": 2,
-          "SizeY": 8
+          "SizeY": 8,
+          "PixelWidth": 18.0,
+          "PixelHeight": 76.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6534,7 +6881,9 @@
           "Row": 74.8,
           "Col": 76.3,
           "SizeX": 21,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 207.0,
+          "PixelHeight": 18.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6565,7 +6914,9 @@
           "Row": 51.0,
           "Col": 136.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 80.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6577,7 +6928,7 @@
         "Format": "{0:F1} м3/ч",
         "ValueColor": "#FFE91E63",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "м3/ч",
         "StaticText": ""
       },
@@ -6595,7 +6946,9 @@
           "Row": 82.2,
           "Col": 80.4,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6607,7 +6960,7 @@
         "Format": "{0:F1} кг/см2",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кг/см2",
         "StaticText": ""
       },
@@ -6625,7 +6978,9 @@
           "Row": 76.0,
           "Col": 71.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 80.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6637,7 +6992,7 @@
         "Format": "{0:F1} кг/см2",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кг/см2",
         "StaticText": ""
       },
@@ -6655,7 +7010,9 @@
           "Row": 73.8,
           "Col": 88.2,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6667,7 +7024,7 @@
         "Format": "{0:F1} м3/ч",
         "ValueColor": "#FFE91E63",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "м3/ч",
         "StaticText": ""
       },
@@ -6685,7 +7042,9 @@
           "Row": 72.6,
           "Col": 81.2,
           "SizeX": 6,
-          "SizeY": 2
+          "SizeY": 2,
+          "PixelWidth": 53.0,
+          "PixelHeight": 14.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6716,7 +7075,9 @@
           "Row": 19.5,
           "Col": 93.3,
           "SizeX": 11,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 108.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6728,7 +7089,7 @@
         "Format": "{0:F1} кг/л",
         "ValueColor": "#FFDE1EE9",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кг/л",
         "StaticText": ""
       },
@@ -6746,7 +7107,9 @@
           "Row": 24.0,
           "Col": 26.0,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6758,7 +7121,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -6776,7 +7139,9 @@
           "Row": 87.0,
           "Col": 22.4,
           "SizeX": 8,
-          "SizeY": 7
+          "SizeY": 7,
+          "PixelWidth": 79.0,
+          "PixelHeight": 63.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6790,6 +7155,7 @@
         "ControlWindowWidth": 420,
         "ControlWindowHeight": 640,
         "ShowStatusText": false,
+        "DisplayStyle": "Compact",
         "ControlMode": "CombinedVfd",
         "ModeSource": {
           "TagId": "P18g_MODE_FQ",
@@ -6885,7 +7251,9 @@
           "Row": 39.0,
           "Col": 18.2,
           "SizeX": 4,
-          "SizeY": 10
+          "SizeY": 10,
+          "PixelWidth": 34.0,
+          "PixelHeight": 100.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6899,9 +7267,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Gauge",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -6920,7 +7289,9 @@
           "Row": 38.8,
           "Col": 6.7,
           "SizeX": 4,
-          "SizeY": 10
+          "SizeY": 10,
+          "PixelWidth": 34.0,
+          "PixelHeight": 100.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -6934,9 +7305,10 @@
         "MaxValue": 100,
         "AlarmHigh": 90,
         "AlarmLow": 10,
-        "ShowAlarmMarkers": true,
-        "ShowValue": true,
-        "VesselStyle": "Rectangular",
+        "ShowAlarmMarkers": false,
+        "ShowValue": false,
+        "VesselStyle": "Gauge",
+        "FillColor": "#FF009CFF",
         "ValueColor": "#FF009CFF",
         "ValueFontSize": 10,
         "LabelInside": false
@@ -6946,21 +7318,23 @@
         "Type": "ContainerButton",
         "Title": "Авт. рег-е Т.куб.",
         "Source": {
-          "TagId": null,
-          "ConnId": "",
-          "Address": "",
-          "DataType": ""
+          "TagId": "xCubeAutoStart",
+          "ConnId": "plc_kolonna23b",
+          "Address": "00031",
+          "DataType": "Bool"
         },
         "Position": {
           "Row": 62.4,
           "Col": 77.7,
           "SizeX": 10,
-          "SizeY": 3
+          "SizeY": 3,
+          "PixelWidth": 100.0,
+          "PixelHeight": 27.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
         "ShowTitle": false,
-        "ShowBorder": true,
+        "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
@@ -7250,28 +7624,34 @@
             "Unit": "",
             "StaticText": ""
           }
-        ]
+        ],
+        "DisplayStyle": "NativeRegulator",
+        "Background": "#FFB7C3D4",
+        "ActiveBackground": "#FF1E90FF",
+        "Foreground": "#FF000000"
       },
       {
         "Id": "aab8021e-3118-5a57-9551-bfae441bb690",
         "Type": "ContainerButton",
-        "Title": "ПИД рег. кл.TV23Б",
+        "Title": "ПИД рег.\nкл.TV23Б",
         "Source": {
-          "TagId": null,
-          "ConnId": "",
-          "Address": "",
-          "DataType": ""
+          "TagId": "xTopAutoStart",
+          "ConnId": "plc_kolonna23b",
+          "Address": "00034",
+          "DataType": "Bool"
         },
         "Position": {
           "Row": 9.8,
           "Col": 46.2,
           "SizeX": 7,
-          "SizeY": 5
+          "SizeY": 5,
+          "PixelWidth": 64.0,
+          "PixelHeight": 44.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
         "ShowTitle": false,
-        "ShowBorder": true,
+        "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
@@ -7500,28 +7880,34 @@
             "Orientation": "Horizontal",
             "RequireConfirmation": false
           }
-        ]
+        ],
+        "DisplayStyle": "NativeRegulator",
+        "Background": "#FFB7C3D4",
+        "ActiveBackground": "#FF0A56A0",
+        "Foreground": "#FF000000"
       },
       {
         "Id": "de14f197-9267-59ee-b279-2d5f16a6478c",
         "Type": "ContainerButton",
-        "Title": "АВТ. поддержание Т.питания",
+        "Title": "АВТ. подд-е\nТ.пит колонны",
         "Source": {
-          "TagId": null,
-          "ConnId": "",
-          "Address": "",
-          "DataType": ""
+          "TagId": "xFeed_Enable",
+          "ConnId": "plc_kolonna23b",
+          "Address": "00037",
+          "DataType": "Bool"
         },
         "Position": {
           "Row": 35.6,
           "Col": 23.2,
           "SizeX": 9,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 88.0,
+          "PixelHeight": 37.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
         "ShowTitle": false,
-        "ShowBorder": true,
+        "ShowBorder": false,
         "LabelPosition": "Default",
         "CompactMode": false,
         "GroupId": null,
@@ -7659,7 +8045,11 @@
             "Orientation": "Horizontal",
             "RequireConfirmation": false
           }
-        ]
+        ],
+        "DisplayStyle": "NativeRegulator",
+        "Background": "#FFB7C3D4",
+        "ActiveBackground": "#FF1E40FF",
+        "Foreground": "#FF000000"
       },
       {
         "Id": "19acf36b-122f-5caa-8898-67fe82fe2339",
@@ -7675,7 +8065,9 @@
           "Row": 29.7,
           "Col": 37.4,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -7687,7 +8079,7 @@
         "Format": "{0:F1} кг/см2",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кг/см2",
         "StaticText": ""
       },
@@ -7705,7 +8097,9 @@
           "Row": 35.9,
           "Col": 57.1,
           "SizeX": 10,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 94.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -7717,7 +8111,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       },
@@ -7735,7 +8129,9 @@
           "Row": 40.1,
           "Col": 57.0,
           "SizeX": 10,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 96.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -7747,9 +8143,44 @@
         "Format": "{0:F1} кПа",
         "ValueColor": "#FF4CAF50",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "кПа",
         "StaticText": ""
+      },
+      {
+        "Id": "a54fc574-9bc5-5374-bf18-203b127a20bb",
+        "Type": "StatePanel",
+        "Title": "",
+        "Source": {
+          "TagId": "xCubeAutoStart",
+          "ConnId": "plc_kolonna23b",
+          "Address": "00031",
+          "DataType": "Bool"
+        },
+        "Position": {
+          "Row": 32.1,
+          "Col": 45.2,
+          "SizeX": 46,
+          "SizeY": 3,
+          "PixelWidth": 455.0,
+          "PixelHeight": 22.0
+        },
+        "FontSize": 0,
+        "AutoScaleText": true,
+        "ShowTitle": false,
+        "ShowBorder": false,
+        "LabelPosition": "Default",
+        "CompactMode": false,
+        "GroupId": null,
+        "Fill": "#99E0E3EC",
+        "BorderColor": "#00FFFFFF",
+        "BorderThickness": 0,
+        "CornerRadius": 0.0,
+        "VisibleWhen": true,
+        "Text": "Активно ПИД регулирование поддержания температуры в кубе",
+        "Foreground": "#FF263238",
+        "TextFontSize": 12.0,
+        "TextPadding": 2
       },
       {
         "Id": "6427a89d-dd30-5ff2-aefd-229cd44792a1",
@@ -7765,7 +8196,9 @@
           "Row": 25.3,
           "Col": 58.1,
           "SizeX": 8,
-          "SizeY": 4
+          "SizeY": 4,
+          "PixelWidth": 74.0,
+          "PixelHeight": 40.0
         },
         "FontSize": 0,
         "AutoScaleText": true,
@@ -7777,7 +8210,7 @@
         "Format": "{0:F1} ºC",
         "ValueColor": "#FFF57E1A",
         "ValueFontSize": 0,
-        "LayoutMode": "Vertical",
+        "LayoutMode": "NativeValueBlock",
         "Unit": "ºC",
         "StaticText": ""
       }

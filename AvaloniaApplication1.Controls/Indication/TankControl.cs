@@ -135,6 +135,15 @@ namespace AvaloniaApplication1.Controls.Indication
         private IBrush? _highAlarmBrush;
         private IBrush? _lowAlarmBrush;
         private IBrush? _offlineBrush;
+        private IBrush? _gaugeBrush;
+        private IBrush? _instrumentMetalBrush;
+        private Pen? _instrumentBorderPen;
+        private Pen? _gaugeTickPen;
+        private FormattedText? _gaugeZeroText;
+        private FormattedText? _gaugeMidText;
+        private FormattedText? _gaugeMaxText;
+        private FormattedText? _gaugeUnitText;
+        private static readonly Typeface GaugeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.Normal);
         private Pen? _tickPen;
         private string? _cachedCustomColorHex;
         private IBrush? _cachedCustomBrush;
@@ -150,6 +159,14 @@ namespace AvaloniaApplication1.Controls.Indication
             _highAlarmBrush = null;
             _lowAlarmBrush = null;
             _offlineBrush = null;
+            _gaugeBrush = null;
+            _instrumentMetalBrush = null;
+            _instrumentBorderPen = null;
+            _gaugeTickPen = null;
+            _gaugeZeroText = null;
+            _gaugeMidText = null;
+            _gaugeMaxText = null;
+            _gaugeUnitText = null;
             _tickPen = null;
             _cachedCustomColorHex = null;
             _cachedCustomBrush = null;
@@ -208,12 +225,25 @@ namespace AvaloniaApplication1.Controls.Indication
                         : ResolveThemeBrush("ThemeAccentBrush", Color.Parse("#007ACC")));
             }
 
+            var range = MaxValue - MinValue;
+            var pct = range > 1e-6 ? Math.Clamp((Level - MinValue) / range, 0.0, 1.0) : 0.0;
+            _gaugeBrush ??= new SolidColorBrush(Colors.Black);
+
+            if (string.Equals(VesselStyle, "Circular", StringComparison.OrdinalIgnoreCase))
+            {
+                RenderInstrumentVessel(context, rect, borderPen, liquidBrush, pct, true);
+                return;
+            }
+            if (string.Equals(VesselStyle, "Gauge", StringComparison.OrdinalIgnoreCase))
+            {
+                RenderInstrumentVessel(context, rect, borderPen, liquidBrush, pct, false);
+                return;
+            }
+
             // 1. Tank body
             context.DrawRectangle(_shellBgBrush, borderPen, rect, cornerRadius, cornerRadius);
 
             // 2. Liquid fill
-            var range = MaxValue - MinValue;
-            var pct = range > 1e-6 ? Math.Clamp((Level - MinValue) / range, 0.0, 1.0) : 0.0;
             if (pct > 0.0)
             {
                 var innerHeight = Math.Max(0, rect.Height - 4);
@@ -244,15 +274,107 @@ namespace AvaloniaApplication1.Controls.Indication
             }
 
             // 5. Compact [!] badge on Hi/Lo alarm
-            if (IsHighAlarm || IsLowAlarm)
+            DrawAlarmBadge(context, rect);
+        }
+
+        private void RenderInstrumentVessel(
+            DrawingContext context,
+            Rect rect,
+            Pen borderPen,
+            IBrush liquidBrush,
+            double pct,
+            bool circular)
+        {
+            _instrumentMetalBrush ??= CreateMetalBrush();
+            _instrumentBorderPen ??= new Pen(new SolidColorBrush(Color.Parse("#FF6E7780")), 1.0);
+            _gaugeTickPen ??= new Pen(new SolidColorBrush(Color.Parse("#FFE8EDF2")), 0.7);
+
+            double instrumentSize = Math.Min(rect.Width, rect.Height);
+            if (circular)
             {
-                var badgeBrush = IsHighAlarm ? _highAlarmBrush : _lowAlarmBrush;
-                var badgeRect = new Rect(rect.Right - 18, rect.Top + 2, 16, 13);
-                context.DrawRectangle(badgeBrush, null, badgeRect, 3, 3);
-                _cachedFaultText ??= new FormattedText("!", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), 10, Brushes.White);
-                context.DrawText(_cachedFaultText, new Point(badgeRect.Center.X - _cachedFaultText.Width / 2, badgeRect.Center.Y - _cachedFaultText.Height / 2));
+                double radius = instrumentSize / 2.0;
+                context.DrawEllipse(_instrumentMetalBrush, borderPen, rect.Center, radius, radius);
             }
+            else
+            {
+                context.DrawRectangle(_instrumentMetalBrush, borderPen, rect, 2.0, 2.0);
+            }
+
+            double gaugeWidth = circular
+                ? Math.Clamp(instrumentSize * 0.34, 24.0, 48.0)
+                : Math.Clamp(rect.Width * 1.25, 16.0, 48.0);
+            double gaugeHeight = circular ? instrumentSize * 0.84 : rect.Height * 0.84;
+            double gaugeX = rect.Center.X - gaugeWidth / 2.0;
+            double gaugeY = rect.Center.Y - gaugeHeight / 2.0;
+            var gaugeRect = new Rect(gaugeX, gaugeY, gaugeWidth, gaugeHeight);
+            context.DrawRectangle(_gaugeBrush, _instrumentBorderPen, gaugeRect);
+
+            double fillHeight = Math.Max(0, (gaugeRect.Height - 4) * pct);
+            if (fillHeight > 0)
+            {
+                var fillRect = new Rect(
+                    gaugeRect.X + 2,
+                    gaugeRect.Bottom - 2 - fillHeight,
+                    Math.Max(0, gaugeRect.Width - 4),
+                    fillHeight);
+                context.DrawRectangle(liquidBrush, null, fillRect);
+            }
+
+            _gaugeZeroText ??= CreateGaugeText("0");
+            _gaugeMidText ??= CreateGaugeText("50");
+            _gaugeMaxText ??= CreateGaugeText("100");
+            _gaugeUnitText ??= CreateGaugeText("%");
+            for (int i = 0; i <= 10; i++)
+            {
+                double y = gaugeRect.Y + 3 + (gaugeRect.Height - 6) * i / 10.0;
+                bool major = i % 5 == 0;
+                double tickLength = major ? 9.0 : 5.0;
+                context.DrawLine(_gaugeTickPen,
+                    new Point(gaugeRect.Right - tickLength - 2, y),
+                    new Point(gaugeRect.Right - 2, y));
+                if (major)
+                {
+                    var text = i == 0 ? _gaugeMaxText : i == 5 ? _gaugeMidText : _gaugeZeroText;
+                    context.DrawText(text, new Point(gaugeRect.X + 3, y - text.Height / 2.0));
+                }
+            }
+            context.DrawText(_gaugeUnitText, new Point(
+                gaugeRect.Right - _gaugeUnitText.Width - 3,
+                gaugeRect.Bottom - _gaugeUnitText.Height - 2));
+
+            DrawAlarmBadge(context, rect);
+        }
+
+        private static IBrush CreateMetalBrush() => new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
+            GradientStops = new GradientStops
+            {
+                new GradientStop(Color.Parse("#FF737D88"), 0.0),
+                new GradientStop(Color.Parse("#FFE8ECEF"), 0.28),
+                new GradientStop(Color.Parse("#FFF8F9FA"), 0.48),
+                new GradientStop(Color.Parse("#FFAAB3BC"), 0.76),
+                new GradientStop(Color.Parse("#FF65707B"), 1.0),
+            }
+        };
+
+        private static FormattedText CreateGaugeText(string text) => new(
+            text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            GaugeTypeface, 8, new SolidColorBrush(Color.Parse("#FFE8EDF2")));
+
+        private void DrawAlarmBadge(DrawingContext context, Rect rect)
+        {
+            if (!IsHighAlarm && !IsLowAlarm) return;
+
+            var badgeBrush = IsHighAlarm ? _highAlarmBrush : _lowAlarmBrush;
+            var badgeRect = new Rect(rect.Right - 18, rect.Top + 2, 16, 13);
+            context.DrawRectangle(badgeBrush, null, badgeRect, 3, 3);
+            _cachedFaultText ??= new FormattedText("!", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), 10, Brushes.White);
+            context.DrawText(_cachedFaultText, new Point(
+                badgeRect.Center.X - _cachedFaultText.Width / 2,
+                badgeRect.Center.Y - _cachedFaultText.Height / 2));
         }
     }
 }

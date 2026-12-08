@@ -369,7 +369,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         // --- Tank & LevelSensor Production Settings ---
         [ObservableProperty] private bool _showTankSettings;
         [ObservableProperty] private string _tankVesselStyle = "Cylindrical";
-        public string[] AvailableTankVesselStyles => new[] { "Cylindrical", "Rectangular" };
+        public string[] AvailableTankVesselStyles => new[] { "Cylindrical", "Rectangular", "Circular", "Gauge" };
         [ObservableProperty] private bool _tankShowAlarmMarkers = true;
         [ObservableProperty] private bool _tankShowValue = true;
         [ObservableProperty] private double _tankAlarmHigh = 90.0;
@@ -1174,6 +1174,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     ShowAlarmMarkers = TankShowAlarmMarkers,
                     ShowValue = TankShowValue,
                     VesselStyle = TankVesselStyle,
+                    FillColor = (_existingConfig as TankConfig)?.FillColor ?? string.Empty,
                     ValueColor = ValueColor,
                     ValueFontSize = ValueFontSize
                 },
@@ -1238,7 +1239,11 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 { 
                     Children = (_existingConfig as ContainerButtonConfig)?.Children ?? new(),
                     CellSize = ContainerCellSize > 0 ? ContainerCellSize : 40,
-                    ZoomScale = Math.Round(ContainerZoomPercent / 100.0, 2)
+                    ZoomScale = Math.Round(ContainerZoomPercent / 100.0, 2),
+                    DisplayStyle = (_existingConfig as ContainerButtonConfig)?.DisplayStyle ?? "Standard",
+                    Background = (_existingConfig as ContainerButtonConfig)?.Background ?? "#FF005A9E",
+                    ActiveBackground = (_existingConfig as ContainerButtonConfig)?.ActiveBackground ?? "#FF005A9E",
+                    Foreground = (_existingConfig as ContainerButtonConfig)?.Foreground ?? "#FFFFFFFF"
                 },
                 _ => new WidgetConfigBase()
             };
