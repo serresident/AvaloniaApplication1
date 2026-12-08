@@ -154,6 +154,9 @@ public static partial class Program
                     {
                         "Bool" => tag.TagId == "xCubeAutoStart",
                         "UInt32" => 0u,
+                        _ when tag.TagId is "AI_Y2_Pos_SteamVal" or "rValveManSet_SteamPress" => 39.2,
+                        _ when tag.TagId is "AI_Y4_Pos_SteamCol" or "rValveManSet_SteamToColumn" => 39.5,
+                        _ when tag.TagId is "AI_Y6_Pos_RefluxVal" or "rValveManSet_Reflux" => 0.96,
                         _ when tag.TagId.StartsWith("AI_L", StringComparison.Ordinal) => 55.0,
                         _ when tag.TagId.StartsWith("AI_T", StringComparison.Ordinal) => 75.8,
                         _ when tag.TagId.StartsWith("AI_P", StringComparison.Ordinal) => 1.3,
@@ -550,8 +553,8 @@ public static partial class Program
                 int pumpControls = window.GetVisualDescendants().OfType<PumpControl>().Count();
                 int statePanels = window.GetVisualDescendants().OfType<ContentPresenter>()
                     .Count(p => p.DataContext is StatePanelWidgetViewModel);
-                if (valueControls != 48 || tankControls != 8 || vesselControls != 19 || pumpControls != 3 || statePanels != 3)
-                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/48, Tank={tankControls}/8, Vessel={vesselControls}/19, Pump={pumpControls}/3, StatePanel={statePanels}/3");
+                if (valueControls != 49 || tankControls != 8 || vesselControls != 19 || pumpControls != 3 || statePanels != 3)
+                    throw new Exception($"Kolonna visual realization mismatch: ValueDisplay={valueControls}/49, Tank={tankControls}/8, Vessel={vesselControls}/19, Pump={pumpControls}/3, StatePanel={statePanels}/3");
                 var regulatorFrame = window.GetVisualDescendants().OfType<ContentPresenter>()
                     .Where(p => p.DataContext is StatePanelWidgetViewModel vm && vm.TypedConfig.Position.PixelWidth == 118)
                     .SelectMany(p => p.GetVisualDescendants()).OfType<Border>().FirstOrDefault();

@@ -400,7 +400,15 @@
                                            IsAlarmFlashing="{Binding IsAlarmFlashing}"
                                            IsAlarmFlashState="{Binding IsAlarmFlashState}"
                                            ShowStaticAlarmIcon="{Binding ShowStaticAlarmIcon}"
-                                           ShowFeedbackBar="True" />
+                                           UseNativeLayout="{Binding UseNativeLayout}"
+                                           ShowFeedbackBar="{Binding UseStandardLayout}" />
+
+                                       <Border IsVisible="{Binding UseNativeLayout}" VerticalAlignment="Top"
+                                               HorizontalAlignment="Center" Background="#E6F2FF"
+                                               CornerRadius="1" Padding="1,0" IsHitTestVisible="False">
+                                           <TextBlock Text="{Binding Feedback, StringFormat={}{0:F1}%}"
+                                                      FontSize="10" FontWeight="Bold" Foreground="#172F69" />
+                                       </Border>
 
                                        <!-- Title and Value cleanly positioned without overflowing -->
                                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" IsHitTestVisible="False" Margin="0,1,0,0">

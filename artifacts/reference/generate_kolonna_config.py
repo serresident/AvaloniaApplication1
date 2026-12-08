@@ -22,6 +22,10 @@ NATIVE_CANVAS_OFFSET_Y = 42
 VESSEL_TUBES = {"WPF_Tube_2", "WPF_Tube_5", "WPF_Tube_6", "WPF_Tube_7", "WPF_Tube_37", "WPF_Tube_38", "WPF_Tube_46"}
 
 
+# Horizontal pipe segments immediately to the left and right of the imported valves.
+VALVE_PIPES = {f"WPF_Tube_{index}" for index in (23, 24, 27, 28, 35, 45, 47, 52)}
+
+
 def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
@@ -170,6 +174,9 @@ def pipe(el: ET.Element) -> dict:
     else:
         points = [(0, h / 2), (w, h / 2)]
         thickness = number(el, "Height", 10)
+    if el.attrib["Name"] in VALVE_PIPES:
+        # Runtime pipe points have an implicit half-cell offset on each axis.
+        points = [(x - 0.5, y - 0.5) for x, y in points]
     flanges = el.attrib.get("FlangeLayout", "None")
     pos = position(el, 20, 20)
     pos["SizeX"] = math.ceil(w)
@@ -259,9 +266,14 @@ def valve(el: ET.Element) -> dict:
     mode = descendant_binding(el, "IsMan")
     command = descendant_binding(el, "Out")
     title = el.attrib.get("ToolTip.Tip", el.attrib["Name"]).split(":")[0]
-    result = base("Valve", title, el.attrib["Name"], position(el, 30, 40), command, show_title=True)
+    pos = position(el, 30, 40)
+    # Reserve 14 px above the original bounds for the feedback readout.
+    pos["Row"] = round(pos["Row"] - 1.3, 2)
+    pos["PixelHeight"] += 14
+    pos["SizeY"] = math.ceil(pos["PixelHeight"] / 10)
+    result = base("Valve", title, el.attrib["Name"], pos, command)
     result.update({
-        "ValveType": "Regulating", "ActiveColor": "#FF067DB0", "InactiveColor": "#FFB7C3D4",
+        "UseNativeLayout": True, "ValveType": "Regulating", "ActiveColor": "#FF067DB0", "InactiveColor": "#FFB7C3D4",
         "FeedbackSource": source(feedback), "ClosedFeedbackSource": None,
         "IsVertical": False, "ActuatorType": "Diaphragm", "Rotation": 0,
         "AlarmDisabled": False, "Tolerance": 10, "ModeSource": source(mode),
@@ -406,6 +418,11 @@ for el in list(canvas):
         text = " ".join((el.attrib.get("Text", "") + " " + "".join(el.itertext())).split())
         if name == "TextBlock_3":
             widgets.append(static_text(el, "", "AI_L6_Level_Cube"))
+        elif name == "TextBlock_18":
+            # The runtime value template needs room for its internal vertical padding.
+            el.set("Height", "22")
+            el.set("Canvas.Top", "119")
+            widgets.append(static_text(el, clean_text(el)))
         elif name == "TextBlock_31":
             widgets.append(state_panel(el, clean_text(el), 455, 22))
         elif text and not text.startswith("{"):
@@ -452,7 +469,7 @@ assert sum(w["Type"] == "StatePanel" for w in widgets) == 3
 assert sum(w["Type"] == "Vessel" for w in widgets) == 19
 assert sum(w["Type"] == "Tank" for w in widgets) == 8
 assert sum(w["Type"] == "Pipe" for w in widgets) == 66
-assert len(widgets) == 154
+assert len(widgets) == 155
 
 config = {
     "SchemaVersion": 2,

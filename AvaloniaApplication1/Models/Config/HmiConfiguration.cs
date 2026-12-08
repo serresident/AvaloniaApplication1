@@ -273,6 +273,7 @@ namespace AvaloniaApplication1.Models.Config
     public class ValveConfig : WidgetConfig
     {
         public ValveConfig() { Type = "Valve"; }
+        public bool UseNativeLayout { get; set; }
         public string ValveType { get; set; } = "CutOff";
         public string ActiveColor { get; set; } = string.Empty;
         public string InactiveColor { get; set; } = string.Empty;

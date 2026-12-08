@@ -80,6 +80,15 @@ namespace AvaloniaApplication1.Controls.Actuation
 
         // --- Properties wrappers ---
 
+        public static readonly StyledProperty<bool> UseNativeLayoutProperty =
+            AvaloniaProperty.Register<ValveControl, bool>(nameof(UseNativeLayout));
+
+        public bool UseNativeLayout
+        {
+            get => GetValue(UseNativeLayoutProperty);
+            set => SetValue(UseNativeLayoutProperty, value);
+        }
+
         public string ValveType
         {
             get => GetValue(ValveTypeProperty);
@@ -216,7 +225,8 @@ namespace AvaloniaApplication1.Controls.Actuation
                 IsAlarmFlashingProperty,
                 IsAlarmFlashStateProperty,
                 ShowStaticAlarmIconProperty,
-                ThicknessProperty);
+                ThicknessProperty,
+                UseNativeLayoutProperty);
         }
 
         private static readonly Color StandardGreyColor = Color.FromRgb(112, 112, 112);
@@ -263,6 +273,29 @@ namespace AvaloniaApplication1.Controls.Actuation
             return _cachedActuatorBrush;
         }
 
+        private LinearGradientBrush? _nativeActuatorBrush;
+        private Color _nativeActuatorColor;
+
+        private IBrush GetNativeActuatorBrush(Color color)
+        {
+            if (_nativeActuatorBrush == null || _nativeActuatorColor != color)
+            {
+                _nativeActuatorColor = color;
+                _nativeActuatorBrush = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+                    EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+                    GradientStops = new GradientStops
+                    {
+                        new(InterpolateColor(color, Colors.White, 0.65), 0),
+                        new(color, 0.45),
+                        new(InterpolateColor(color, Colors.Black, 0.25), 1)
+                    }
+                };
+            }
+            return _nativeActuatorBrush;
+        }
+
         private StreamGeometry? _leftBodyGeometry;
         private StreamGeometry? _rightBodyGeometry;
         private StreamGeometry? _centerTriangleGeometry;
@@ -271,6 +304,8 @@ namespace AvaloniaApplication1.Controls.Actuation
         private double _geometryHeight;
         private double _geometryFlowSize;
         private double _geometryCrossSize;
+        private double _geometryCenterY;
+        private bool _geometryNativeLayout;
 
         private Pen? _stemPen;
         private double _stemPenThickness;
@@ -295,13 +330,15 @@ namespace AvaloniaApplication1.Controls.Actuation
         private string? _inactiveColorSource;
         private Color _parsedInactiveColor;
 
-        private void EnsureGeometry(double width, double height, double flowSize, double crossSize)
+        private void EnsureGeometry(double width, double height, double flowSize, double crossSize, double cy, bool nativeLayout)
         {
             if (_leftBodyGeometry != null &&
                 _geometryWidth == width &&
                 _geometryHeight == height &&
                 _geometryFlowSize == flowSize &&
-                _geometryCrossSize == crossSize)
+                _geometryCrossSize == crossSize &&
+                _geometryCenterY == cy &&
+                _geometryNativeLayout == nativeLayout)
             {
                 return;
             }
@@ -312,7 +349,8 @@ namespace AvaloniaApplication1.Controls.Actuation
             _geometryCrossSize = crossSize;
 
             double cx = width / 2;
-            double cy = height / 2;
+            _geometryCenterY = cy;
+            _geometryNativeLayout = nativeLayout;
             double left = cx - flowSize / 2;
             double right = cx + flowSize / 2;
             double top = cy - crossSize / 2;
@@ -348,8 +386,8 @@ namespace AvaloniaApplication1.Controls.Actuation
 
             double stemTop = cy - flowSize * 0.5;
             double headSize = Math.Max(10, flowSize * 0.35);
-            double domeW = headSize * 1.3;
-            double domeH = headSize * 0.6;
+            double domeW = nativeLayout ? flowSize * 0.8 : headSize * 1.3;
+            double domeH = nativeLayout ? flowSize * 0.55 : headSize * 0.6;
             _domeGeometry = new StreamGeometry();
             using (var ctx = _domeGeometry.Open())
             {
@@ -494,12 +532,13 @@ namespace AvaloniaApplication1.Controls.Actuation
             // Inside rotated coordinate space, we draw as if it's horizontal.
             bool isFlowVertical = (finalRotation == 90 || finalRotation == 270);
             double flowSize = isFlowVertical ? h : w;
-            double crossSize = Thickness * 2.0;
+            bool nativeLayout = UseNativeLayout && finalRotation == 0;
+            double crossSize = nativeLayout ? flowSize * 0.46 : Thickness * 2.0;
 
             double cx = w / 2;
-            double cy = h / 2;
+            double cy = nativeLayout ? h * (45.0 / 54.0) : h / 2;
 
-            EnsureGeometry(w, h, flowSize, crossSize);
+            EnsureGeometry(w, h, flowSize, crossSize, cy, nativeLayout);
 
             // Parse configured colors only when their source strings change.
             Color activeCol = GetActiveColor();
@@ -521,6 +560,10 @@ namespace AvaloniaApplication1.Controls.Actuation
                 // Actuator (mushroom top) depends on Setpoint: Inactive -> Active Color
                 double spRatio = Math.Clamp(Setpoint, 0, 100) / 100.0;
                 actuatorColor = InterpolateColor(inactiveCol, activeCol, spRatio);
+                if (nativeLayout)
+                {
+                    bodyColor = actuatorColor = Feedback >= 1 ? activeCol : inactiveCol;
+                }
             }
             else // CutOff / onoff
             {
@@ -549,10 +592,10 @@ namespace AvaloniaApplication1.Controls.Actuation
             }
 
             // 2. Draw Actuator (stem + head)
-            DrawActuator(context, cx, cy, flowSize, crossSize, actuatorColor);
+            DrawActuator(context, cx, cy, flowSize, actuatorColor, nativeLayout);
 
             // 3. Draw Valve Body (bowtie)
-            DrawValveBody(context, cx, cy, flowSize, crossSize, bodyColor);
+            DrawValveBody(context, cx, cy, flowSize, bodyColor, nativeLayout);
 
             // 4. Draw Flanges
             if (ShowFlanges)
@@ -593,18 +636,21 @@ namespace AvaloniaApplication1.Controls.Actuation
             }
         }
 
-        private void DrawValveBody(DrawingContext context, double cx, double cy, double w, double h, Color bodyColor)
+        private void DrawValveBody(DrawingContext context, double cx, double cy, double w, Color bodyColor, bool nativeLayout)
         {
             var fillBrush = GetBodyBrush(bodyColor);
-            context.DrawGeometry(fillBrush, ValveBorderPen, _leftBodyGeometry!);
-            context.DrawGeometry(fillBrush, ValveBorderPen, _rightBodyGeometry!);
+            var outline = nativeLayout ? FlangePen : ValveBorderPen;
+            context.DrawGeometry(fillBrush, outline, _leftBodyGeometry!);
+            context.DrawGeometry(fillBrush, outline, _rightBodyGeometry!);
+
+            if (nativeLayout) return;
 
             // Center joint circle
             double jointRadius = Math.Max(2.5, w * 0.08);
             context.DrawEllipse(Brushes.LightGray, ValveBorderPen, new Point(cx, cy), jointRadius, jointRadius);
         }
 
-        private void DrawActuator(DrawingContext context, double cx, double cy, double flowSize, double crossSize, Color actuatorColor)
+        private void DrawActuator(DrawingContext context, double cx, double cy, double flowSize, Color actuatorColor, bool nativeLayout)
         {
             if (string.Equals(ActuatorType, "None", StringComparison.OrdinalIgnoreCase))
                 return;
@@ -659,16 +705,20 @@ namespace AvaloniaApplication1.Controls.Actuation
             else if (string.Equals(ActuatorType, "Diaphragm", StringComparison.OrdinalIgnoreCase))
             {
                 // Dome / Semicircle (Pneumatic diaphragm)
+                if (nativeLayout)
+                {
+                    context.DrawGeometry(GetNativeActuatorBrush(actuatorColor), FlangePen, _domeGeometry!);
+                    return;
+                }
+
                 double domeW = headSize * 1.3;
-                double domeH = headSize * 0.6;
                 double plateThickness = Math.Max(1.5, flowSize * 0.04);
 
                 // Draw flat horizontal plate at stemTop
                 var platePen = GetActuatorLinePen(ref _platePen, ref _platePenThickness, plateThickness);
                 context.DrawLine(platePen, new Point(cx - domeW / 2, stemTop), new Point(cx + domeW / 2, stemTop));
 
-                var domeBrush = GetActuatorBrush(actuatorColor);
-                context.DrawGeometry(domeBrush, BoxOutlinePen, _domeGeometry!);
+                context.DrawGeometry(GetActuatorBrush(actuatorColor), BoxOutlinePen, _domeGeometry!);
             }
             else if (string.Equals(ActuatorType, "Manual", StringComparison.OrdinalIgnoreCase))
             {

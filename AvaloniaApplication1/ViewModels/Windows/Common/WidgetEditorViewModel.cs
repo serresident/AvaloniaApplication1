@@ -1162,6 +1162,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     Tolerance = Tolerance == 0 ? 10.0 : Tolerance,
                     ModeSource = !string.IsNullOrEmpty(ModeAddress) ? new DataSourceConfig { ConnId = ModeConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ModeAddress, DataType = "Bool" } : null,
                     ShowStatusText = ShowStatusText,
+                    UseNativeLayout = (_existingConfig as ValveConfig)?.UseNativeLayout ?? false,
                     LabelOffset = LabelOffset
                 },
                 "Tank" => new TankConfig

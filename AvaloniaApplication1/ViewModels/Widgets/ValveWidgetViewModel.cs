@@ -121,6 +121,9 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public string ActiveColor => string.IsNullOrEmpty(TypedConfig.ActiveColor) ? "#00FF00" : TypedConfig.ActiveColor;
         public string InactiveColor => string.IsNullOrEmpty(TypedConfig.InactiveColor) ? "#FF0000" : TypedConfig.InactiveColor;
 
+        public bool UseNativeLayout => TypedConfig.UseNativeLayout;
+        public bool UseStandardLayout => !UseNativeLayout;
+
         public bool IsRegulating => string.Equals(ValveType, "Regulating", StringComparison.OrdinalIgnoreCase);
 
         private readonly DispatcherTimer _alarmTimer;
@@ -527,6 +530,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             if (newConfig is ValveConfig valveConfig)
             {
                 TypedConfig.ValveType = valveConfig.ValveType;
+                TypedConfig.UseNativeLayout = valveConfig.UseNativeLayout;
                 TypedConfig.ActiveColor = valveConfig.ActiveColor;
                 TypedConfig.InactiveColor = valveConfig.InactiveColor;
                 TypedConfig.ActuatorType = valveConfig.ActuatorType;
@@ -552,6 +556,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 AlarmDisabled = valveConfig.AlarmDisabled;
 
                 OnPropertyChanged(nameof(ValveType));
+                OnPropertyChanged(nameof(UseNativeLayout));
+                OnPropertyChanged(nameof(UseStandardLayout));
                 OnPropertyChanged(nameof(ActiveColor));
                 OnPropertyChanged(nameof(InactiveColor));
                 OnPropertyChanged(nameof(IsRegulating));

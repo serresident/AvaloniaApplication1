@@ -49,7 +49,7 @@ public static partial class Program
         AssertTag("iSourceSelect_PID_TOP", "40243", "UInt32");
 
         var widgets = cfg.Mimic.Widgets;
-        if (cfg.Mimic.CellSize != 10 || widgets.Count != 154)
+        if (cfg.Mimic.CellSize != 10 || widgets.Count != 155)
             throw new Exception($"Kolonna mimic is incomplete: cell={cfg.Mimic.CellSize}, widgets={widgets.Count}");
         if (widgets.OfType<ValueDisplayConfig>().Count(w => !string.IsNullOrEmpty(w.Source.Address)) != 29)
             throw new Exception("Kolonna dynamic value display count mismatch");
@@ -103,10 +103,14 @@ public static partial class Program
         }
         foreach (var valve in widgets.OfType<ValveConfig>())
         {
-            if (valve.ValveType != "Regulating" || string.IsNullOrEmpty(valve.Source.Address) ||
+            if (!valve.UseNativeLayout || valve.ShowTitle || valve.Position.PixelWidth != 30 ||
+                valve.Position.PixelHeight != 54 || valve.ValveType != "Regulating" || string.IsNullOrEmpty(valve.Source.Address) ||
                 string.IsNullOrEmpty(valve.FeedbackSource?.Address) || string.IsNullOrEmpty(valve.ModeSource?.Address))
                 throw new Exception($"Incomplete regulating valve mapping: {valve.Title}");
         }
+
+        if (!widgets.OfType<ValueDisplayConfig>().Any(w => w.StaticText == "TV23Б"))
+            throw new Exception("Kolonna reflux valve caption is missing");
 
         var label = widgets.OfType<ValueDisplayConfig>().FirstOrDefault(w => w.StaticText == "23д")
             ?? throw new Exception("Kolonna static mimic labels were not generated");
