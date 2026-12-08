@@ -4,6 +4,115 @@
 
 ---
 
+## 📅 27.11.2026 (Сессия 52)
+
+### 📌 Достижение: Завершение вертикального среза насоса (Pump VFD), TagPicker и верификация темы IndustrialGray
+* **DataCoreService (`ExtractAllTags`):**
+  - Добавлено сканирование всех вторичных источников `PumpConfig` (`ModeSource`, `FeedbackSource`, `SetpointSource`, `FrequencyFeedbackSource`, `CurrentFeedbackSource`, `StatusWordSource`) для корректной регистрации тегов в драйверах протоколов.
+* **Редактор виджетов (`WidgetEditorWindow.axaml`, `WidgetEditorViewModel.cs`):**
+  - Добавлены команды `BrowsePumpSetpointTagCommand`, `BrowsePumpFreqFeedbackTagCommand`, `BrowsePumpCurrentFeedbackTagCommand`, `BrowsePumpStatusWordTagCommand` и кнопки `🏷️` для всех вторичных полей насоса (включая `FeedbackSource`).
+  - Исправлен контраст чекбоксов в секции «Отображение и типографика» (`ThemeForegroundBrush`/`ThemeMutedTextBrush`) и увеличена ширина колонки `BitIndex` (70 -> 105 px) в таблице `StatusWordMap`.
+* **Верификация и рендеринг (`UIValidation`):**
+  - Добавлены сценарии headless-рендера `PumpFaceplateView`, `WidgetEditorPumpVfd`, `MimicViewIndustrialGray` в теме `IndustrialGray` и проверки 32.5 / 32.6.
+  - Сборка `AvaloniaApplication1.sln`: 0 ошибок, 0 предупреждений. `UIValidation`: **32/32** пройдены успешно.
+
+---
+
+## 📅 28.11.2026 (Сессия 55)
+
+### 📌 Достижение: Полный интерактивный SCADA Демо-стенд (`config_scada_demo.json`) и замкнутая симуляция
+* **Демо-проект (`config_scada_demo.json`):**
+  - Вкладка **Мнемосхема**: полная технологическая линия (`T-101` Cylindrical + `LT-101` Radar → `P-101` DiscreteWithFeedback → `YV-101` CutOff Dual-FB → `R-101` Reactor с мешалкой и рубашкой → `P-102` CombinedVfd с 6-битным `StatusWord` → `HE-101` HeatExchanger → `FV-102` Regulating → `YV-103` → `T-102` Rectangular + `LT-102` Hydrostatic, соединённые `Pipe`).
+  - Вкладка **Дашборд**: 3-перьевой тренд `RealTimeTrend`, `ValueDisplay`, `PilotLight`, `Slider`, `SetValue`, `CommandButton` во всех 4 режимах (`Toggle`, `Momentary`, `Latching`, `ToggleSwitch` Pill/Rocker), `ContainerButton`.
+* **Замкнутая физика (`MockProtocolDriver` + `SimulationService`):**
+  - Добавлена пересылка команд от UI (`_dataCore.TagUpdates`) в `MockProtocolDriver.WriteAsync` и модель процесса (перекачка уровней, рампа частоты ПЧ 12 Гц/с, расчёт тока, динамический `StatusWord` с предупреждением >45 Гц и аварией >48.5 Гц, сброс аварий, нагрев/охлаждение реактора).
+* **Запуск в 1 клик:** В шапку `MainWindow.axaml` добавлена кнопка `🧪 Демо` (`MainViewModel.LoadDemoProjectCommand`).
+* **Верификация:** Сборка `AvaloniaApplication1.sln` — **0 ошибок, 0 предупреждений**. Тесты `UIValidation` — **35 из 35 пройдены успешно** (включая новый Тест 35).
+
+---
+
+## 📅 28.11.2026 (Сессия 54)
+
+### 📌 Достижение: Продакшн-проработка `TankControl` и `LevelSensorControl`
+* **`TankControl` и `TankWidgetViewModel`:**
+  - `TankConfig` дополнен `AlarmHigh`, `AlarmLow`, `ShowAlarmMarkers`, `VesselStyle` (`Cylindrical` / `Rectangular`).
+  - В `TankControl` добавлены маркеры уставок Hi/Lo, цветовая индикация аварий/Offline, кэширование кастомной кисти `FillColor` (без аллокаций на кадре) и бейдж `[!]`; `TankWidgetViewModel` переведён на `TagValueConverter` и вычисляет `IsHighAlarm`/`IsLowAlarm`/`IsOffline`/`DisplayColor` с учётом `IndustrialGray`.
+* **`LevelSensorControl` и `LevelSensorWidgetViewModel`:**
+  - `LevelSensorControl` переведён на `ScadaControlBase`, поддерживает 3 темы (`Dark`, `Light`, `IndustrialGray`), кэширует `FormattedText` (нулевые аллокации), добавлена отрисовка гидростатического датчика (`Hydrostatic`), статус `IsOffline` и бейдж `[!]`.
+* **UI и Редактор:** шаблон `LevelSensorWidgetViewModel` в `DashboardView.axaml` обёрнут в `WidgetChrome`; в `WidgetEditorWindow` / `WidgetEditorViewModel` добавлены секции `ShowTankSettings` и `ShowLevelSensorSettings`.
+* **Верификация:** Сборка `AvaloniaApplication1.sln` — **0 ошибок, 0 предупреждений**. Все **34 из 34** тестов `UIValidation` пройдены успешно (включая новый Тест 34).
+
+---
+
+## 📅 28.11.2026 (Сессия 53)
+
+### 📌 Достижение: Продакшн-проработка `ReactorControl`, `ReactorWidgetViewModel` и фейсплейта `ReactorFaceplateView`
+* **Модель и сканирование тегов:** `ReactorConfig` дополнен полями `AgitatorFeedbackSource`, `TempSetpointSource`, `ModeSource`, `MinTemp`, `MaxTemp`, `HighTempAlarm`, `HighLevelAlarm`, `LowLevelAlarm`; все вторичные источники добавлены в `DataCoreService.ExtractAllTags`.
+* **Контрол ([ReactorControl.cs](file:///c:/Users/adm/projects/AvaloniaApplication1/AvaloniaApplication1.Controls/Actuation/ReactorControl.cs)):** переведён на `ScadaControlBase`, поддерживает 3 темы (`Dark`, `Light`, `IndustrialGray` ISA-101 с автоматической остановкой вращения 30 FPS при подавлении анимаций), нормализацию уровня по `MinValue..MaxValue`, цветовую сигнализацию перегрева/уровня и бейджи `[M]` / `[!]`.
+* **ViewModel и фейсплейт:** `ReactorWidgetViewModel` переведён на `SnapshotUpdates` (учитывает калибровку и оверрайды), вычисляет `EquipmentOperationalState`, открывает единый `ReactorFaceplateView` (переключатель Ручной/Авто с блокировкой в Авто, Пуск/Стоп мешалки, слайдер и 4-колоночная цифровая клавиатура уставки температуры).
+* **Редактор и шаблон:** в `WidgetEditorWindow` / `WidgetEditorViewModel` добавлена секция `ShowReactorSettings` с кнопками `TagPicker`; шаблон реактора в `DashboardView.axaml` обёрнут в `WidgetChrome`.
+* **Верификация:** Сборка `AvaloniaApplication1.sln` — **0 ошибок, 0 предупреждений**. Тесты `UIValidation` — **33 из 33 пройдены** (включая новый Тест 33).
+
+---
+
+## 📅 28.11.2026 (Сессия 52)
+
+### 📌 Достижение: Вынос всех контролов в `AvaloniaApplication1.Controls`, 3 темы (вкл. ISA-101 IndustrialGray) и продакшн-срез Насоса
+* **Структуризация `AvaloniaApplication1.Controls`:**
+  - Все оставшиеся контролы перенесены из `DashboardView.axaml` в библиотеку контролов и разделены на две группы:
+    - `Indication/`: `TankControl`, `LevelSensorControl`, `HeatExchangerControl`, `ValueDisplayControl`, `PilotLightControl`, `PipeControl`, `TrendLineControl`.
+    - `Actuation/`: `ValveControl`, `PumpControl`, `ReactorControl`, `CommandButtonControl`, `ContainerButtonControl`, `SliderControl`, `SetValueControl`.
+    - `Primitives/ScadaControlBase.cs`: базовая логика инвалидации кистей при смене темы и подавления установившихся анимаций.
+  - В `DashboardView.axaml` вынесена общая обвязка `WidgetChrome`.
+* **Система из 3 тем (`Dark`, `Light`, `IndustrialGray`):**
+  - В `ThemeService` и `App.axaml` добавлена третья индустриальная тема `IndustrialGray` (стандарты ISA-101: приглушённые серые тона для нормы, цвет только на авариях/переходах/`[M]`, флаг `HmiSuppressSteadyAnimations = true`).
+* **Проработка контрола Насос (`Pump`):**
+  - Поддержаны режимы: `Discrete`, `DiscreteWithFeedback`, `CombinedVfd` (пуск/стоп, уставка частоты Hz/%, обратная связь по частоте и току, режим Ручной/Авто, блокировка ручного управления в Авто).
+  - Реализован настраиваемый битовый `StatusWord` (`StatusBitMapping`: номер бита → текст + уровень важности) с редактором в `WidgetEditorWindow` и декодированием в новом фейсплейте `PumpFaceplateView` / `PumpFaceplateViewModel`.
+  - В `DataCoreService.ExtractAllTags` добавлено сканирование всех вторичных источников `PumpConfig`.
+* **Верификация:** Сборка `AvaloniaApplication1.sln` — **0 ошибок, 0 предупреждений**. Все **32 из 32** автоматических тестов `UIValidation` пройдены успешно (включая Тест 30 — 3 темы, Тест 31 — разделение контролов, Тест 32 — ПЧ-насос и `StatusWord`).
+
+---
+
+## 📅 27.11.2026 (Сессия 51)
+
+### 📌 Достижение: Реализация Фазы 1 (Целостность шины данных, исправления протоколов, ликвидация утечек)
+* **Шина данных и TagManager:**
+  - Все `Subject<T>` в `DataCoreService`, `TagManagerService`, `ModbusProtocolDriver` и `MqttProtocolDriver` защищены через `Subject.Synchronize(...)` от гонок потоков.
+  - `DataCoreService.GetCurrentValue` и `PublishTag` переведены на чтение эффективного значения из `TagManagerService` (теперь `ScaleA/B`, `Deadband` и `ForceOverride` применяются ко всем виджетам оборудования). Убрана избыточная двойная подписка в `WidgetViewModelBase`.
+  - В `ITagManagerService` добавлен `Clear()`, вызываемый при `DataCoreService.StopAsync()` для изоляции проектов при перезагрузке.
+  - В `ExtractAllTags` добавлено сканирование перьев `RealTimeTrendConfig.Pens[*].Source`.
+* **Команды, протоколы и здоровье связи:**
+  - `DataCoreService.WriteCommand` при наличии подключенного драйвера ожидает результат `WriteAsync` (без слепого оптимистичного обновления) и уведомляет об ошибках через `IAlarmNotificationService`.
+  - Добавлен `TagWatchdogMode` (`Cyclic` / `OnChange`), отключающий ложное устаревание `Stale` для событийных MQTT-тегов.
+  - В `MqttProtocolDriver` убран флаг `Retain = true` для команд, добавлена обработка `DisconnectedAsync` с `TagQuality.CommFailure`.
+  - В `ConnectionConfig` и `ModbusProtocolDriver` добавлен настраиваемый `SlaveId`, а `SlaveException` при записи больше не разрывает весь TCP-сокет.
+  - В `IProtocolDriver` и `IDataCoreService` добавлен мониторинг `IsConnected`, выведенный в реальный статус `MainViewModel.UpdateConnectionStatus()`.
+* **Утечки памяти и производительность:**
+  - `ValveControlPopupViewModel` теперь реализует `IDisposable`; `ReactorControl` останавливает 30 FPS таймер в `OnDetachedFromVisualTree`; `TrendLineControl` отписывается от `INotifyCollectionChanged` и кэширует перо `LineBrush`; `App.axaml.cs` освобождает ресурсы на `ShutdownRequested`.
+  - `HistoryStep` кэширует `CachedJson`, вдвое сокращая JSON-сериализацию в `HistoryService.RecordStep`.
+* **Верификация:** Сборка решения `AvaloniaApplication1.sln` — 0 ошибок, 0 предупреждений. Пройдено **28 из 28** тестов `UIValidation` (включая новый Тест 28).
+
+---
+
+## 📅 24.11.2026 (Сессия 50)
+
+### 📌 Достижение: Комплексный аудит архитектуры, ТРИЗ-анализ и разработка плана эволюции до индустриального стандарта SCADA
+* **Контекст:** Проведен системный аудит кодовой базы `AvaloniaApplication1` и библиотеки `AvaloniaApplication1.Controls` на соответствие стандартам промышленных платформ (Siemens WinCC, Inductive Automation Ignition, AVEVA InTouch, zenon, Emerson DeltaV, ISA-18.2, ISA-101, IEC 62541, 21 CFR Part 11).
+* **Текущий статус тестового стенда:** 27 из 27 автоматизированных тестов `UIValidation` пройдены успешно (0 ошибок, 0 предупреждений).
+* **Архитектурный аудит уязвимостей (EGM Hostile Critic):**
+  - Выявлены гонки несинхронизированного `Subject<T>` в `DataCoreService` и `TagManagerService`.
+  - Выявлен обход масштабирования (`ScaleA/B`) и ручных переопределений (`ForceOverride`) виджетами оборудования из-за прямого чтения `_currentValuesCache`.
+  - Зафиксированы риски оптимистичной записи `WriteCommand`, утечки памяти (`ValveControlPopupViewModel` без `IDisposable`, таймер 30 FPS в `ReactorControl`), а также хардкод `SlaveId = 1` в Modbus.
+* **Разрешение противоречий методами ТРИЗ (EGM Inventive Catalyst):**
+  - *Телеметрия 10-50 мс vs UI 60 FPS:* Lock-free битовая маска изменений + unboxed `TagValue` + единый кадр отрисовки.
+  - *Historian vs износ диска на Edge IPC:* Сжатие Swinging Door Trending (SDT) + буферизация в ОЗУ + SQLite в режиме WAL.
+  - *CAD-редактирование vs безопасность:* Песочница (Draft) vs подписанный рантайм-манифест + шлюз команд `ICommandGateway` с аудитом 21 CFR Part 11.
+  - *Информационная перегрузка vs ISA-101:* Grayscale-first палитра, приглушение нормы, аварийный баннер и вынос подробностей во фейсплейты.
+* **Результат:** Сформирован и зафиксирован в репозитории фундаментальный документ:
+  [docs/designs/industrial_scada_audit_and_evolution_plan.md](file:///c:/Users/adm/projects/AvaloniaApplication1/docs/designs/industrial_scada_audit_and_evolution_plan.md) с дорожной картой из 3 фаз (Фаза 1: Устранение дефектов и гонок; Фаза 2: ISA-18.2 Alarms, SQLite Historian, Faceplates, OPC UA, 21 CFR Part 11; Фаза 3: Выделение службы ScadaEngine.Host).
+
+---
 ## 📅 10.06.2026 (Сессия 1 & 2)
 
 ### 📌 Достижение: Реализация MDI-интерфейса и переход на MQTT
@@ -59,7 +168,7 @@
     *   `Manual` (ручной) — Т-образный штурвал.
     *   `None` — без привода (только корпус).
 *   **Поворот на 90° (IsVertical):** Реализовано свойство `IsVertical`. При активации весь контрол (корпус, шток, фланец, привод) поворачивается на 90 градусов для идеального позиционирования на вертикальных участках трубопроводов без искажения пропорций.
-*   **Инженерное меню (Design Mode):** 
+*   **Инженерное меню (Design Mode):**
     *   В модель `WidgetConfig` и вьюмодели `ValveWidgetViewModel.cs` / `WidgetEditorViewModel.cs` добавлены свойства `IsVertical` и `ActuatorType`.
     *   В форму настроек `WidgetEditorWindow.axaml` встроены ComboBox для выбора типа привода и CheckBox для включения вертикальной ориентации.
 *   **Интеграция с тегами:** Цвета открытого/закрытого клапана теперь динамически берутся из настроек `ActiveColor`/`InactiveColor`. Для регулирующих клапанов цвет плавно интерполируется между ними в зависимости от положения `Feedback`.
@@ -155,7 +264,7 @@
 ## 📅 09.09.2026 (Сессия 11 — Кодекс разработки проекта и регламент архитектора)
 
 ### 📌 Достижение: Внедрение и формализация Кодекса разработки
-*   **Сделано:** 
+*   **Сделано:**
     *   Создан отдельный эталонный файл [docs/agent.md](agent.md) с полным текстом Кодекса разработки проекта (роль Senior C# / .NET / Avalonia Architect).
     *   Правила продублированы в каталог автоматического обнаружения правил среды Antigravity: [.agents/rules/agent.md](../.agents/rules/agent.md) и [AGENTS.md](../AGENTS.md).
     *   Обновлен главный [README.md](../README.md) с выделенным разделом ключевых принципов Кодекса.
@@ -181,7 +290,7 @@
     *   `ChildWindowViewModel.cs`: реализован интерфейс `IDisposable`, освобождающий контент окна (`(Content as IDisposable)?.Dispose()`) и обнуляющий делегат `CloseAction`.
     *   `MainViewModel.cs`: в колбэк закрытия окна `childWindow.CloseAction` внедрен вызов `childWindow.Dispose()`, гарантирующий отписку от `TagUpdates` в Rx.NET при закрытии окон оператором в UI.
     *   `MainViewModel.Dispose()`: обеспечена полная очистка и утилизация всех активных окон `ActiveChildWindows`.
-*   **Сборка и верификация:** 
+*   **Сборка и верификация:**
     *   Проект успешно собирается (`dotnet build --no-restore` завершен с `0 ошибок`).
 ---
 

@@ -15,6 +15,10 @@
     "scada-bridge": {
       "command": "powershell",
       "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/scada_mcp.ps1"]
+    },
+    "xamlmcp": {
+      "command": "dotnet",
+      "args": ["${env:USERPROFILE}/.gemini/tools/xamlmcp/XamlMcp.Server.dll"]
     }
   }
 }

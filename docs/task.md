@@ -1,3 +1,79 @@
+# Tasks: Production Pump Vertical Slice, 3-Theme System & TagPicker Integration (Сессия 52)
+
+- [x] Добавить сканирование вторичных тегов `PumpConfig` (`ModeSource`, `FeedbackSource`, `SetpointSource`, `FrequencyFeedbackSource`, `CurrentFeedbackSource`, `StatusWordSource`) в `DataCoreService.ExtractAllTags` и тест в `UIValidation`
+- [x] Добавить кнопки выбора тегов `TagPicker` для вторичных полей насоса (`FeedbackSource`, `SetpointSource`, `FrequencyFeedbackSource`, `CurrentFeedbackSource`, `StatusWordSource`) в `WidgetEditorWindow.axaml` и `WidgetEditorViewModel.cs`
+- [x] Провести визуальную проверку (`render_ui.ps1`) для `PumpFaceplateView`, `WidgetEditorPumpVfd` и `MimicViewIndustrialGray` в теме `IndustrialGray`, исправить контраст чекбоксов и ширину `BitIndex` в `WidgetEditorWindow.axaml`
+- [x] Подтвердить сборку `AvaloniaApplication1.sln` (0 ошибок, 0 предупреждений) и прохождение `UIValidation` (32/32)
+
+# Tasks: Full SCADA Demo Stand & Closed-Loop Simulation (Сессия 55)
+
+- [x] Создать `AvaloniaApplication1/config_scada_demo.json` с полным набором контролов во всех режимах (Дашборд: `RealTimeTrend`, `ValueDisplay`, `PilotLight`, `Slider`, `SetValue`, `CommandButton` в 4 режимах + `ToggleSwitch`, `ContainerButton`; Мнемосхема: `Tank` Cylindrical/Rectangular, `LevelSensor` Radar/Hydrostatic, `Pump` DiscreteWithFeedback & CombinedVfd с 6-битным `StatusWord`, `Valve` CutOff/Regulating, `Reactor` с мешалкой и рубашкой, `HeatExchanger`, `Pipe`)
+- [x] Реализовать замкнутую физическую модель `demo/*` в `MockProtocolDriver` (перекачка, рампа частоты ПЧ, ток, битовый `StatusWord`, нагрев/охлаждение реактора) и обратную связь команд из `_dataCore.TagUpdates` в `SimulationService`
+- [x] Добавить 1-клик кнопку `🧪 Демо` (`LoadDemoProjectCommand`) в `MainWindow.axaml` / `MainViewModel.cs`
+- [x] Добавить Тест 35 в `UIValidation` и подтвердить прохождение **35/35** тестов (0 ошибок, 0 предупреждений)
+
+# Tasks: Production TankControl & LevelSensorControl (Сессия 54)
+
+- [x] Расширить `TankConfig` (`AlarmHigh`, `AlarmLow`, `ShowAlarmMarkers`, `VesselStyle`: `Cylindrical`/`Rectangular`)
+- [x] Доработать `TankControl` (маркеры Hi/Lo, подсветка аварий и Offline, кэширование кисти `FillColor`, цилиндрический/прямоугольный стиль, бейдж `[!]`) и `TankWidgetViewModel` (ISA-101 `DisplayColor`, `IsHighAlarm`/`IsLowAlarm`/`IsOffline`)
+- [x] Перевести `LevelSensorControl` на `ScadaControlBase` (3 темы с ISA-101, кэширование `FormattedText`, тип `Hydrostatic`, `IsOffline`, бейдж `[!]`) и обновить `LevelSensorWidgetViewModel`
+- [x] Обновить `DashboardView.axaml` (обвязка `WidgetChrome` для `LevelSensorWidgetViewModel`), `WidgetFactory.cs`, `WidgetEditorWindow` / `WidgetEditorViewModel` (`ShowTankSettings`, `ShowLevelSensorSettings`)
+- [x] Добавить Тест 34 в `UIValidation` и подтвердить прохождение **34/34** тестов (0 ошибок, 0 предупреждений)
+
+# Tasks: Production ReactorControl, ReactorWidgetViewModel & ReactorFaceplate (Сессия 53)
+
+- [x] Расширить `ReactorConfig` (`AgitatorFeedbackSource`, `TempSetpointSource`, `ModeSource`, `MinTemp`, `MaxTemp`, `HighTempAlarm`, `HighLevelAlarm`, `LowLevelAlarm`)
+- [x] Перевести `ReactorControl` на `ScadaControlBase` (3 темы, подавление 30 FPS анимации в `IndustrialGray`, нормализация уровня `MinValue..MaxValue`, бейджи `[M]` и `[!]`, кэш перьев)
+- [x] Обновить `ReactorWidgetViewModel` (подписка через `SnapshotUpdates`, `EquipmentOperationalState`, контроль рассогласования мешалки `Transit`/`Fault`, блокировки в `Auto`, вызов `ReactorFaceplateViewModel`)
+- [x] Создать `ReactorFaceplateView` и `ReactorFaceplateViewModel : IDisposable` (режим Ручной/Авто, управление мешалкой, телеметрия уровня/температуры, уставка температуры со встроенной 4-колоночной клавиатурой)
+- [x] Обновить `DashboardView.axaml` (обвязка `WidgetChrome`), `DataCoreService.ExtractAllTags` и `WidgetEditorWindow` / `WidgetEditorViewModel` (панель настроек реактора с `TagPicker`)
+- [x] Добавить Тест 33 в `UIValidation` и подтвердить прохождение **33/33** тестов (0 ошибок, 0 предупреждений)
+
+# Tasks: Controls Extraction, 3-Theme System (ISA-101 IndustrialGray) & Pump Production Slice (Сессия 52)
+
+- [x] Вынести все оставшиеся контролы из `DashboardView.axaml` в `AvaloniaApplication1.Controls` с разделением на `Indication/` и `Actuation/` (+ `Primitives/ScadaControlBase.cs`)
+- [x] Вынести общую обвязку виджетов в `WidgetChrome` (`Views/Canvas/Overlays/WidgetChrome.axaml`)
+- [x] Реализовать систему из 3 тем (`Dark`, `Light`, `IndustrialGray` ISA-101) в `IThemeService`, `ThemeService.cs` и `App.axaml` (с подавлением фоновых анимаций `HmiSuppressSteadyAnimations`)
+- [x] Проработать вертикальный срез Насоса до продакшн-качества:
+  - [x] Расширить `PumpConfig` (`PumpControlMode`: `Discrete`, `DiscreteWithFeedback`, `CombinedVfd`, вторичные источники и `StatusWordMap`)
+  - [x] Реализовать векторный `PumpControl` с поддержкой ISA-101 и ПЧ-индикации
+  - [x] Реализовать `PumpWidgetViewModel` (Manual/Auto, контроль обратной связи, декодирование битовой маски `StatusWord`, блокировки в Auto)
+  - [x] Реализовать `PumpFaceplateView` / `PumpFaceplateViewModel : IDisposable` со встроенной цифровой клавиатурой и таблицей `StatusWord`
+  - [x] Обновить `WidgetEditorWindow` / `WidgetEditorViewModel` (выбор режима насоса, `TagPicker` для всех вторичных тегов, редактор битовой таблицы `StatusWord`)
+  - [x] Добавить сканирование вторичных тегов `PumpConfig` в `DataCoreService.ExtractAllTags`
+- [x] Добавить тесты 30, 31, 32 в `AvaloniaApplication1.UIValidation` и подтвердить прохождение **32/32** тестов с 0 ошибок и 0 предупреждений
+
+# Tasks: Phase 1 — Core Integrity, Protocol Fixes & Memory Leak Elimination (Сессия 51)
+
+- [x] Синхронизировать шину данных Rx (`Subject.Synchronize` в `DataCoreService`, `TagManagerService`, `ModbusProtocolDriver`, `MqttProtocolDriver`)
+- [x] Устранить обход калибровки `ScaleA/B` и оверрайдов: `TagManagerService` — единый источник правды для `GetCurrentValue()`, убрана двойная подписка в `WidgetViewModelBase`
+- [x] Реализовать `ITagManagerService.Clear()` и сброс состояния при `DataCoreService.StopAsync()`
+- [x] Добавить сканирование `RealTimeTrendConfig.Pens[*].Source` в `ExtractAllTags`
+- [x] Убрать слепую оптимистичную запись в `DataCoreService.WriteCommand` при активном драйвере (с уведомлением об ошибке через `IAlarmNotificationService`)
+- [x] Добавить `TagWatchdogMode` (`Cyclic` vs `OnChange`) для защиты MQTT-тегов от ложного `Stale`
+- [x] Убрать `Retain = true` на запись команд в `MqttProtocolDriver`, добавить `IsConnected` и `EmitCommFailure` при разрыве
+- [x] Добавить `SlaveId` в `ConnectionConfig` и `ModbusProtocolDriver`, изолировать `SlaveException` при записи
+- [x] Отображать реальный статус подключенных драйверов в `MainViewModel.UpdateConnectionStatus()`
+- [x] Устранить утечки памяти: `: IDisposable` у `ValveControlPopupViewModel`, остановка таймера `ReactorControl`, отписка `INotifyCollectionChanged` и кэш пера в `TrendLineControl`, `ShutdownRequested` в `App.axaml.cs`
+- [x] Оптимизировать `HistoryService` через `HistoryStep.CachedJson` (исключение повторной сериализации текущего снапшота)
+- [x] Добавить Тест 28 в `UIValidation` и подтвердить прохождение 28/28 тестов
+
+# Tasks: Industrial SCADA/HMI Deep Audit & Evolution Planning (Сессия 50)
+
+- [x] Провести аудит текущего решения на основе имеющихся серверов, интерфейсов, артефактов и тестов (27/27 UIValidation)
+- [x] Провести сопоставление с индустриальными эквивалентами (Siemens WinCC, Inductive Automation Ignition, InTouch, zenon, DeltaV)
+- [x] Провести анализ архитектурных уязвимостей (EGM Hostile Design Critic):
+  - [x] Идентификация гонок потоков в `Subject<T>` и обхода `TagManager` в VM оборудования
+  - [x] Анализ рисков оптимистичных записей и хардкода `SlaveId`
+  - [x] Поиск утечек памяти (`ReactorControl` timer, `ValveControlPopupViewModel` without `IDisposable`)
+- [x] Разрешить фундаментальные противоречия методами ТРИЗ (EGM Inventive Catalyst):
+  - [x] Высокочастотный сбор (10-50 мс) vs 60 FPS UI рендер (Lock-free mailbox + единый dirty-пульс)
+  - [x] Локальный Historian vs износ диска и задержки I/O (Swinging Door Trending + SQLite WAL)
+  - [x] Свобода CAD-редактирования vs 21 CFR Part 11 / безопасность (Draft vs Signed Runtime + Command Gateway)
+  - [x] Информационная насыщенность vs когнитивная перегрузка (ISA-101 Grayscale-first + Faceplates)
+- [x] Разработать глубокий план анализа и дорожную карту реализации (Фазы 1-3)
+- [x] Зафиксировать проектный артефакт в `docs/designs/industrial_scada_audit_and_evolution_plan.md` и обновить `SITEMAP.md`
+
 # Tasks: HMI Dashboard SCADA Mimic Refinements (Сессия 4)
 
 - [x] Реализовать предотвращение дублирования MDI-окон (закрытие при повторном клике):

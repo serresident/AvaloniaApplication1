@@ -15,10 +15,12 @@ namespace AvaloniaApplication1.Services.Protocols
     public class MqttProtocolDriver : IProtocolDriver
     {
         public string ConnectionId { get; }
+        public bool IsConnected => _mqttClient?.IsConnected == true;
         private readonly ConnectionConfig _config;
         private readonly IApplicationLogger? _logger;
         private readonly IEnumerable<string> _topicsToSubscribe;
-        private readonly Subject<TagData> _tagUpdates = new();
+        private readonly Subject<TagData> _rawTagUpdates = new();
+        private readonly ISubject<TagData> _tagUpdates;
         private IMqttClient? _mqttClient;
 
         public IObservable<TagData> TagUpdates => _tagUpdates;
@@ -29,6 +31,7 @@ namespace AvaloniaApplication1.Services.Protocols
             _logger = logger;
             ConnectionId = config.Id;
             _topicsToSubscribe = topicsToSubscribe.Distinct().ToList();
+            _tagUpdates = Subject.Synchronize(_rawTagUpdates);
         }
 
         public Task StartAsync(CancellationToken cancellationToken)
@@ -62,41 +65,72 @@ namespace AvaloniaApplication1.Services.Protocols
                 return Task.CompletedTask;
             };
 
+            _mqttClient.DisconnectedAsync += e =>
+            {
+                _logger?.Warning("MQTT", $"Disconnected from {_config.Host}:{_config.Port}: {e.Reason}");
+                EmitCommFailure();
+                return Task.CompletedTask;
+            };
+
             // Reconnection loop
             Task.Run(async () =>
             {
-                while (!cancellationToken.IsCancellationRequested)
+                try
                 {
-                    try
+                    while (!cancellationToken.IsCancellationRequested)
                     {
-                        if (!_mqttClient.IsConnected)
+                        try
                         {
-                            _logger?.Information("MQTT", $"Connecting to {_config.Host}:{_config.Port}.");
-                            await _mqttClient.ConnectAsync(options, cancellationToken);
-                            _logger?.Information("MQTT", $"Connected to {_config.Host}:{_config.Port}.");
-
-                            foreach (var topic in _topicsToSubscribe)
+                            if (!_mqttClient.IsConnected)
                             {
-                                await _mqttClient.SubscribeAsync(topic);
-                                _logger?.Information("MQTT", $"Subscribed to: {topic}");
+                                _logger?.Information("MQTT", $"Connecting to {_config.Host}:{_config.Port}.");
+                                await _mqttClient.ConnectAsync(options, cancellationToken);
+                                _logger?.Information("MQTT", $"Connected to {_config.Host}:{_config.Port}.");
+
+                                foreach (var topic in _topicsToSubscribe)
+                                {
+                                    await _mqttClient.SubscribeAsync(topic);
+                                    _logger?.Information("MQTT", $"Subscribed to: {topic}");
+                                }
                             }
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger?.Warning("MQTT", $"Connection failed: {ex.Message}", ex);
-                    }
+                        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                        {
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger?.Warning("MQTT", $"Connection failed: {ex.Message}", ex);
+                            EmitCommFailure();
+                        }
 
-                    await Task.Delay(5000, cancellationToken);
+                        await Task.Delay(5000, cancellationToken);
+                    }
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // Normal shutdown.
                 }
             }, cancellationToken).FireAndForget(_logger, context: "MqttProtocolDriver");
 
             return Task.CompletedTask;
         }
 
+        private void EmitCommFailure()
+        {
+            var now = DateTime.UtcNow;
+            foreach (var topic in _topicsToSubscribe)
+            {
+                _tagUpdates.OnNext(new TagData(ConnectionId, topic, null!, TagQuality.CommFailure, now));
+            }
+        }
+
         public async Task WriteAsync(string address, object value, CancellationToken cancellationToken)
         {
-            if (_mqttClient == null || !_mqttClient.IsConnected) return;
+            if (_mqttClient == null || !_mqttClient.IsConnected)
+            {
+                throw new InvalidOperationException($"MQTT client for '{ConnectionId}' is not connected.");
+            }
 
             string payload = value switch
             {
@@ -108,7 +142,7 @@ namespace AvaloniaApplication1.Services.Protocols
             var message = new MqttApplicationMessageBuilder()
                 .WithTopic(address)
                 .WithPayload(payload)
-                .WithRetainFlag(true)
+                .WithRetainFlag(false)
                 .Build();
 
             await _mqttClient.PublishAsync(message, cancellationToken);
@@ -126,7 +160,7 @@ namespace AvaloniaApplication1.Services.Protocols
 
         public void Dispose()
         {
-            _tagUpdates.Dispose();
+            _rawTagUpdates.Dispose();
             _mqttClient?.Dispose();
         }
     }

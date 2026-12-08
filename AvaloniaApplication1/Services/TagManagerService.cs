@@ -49,6 +49,15 @@ namespace AvaloniaApplication1.Services
             }
         }
 
+        public void Clear()
+        {
+            _tags.Clear();
+            _addressToTagId.Clear();
+            _snapshots.Clear();
+            _overrides.Clear();
+            _lastTelemetry.Clear();
+        }
+
         public void RegisterTag(TagDefinition tag)
         {
             if (tag == null || string.IsNullOrWhiteSpace(tag.TagId)) return;
@@ -255,6 +264,7 @@ namespace AvaloniaApplication1.Services
 
             foreach (var tag in _tags.Values)
             {
+                if (tag.WatchdogMode == TagWatchdogMode.OnChange) continue; // Event-driven tags only fail on disconnect.
                 if (_overrides.ContainsKey(tag.TagId)) continue; // Overrides are not affected by watchdog
 
                 if (_snapshots.TryGetValue(tag.TagId, out var snapshot))

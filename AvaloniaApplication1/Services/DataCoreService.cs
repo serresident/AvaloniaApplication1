@@ -18,6 +18,7 @@ namespace AvaloniaApplication1.Services
         private readonly IConfigurationService _configService;
         private readonly IProtocolDriverFactory _driverFactory;
         private readonly ITagManagerService _tagManager;
+        private readonly IAlarmNotificationService? _alarmService;
         private readonly IApplicationLogger? _logger;
         private readonly ConcurrentDictionary<string, IProtocolDriver> _drivers = new();
         private readonly ConcurrentDictionary<string, object> _currentValuesCache = new();
@@ -31,6 +32,14 @@ namespace AvaloniaApplication1.Services
         // High-level snapshot updates from TagManager (with Quality & Overridden flags)
         public IObservable<TagSnapshot> SnapshotUpdates => _tagManager.SnapshotUpdates;
 
+        public int TotalDriverCount => _drivers.Count;
+        public int ConnectedDriverCount => _drivers.Values.Count(d => d.IsConnected);
+
+        public IReadOnlyDictionary<string, bool> GetDriverConnectionStates()
+        {
+            return _drivers.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.IsConnected);
+        }
+
         private CancellationTokenSource? _cts;
         private CompositeDisposable _disposables = new();
 
@@ -38,11 +47,13 @@ namespace AvaloniaApplication1.Services
             IConfigurationService configService, 
             IProtocolDriverFactory driverFactory,
             ITagManagerService? tagManager = null,
+            IAlarmNotificationService? alarmService = null,
             IApplicationLogger? logger = null)
         {
             _configService = configService;
             _driverFactory = driverFactory;
             _logger = logger;
+            _alarmService = alarmService;
             _tagManager = tagManager ?? new TagManagerService(logger: logger);
         }
 
@@ -57,9 +68,23 @@ namespace AvaloniaApplication1.Services
                 var config = await _configService.LoadConfigurationAsync();
                 if (config == null) return;
 
-                // Initialize TagManager with config tags
+                // Initialize TagManager with config tags (MQTT tags are event-driven).
                 if (config.Tags != null && config.Tags.Count > 0)
                 {
+                    var mqttConnIds = new HashSet<string>(
+                        (config.Connections ?? Enumerable.Empty<ConnectionConfig>())
+                        .Where(c => string.Equals(c.Type, "MQTT", StringComparison.OrdinalIgnoreCase))
+                        .Select(c => c.Id),
+                        StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var tag in config.Tags)
+                    {
+                        if (mqttConnIds.Contains(tag.ConnId))
+                        {
+                            tag.WatchdogMode = TagWatchdogMode.OnChange;
+                        }
+                    }
+
                     _tagManager.Initialize(config.Tags);
                 }
 
@@ -110,13 +135,18 @@ namespace AvaloniaApplication1.Services
 
         public void PublishTag(TagData tag)
         {
-            var key = $"{tag.ConnId}_{tag.Address}";
-            if (tag.Value != null)
-            {
-                _currentValuesCache[key] = tag.Value;
-            }
+            var rawOrFallback = tag.Value ?? GetCurrentValue(tag.ConnId, tag.Address) ?? 0;
+            _tagManager.UpdateTagValue(tag.ConnId, tag.Address, rawOrFallback, tag.Quality);
 
-            _tagManager.UpdateTagValue(tag.ConnId, tag.Address, tag.Value ?? GetCurrentValue(tag.ConnId, tag.Address) ?? 0, tag.Quality);
+            var effective = _tagManager.GetSnapshotByAddress(tag.ConnId, tag.Address);
+            var key = $"{tag.ConnId}_{tag.Address}";
+            var valueToCache = effective.Quality != TagQuality.Uninitialized && effective.Value != null
+                ? effective.Value
+                : tag.Value;
+            if (valueToCache != null)
+            {
+                _currentValuesCache[key] = valueToCache;
+            }
         }
 
         public async Task StopAsync()
@@ -136,23 +166,45 @@ namespace AvaloniaApplication1.Services
             }
             _drivers.Clear();
             _currentValuesCache.Clear();
+            _tagManager.Clear();
         }
 
         public void WriteCommand(string connId, string address, object value)
         {
-            // Optimistic update
-            PublishTag(new TagData(connId, address, value));
-
             if (_drivers.TryGetValue(connId, out var driver))
             {
-                // Fire and forget Command Bus
-                Task.Run(() => driver.WriteAsync(address, value, CancellationToken.None))
+                ExecuteDriverWriteAsync(driver, connId, address, value)
                     .FireAndForget(_logger, context: $"WriteCommand.{connId}");
+            }
+            else
+            {
+                // Local / simulation fallback when no physical protocol driver is attached.
+                PublishTag(new TagData(connId, address, value));
+            }
+        }
+
+        private async Task ExecuteDriverWriteAsync(IProtocolDriver driver, string connId, string address, object value)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await driver.WriteAsync(address, value, cts.Token);
+            }
+            catch (Exception ex)
+            {
+                _logger?.Error("DataCoreService", $"WriteCommand failed for {connId}:{address}.", ex);
+                _alarmService?.ShowAlarm("Ошибка записи команды", $"Не удалось записать {value} в {connId}:{address}: {ex.Message}");
             }
         }
 
         public object? GetCurrentValue(string connId, string address)
         {
+            var snapshot = _tagManager.GetSnapshotByAddress(connId, address);
+            if (snapshot.Quality != TagQuality.Uninitialized && snapshot.Value != null)
+            {
+                return snapshot.Value;
+            }
+
             var key = $"{connId}_{address}";
             return _currentValuesCache.TryGetValue(key, out var val) ? val : null;
         }
@@ -252,6 +304,15 @@ namespace AvaloniaApplication1.Services
                         AddSource(vc.ClosedFeedbackSource);
                         AddSource(vc.ModeSource);
                     }
+                    else if (w is PumpConfig pc)
+                    {
+                        AddSource(pc.ModeSource);
+                        AddSource(pc.FeedbackSource);
+                        AddSource(pc.SetpointSource);
+                        AddSource(pc.FrequencyFeedbackSource);
+                        AddSource(pc.CurrentFeedbackSource);
+                        AddSource(pc.StatusWordSource);
+                    }
                     else if (w is HeatExchangerConfig he)
                     {
                         AddSource(he.SecondarySource);
@@ -259,7 +320,17 @@ namespace AvaloniaApplication1.Services
                     else if (w is ReactorConfig rc)
                     {
                         AddSource(rc.AgitatorSource);
+                        AddSource(rc.AgitatorFeedbackSource);
                         AddSource(rc.TempSource);
+                        AddSource(rc.TempSetpointSource);
+                        AddSource(rc.ModeSource);
+                    }
+                    else if (w is RealTimeTrendConfig rtc && rtc.Pens != null)
+                    {
+                        foreach (var pen in rtc.Pens)
+                        {
+                            AddSource(pen.Source);
+                        }
                     }
 
                     if (w is ContainerButtonConfig cb && cb.Children != null) Scan(cb.Children);

@@ -9,9 +9,9 @@ namespace AvaloniaApplication1.UIValidation;
 
 public static partial class Program
 {
-    private static void RunTest29(MainViewModel mainVm, IServiceProvider sp)
+    private static void RunTest36(MainViewModel mainVm, IServiceProvider sp)
     {
-        Console.WriteLine("[UIValidation] Testing file application logging (Test 29)...");
+        Console.WriteLine("[UIValidation] Testing file application logging (Test 36)...");
         string logDirectory = Path.Combine(
             Directory.GetCurrentDirectory(), "artifacts", "logs", $"validation-{Guid.NewGuid():N}");
 

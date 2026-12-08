@@ -3,13 +3,23 @@ using AvaloniaApplication1.ViewModels.Widgets;
 using AvaloniaApplication1.ViewModels.Windows.Tags;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
+using AvaloniaApplication1.Controls.Primitives;
 using AvaloniaApplication1.Models.Config;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace AvaloniaApplication1.ViewModels.Windows.Common
 {
+    public partial class StatusBitMappingItem : ObservableObject
+    {
+        [ObservableProperty] private int _bitIndex;
+        [ObservableProperty] private string _text = string.Empty;
+        [ObservableProperty] private StatusSeverity _severity = StatusSeverity.Normal;
+        [ObservableProperty] private string _customColorHex = string.Empty;
+    }
+
     public partial class WidgetEditorViewModel : ViewModelBase
     {
         // --- Widget Type ---
@@ -117,7 +127,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         public async System.Threading.Tasks.Task BrowseFeedbackTagAsync()
         {
             if (DialogService == null) return;
-            var targetType = SelectedValveType == "CutOff" ? "Bool" : null;
+            var targetType = (SelectedWidgetType == "Pump" || (SelectedWidgetType == "Valve" && SelectedValveType == "CutOff")) ? "Bool" : null;
             var currentTagId = !string.IsNullOrEmpty(FeedbackAddress)
                 ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(FeedbackConnectionId) || t.ConnId == FeedbackConnectionId) && t.Address == FeedbackAddress)?.TagId
                 : null;
@@ -183,6 +193,86 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         public async System.Threading.Tasks.Task PickModeTagAsync() => await BrowseModeTagAsync();
 
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowsePumpSetpointTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(PumpSetpointAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(PumpSetpointConnectionId) || t.ConnId == PumpSetpointConnectionId) && t.Address == PumpSetpointAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, null);
+            if (picked != null)
+            {
+                if (!string.IsNullOrEmpty(picked.ConnId) && !AvailableConnections.Contains(picked.ConnId))
+                {
+                    AvailableConnections.Add(picked.ConnId);
+                    OnPropertyChanged(nameof(AvailableConnections));
+                }
+                PumpSetpointConnectionId = picked.ConnId;
+                PumpSetpointAddress = picked.Address;
+            }
+        }
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowsePumpFreqFeedbackTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(PumpFreqFeedbackAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(PumpFreqFeedbackConnectionId) || t.ConnId == PumpFreqFeedbackConnectionId) && t.Address == PumpFreqFeedbackAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, null);
+            if (picked != null)
+            {
+                if (!string.IsNullOrEmpty(picked.ConnId) && !AvailableConnections.Contains(picked.ConnId))
+                {
+                    AvailableConnections.Add(picked.ConnId);
+                    OnPropertyChanged(nameof(AvailableConnections));
+                }
+                PumpFreqFeedbackConnectionId = picked.ConnId;
+                PumpFreqFeedbackAddress = picked.Address;
+            }
+        }
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowsePumpCurrentFeedbackTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(PumpCurrentFeedbackAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(PumpCurrentFeedbackConnectionId) || t.ConnId == PumpCurrentFeedbackConnectionId) && t.Address == PumpCurrentFeedbackAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, null);
+            if (picked != null)
+            {
+                if (!string.IsNullOrEmpty(picked.ConnId) && !AvailableConnections.Contains(picked.ConnId))
+                {
+                    AvailableConnections.Add(picked.ConnId);
+                    OnPropertyChanged(nameof(AvailableConnections));
+                }
+                PumpCurrentFeedbackConnectionId = picked.ConnId;
+                PumpCurrentFeedbackAddress = picked.Address;
+            }
+        }
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowsePumpStatusWordTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(PumpStatusWordAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(PumpStatusWordConnectionId) || t.ConnId == PumpStatusWordConnectionId) && t.Address == PumpStatusWordAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, null);
+            if (picked != null)
+            {
+                if (!string.IsNullOrEmpty(picked.ConnId) && !AvailableConnections.Contains(picked.ConnId))
+                {
+                    AvailableConnections.Add(picked.ConnId);
+                    OnPropertyChanged(nameof(AvailableConnections));
+                }
+                PumpStatusWordConnectionId = picked.ConnId;
+                PumpStatusWordAddress = picked.Address;
+            }
+        }
+
         [ObservableProperty]
         private string? _selectedConnectionId;
 
@@ -217,6 +307,157 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         [ObservableProperty]
         private bool _showStatusText = true;
+
+        // --- Pump Production Settings ---
+        [ObservableProperty]
+        private bool _showPumpSettings;
+
+        public PumpControlMode[] AvailablePumpControlModes => new[]
+        {
+            PumpControlMode.Discrete,
+            PumpControlMode.DiscreteWithFeedback,
+            PumpControlMode.CombinedVfd
+        };
+
+        [ObservableProperty]
+        private PumpControlMode _selectedPumpControlMode = PumpControlMode.Discrete;
+
+        public bool IsPumpFeedbackMode => SelectedPumpControlMode == PumpControlMode.DiscreteWithFeedback || SelectedPumpControlMode == PumpControlMode.CombinedVfd;
+        public bool IsPumpVfdMode => SelectedPumpControlMode == PumpControlMode.CombinedVfd;
+
+        partial void OnSelectedPumpControlModeChanged(PumpControlMode value)
+        {
+            OnPropertyChanged(nameof(IsPumpFeedbackMode));
+            OnPropertyChanged(nameof(IsPumpVfdMode));
+        }
+
+        [ObservableProperty] private string? _pumpSetpointConnectionId;
+        [ObservableProperty] private string _pumpSetpointAddress = string.Empty;
+        [ObservableProperty] private string? _pumpFreqFeedbackConnectionId;
+        [ObservableProperty] private string _pumpFreqFeedbackAddress = string.Empty;
+        [ObservableProperty] private string? _pumpCurrentFeedbackConnectionId;
+        [ObservableProperty] private string _pumpCurrentFeedbackAddress = string.Empty;
+        [ObservableProperty] private string? _pumpStatusWordConnectionId;
+        [ObservableProperty] private string _pumpStatusWordAddress = string.Empty;
+        [ObservableProperty] private string _pumpFrequencyUnit = "Hz";
+        public string[] AvailableFrequencyUnits => new[] { "Hz", "%" };
+        [ObservableProperty] private double _pumpMinFrequency = 0.0;
+        [ObservableProperty] private double _pumpMaxFrequency = 50.0;
+
+        public ObservableCollection<StatusBitMappingItem> PumpStatusWordMap { get; } = new();
+        public StatusSeverity[] AvailableStatusSeverities => new[] { StatusSeverity.Normal, StatusSeverity.Info, StatusSeverity.Warning, StatusSeverity.Fault };
+
+        [RelayCommand]
+        private void AddStatusBitMapping()
+        {
+            var nextBit = PumpStatusWordMap.Count > 0 ? Math.Min(15, PumpStatusWordMap.Max(x => x.BitIndex) + 1) : 0;
+            PumpStatusWordMap.Add(new StatusBitMappingItem
+            {
+                BitIndex = nextBit,
+                Text = $"Бит {nextBit}",
+                Severity = StatusSeverity.Normal
+            });
+        }
+
+        [RelayCommand]
+        private void RemoveStatusBitMapping(StatusBitMappingItem? item)
+        {
+            if (item != null)
+                PumpStatusWordMap.Remove(item);
+        }
+
+        // --- Tank & LevelSensor Production Settings ---
+        [ObservableProperty] private bool _showTankSettings;
+        [ObservableProperty] private string _tankVesselStyle = "Cylindrical";
+        public string[] AvailableTankVesselStyles => new[] { "Cylindrical", "Rectangular" };
+        [ObservableProperty] private bool _tankShowAlarmMarkers = true;
+        [ObservableProperty] private double _tankAlarmHigh = 90.0;
+        [ObservableProperty] private double _tankAlarmLow = 10.0;
+
+        [ObservableProperty] private bool _showLevelSensorSettings;
+        [ObservableProperty] private string _levelSensorType = "Radar";
+        public string[] AvailableLevelSensorTypes => new[] { "Radar", "Ultrasonic", "Float", "Hydrostatic" };
+        [ObservableProperty] private string _levelTagNumber = "LT-101";
+        [ObservableProperty] private string _levelUnit = "%";
+        [ObservableProperty] private double _levelAlarmHigh = 90.0;
+        [ObservableProperty] private double _levelAlarmLow = 10.0;
+
+        // --- Reactor Production Settings ---
+        [ObservableProperty] private bool _showReactorSettings;
+        [ObservableProperty] private bool _reactorHasJacket = true;
+        [ObservableProperty] private double _reactorMinTemp = 0.0;
+        [ObservableProperty] private double _reactorMaxTemp = 200.0;
+        [ObservableProperty] private double _reactorHighTempAlarm = 150.0;
+        [ObservableProperty] private double _reactorHighLevelAlarm = 90.0;
+        [ObservableProperty] private double _reactorLowLevelAlarm = 10.0;
+        [ObservableProperty] private string? _reactorAgitatorConnectionId;
+        [ObservableProperty] private string _reactorAgitatorAddress = string.Empty;
+        [ObservableProperty] private string? _reactorAgitatorFeedbackConnectionId;
+        [ObservableProperty] private string _reactorAgitatorFeedbackAddress = string.Empty;
+        [ObservableProperty] private string? _reactorTempConnectionId;
+        [ObservableProperty] private string _reactorTempAddress = string.Empty;
+        [ObservableProperty] private string? _reactorTempSetpointConnectionId;
+        [ObservableProperty] private string _reactorTempSetpointAddress = string.Empty;
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowseReactorAgitatorTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(ReactorAgitatorAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(ReactorAgitatorConnectionId) || t.ConnId == ReactorAgitatorConnectionId) && t.Address == ReactorAgitatorAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, "Bool");
+            if (picked != null)
+            {
+                ReactorAgitatorConnectionId = picked.ConnId;
+                ReactorAgitatorAddress = picked.Address;
+            }
+        }
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowseReactorAgitatorFeedbackTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(ReactorAgitatorFeedbackAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(ReactorAgitatorFeedbackConnectionId) || t.ConnId == ReactorAgitatorFeedbackConnectionId) && t.Address == ReactorAgitatorFeedbackAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, "Bool");
+            if (picked != null)
+            {
+                ReactorAgitatorFeedbackConnectionId = picked.ConnId;
+                ReactorAgitatorFeedbackAddress = picked.Address;
+            }
+        }
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowseReactorTempTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(ReactorTempAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(ReactorTempConnectionId) || t.ConnId == ReactorTempConnectionId) && t.Address == ReactorTempAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, null);
+            if (picked != null)
+            {
+                ReactorTempConnectionId = picked.ConnId;
+                ReactorTempAddress = picked.Address;
+            }
+        }
+
+        [RelayCommand]
+        public async System.Threading.Tasks.Task BrowseReactorTempSetpointTagAsync()
+        {
+            if (DialogService == null) return;
+            var currentTagId = !string.IsNullOrEmpty(ReactorTempSetpointAddress)
+                ? AvailableTags.FirstOrDefault(t => (string.IsNullOrEmpty(ReactorTempSetpointConnectionId) || t.ConnId == ReactorTempSetpointConnectionId) && t.Address == ReactorTempSetpointAddress)?.TagId
+                : null;
+            var picked = await DialogService.ShowTagPickerAsync(AvailableTags, currentTagId, null);
+            if (picked != null)
+            {
+                ReactorTempSetpointConnectionId = picked.ConnId;
+                ReactorTempSetpointAddress = picked.Address;
+            }
+        }
 
         [ObservableProperty]
         private double _labelOffset = 0;
@@ -639,11 +880,93 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     ShowStatusText = vc.ShowStatusText;
                     LabelOffset = vc.LabelOffset;
                 }
-                if (existingConfig is TankConfig tc) { Format = tc.Format; MinValue = tc.MinValue; MaxValue = tc.MaxValue; ValueColor = tc.ValueColor; ValueFontSize = tc.ValueFontSize; }
-                if (existingConfig is PumpConfig pu) { ActiveColor = pu.ActiveColor; InactiveColor = pu.InactiveColor; ControlWindowWidth = pu.ControlWindowWidth; ControlWindowHeight = pu.ControlWindowHeight; }
+                if (existingConfig is TankConfig tc)
+                {
+                    Format = tc.Format;
+                    MinValue = tc.MinValue;
+                    MaxValue = tc.MaxValue;
+                    ValueColor = tc.ValueColor;
+                    ValueFontSize = tc.ValueFontSize;
+                    TankAlarmHigh = tc.AlarmHigh;
+                    TankAlarmLow = tc.AlarmLow;
+                    TankShowAlarmMarkers = tc.ShowAlarmMarkers;
+                    TankVesselStyle = string.IsNullOrEmpty(tc.VesselStyle) ? "Cylindrical" : tc.VesselStyle;
+                }
+                if (existingConfig is PumpConfig pu)
+                {
+                    ActiveColor = pu.ActiveColor;
+                    InactiveColor = pu.InactiveColor;
+                    ControlWindowWidth = pu.ControlWindowWidth;
+                    ControlWindowHeight = pu.ControlWindowHeight;
+                    SelectedPumpControlMode = pu.ControlMode;
+                    ModeConnectionId = pu.ModeSource?.ConnId;
+                    ModeAddress = pu.ModeSource?.Address ?? string.Empty;
+                    FeedbackConnectionId = pu.FeedbackSource?.ConnId;
+                    FeedbackAddress = pu.FeedbackSource?.Address ?? string.Empty;
+                    PumpSetpointConnectionId = pu.SetpointSource?.ConnId;
+                    PumpSetpointAddress = pu.SetpointSource?.Address ?? string.Empty;
+                    PumpFreqFeedbackConnectionId = pu.FrequencyFeedbackSource?.ConnId;
+                    PumpFreqFeedbackAddress = pu.FrequencyFeedbackSource?.Address ?? string.Empty;
+                    PumpCurrentFeedbackConnectionId = pu.CurrentFeedbackSource?.ConnId;
+                    PumpCurrentFeedbackAddress = pu.CurrentFeedbackSource?.Address ?? string.Empty;
+                    PumpStatusWordConnectionId = pu.StatusWordSource?.ConnId;
+                    PumpStatusWordAddress = pu.StatusWordSource?.Address ?? string.Empty;
+                    PumpFrequencyUnit = string.IsNullOrEmpty(pu.FrequencyUnit) ? "Hz" : pu.FrequencyUnit;
+                    PumpMinFrequency = pu.MinFrequency;
+                    PumpMaxFrequency = pu.MaxFrequency > pu.MinFrequency ? pu.MaxFrequency : 50.0;
+                    SelectedRotation = pu.Rotation;
+                    PumpStatusWordMap.Clear();
+                    if (pu.StatusWordMap != null)
+                    {
+                        foreach (var m in pu.StatusWordMap)
+                        {
+                            PumpStatusWordMap.Add(new StatusBitMappingItem
+                            {
+                                BitIndex = m.BitIndex,
+                                Text = m.Text,
+                                Severity = m.Severity,
+                                CustomColorHex = m.CustomColorHex
+                            });
+                        }
+                    }
+                }
                 if (existingConfig is HeatExchangerConfig he) { Format = he.Format; ActiveColor = he.ActiveColor; InactiveColor = he.InactiveColor; ShowFlanges = he.ShowFlanges; }
-                if (existingConfig is ReactorConfig re) { Format = re.Format; MinValue = re.MinValue; MaxValue = re.MaxValue; ActiveColor = re.ActiveColor; InactiveColor = re.InactiveColor; }
-                if (existingConfig is LevelSensorConfig ls) { Format = ls.Format; MinValue = ls.MinValue; MaxValue = ls.MaxValue; ValueColor = ls.ValueColor; }
+                if (existingConfig is ReactorConfig re)
+                {
+                    Format = re.Format;
+                    MinValue = re.MinValue;
+                    MaxValue = re.MaxValue;
+                    ActiveColor = re.ActiveColor;
+                    InactiveColor = re.InactiveColor;
+                    ReactorHasJacket = re.HasJacket;
+                    ReactorMinTemp = re.MinTemp;
+                    ReactorMaxTemp = re.MaxTemp;
+                    ReactorHighTempAlarm = re.HighTempAlarm;
+                    ReactorHighLevelAlarm = re.HighLevelAlarm;
+                    ReactorLowLevelAlarm = re.LowLevelAlarm;
+                    ReactorAgitatorConnectionId = re.AgitatorSource?.ConnId;
+                    ReactorAgitatorAddress = re.AgitatorSource?.Address ?? string.Empty;
+                    ReactorAgitatorFeedbackConnectionId = re.AgitatorFeedbackSource?.ConnId;
+                    ReactorAgitatorFeedbackAddress = re.AgitatorFeedbackSource?.Address ?? string.Empty;
+                    ReactorTempConnectionId = re.TempSource?.ConnId;
+                    ReactorTempAddress = re.TempSource?.Address ?? string.Empty;
+                    ReactorTempSetpointConnectionId = re.TempSetpointSource?.ConnId;
+                    ReactorTempSetpointAddress = re.TempSetpointSource?.Address ?? string.Empty;
+                    ModeConnectionId = re.ModeSource?.ConnId;
+                    ModeAddress = re.ModeSource?.Address ?? string.Empty;
+                }
+                if (existingConfig is LevelSensorConfig ls)
+                {
+                    Format = ls.Format;
+                    MinValue = ls.MinValue;
+                    MaxValue = ls.MaxValue;
+                    ValueColor = ls.ValueColor;
+                    LevelSensorType = string.IsNullOrEmpty(ls.SensorType) ? "Radar" : ls.SensorType;
+                    LevelTagNumber = ls.TagNumber;
+                    LevelUnit = ls.Unit;
+                    LevelAlarmHigh = ls.AlarmHigh;
+                    LevelAlarmLow = ls.AlarmLow;
+                }
                 if (existingConfig is ContainerButtonConfig ctn)
                 {
                     ContainerCellSize = ctn.CellSize > 0 ? ctn.CellSize : 40;
@@ -751,6 +1074,10 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             ShowPilotLightSettings = SelectedWidgetType == "PilotLight";
             ShowPipeSettings = SelectedWidgetType == "Pipe";
             ShowValveSettings = SelectedWidgetType == "Valve";
+            ShowPumpSettings = SelectedWidgetType == "Pump";
+            ShowReactorSettings = SelectedWidgetType == "Reactor";
+            ShowTankSettings = SelectedWidgetType == "Tank";
+            ShowLevelSensorSettings = SelectedWidgetType == "LevelSensor";
             ShowIndustrialSettings = SelectedWidgetType == "Pipe" || SelectedWidgetType == "Valve" || SelectedWidgetType == "Pump" || SelectedWidgetType == "HeatExchanger" || SelectedWidgetType == "Reactor";
             ShowRegulatingSettings = SelectedWidgetType == "Valve";
             ShowContainerSettings = SelectedWidgetType == "ContainerButton";
@@ -835,11 +1162,75 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     ShowStatusText = ShowStatusText,
                     LabelOffset = LabelOffset
                 },
-                "Tank" => new TankConfig { Format = Format, MinValue = MinValue, MaxValue = MaxValue, ValueColor = ValueColor, ValueFontSize = ValueFontSize },
-                "Pump" => new PumpConfig { ActiveColor = ActiveColor, InactiveColor = InactiveColor, ControlWindowWidth = ControlWindowWidth, ControlWindowHeight = ControlWindowHeight },
+                "Tank" => new TankConfig
+                {
+                    Format = Format,
+                    MinValue = MinValue,
+                    MaxValue = MaxValue,
+                    AlarmHigh = TankAlarmHigh,
+                    AlarmLow = TankAlarmLow,
+                    ShowAlarmMarkers = TankShowAlarmMarkers,
+                    VesselStyle = TankVesselStyle,
+                    ValueColor = ValueColor,
+                    ValueFontSize = ValueFontSize
+                },
+                "Pump" => new PumpConfig
+                {
+                    ActiveColor = ActiveColor,
+                    InactiveColor = InactiveColor,
+                    ControlWindowWidth = ControlWindowWidth,
+                    ControlWindowHeight = ControlWindowHeight,
+                    ControlMode = SelectedPumpControlMode,
+                    ModeSource = !string.IsNullOrEmpty(ModeAddress) ? new DataSourceConfig { ConnId = ModeConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ModeAddress, DataType = "Bool" } : null,
+                    FeedbackSource = !string.IsNullOrEmpty(FeedbackAddress) ? new DataSourceConfig { ConnId = FeedbackConnectionId ?? SelectedConnectionId ?? string.Empty, Address = FeedbackAddress, DataType = "Bool" } : null,
+                    SetpointSource = !string.IsNullOrEmpty(PumpSetpointAddress) ? new DataSourceConfig { ConnId = PumpSetpointConnectionId ?? SelectedConnectionId ?? string.Empty, Address = PumpSetpointAddress, DataType = "Float" } : null,
+                    FrequencyFeedbackSource = !string.IsNullOrEmpty(PumpFreqFeedbackAddress) ? new DataSourceConfig { ConnId = PumpFreqFeedbackConnectionId ?? SelectedConnectionId ?? string.Empty, Address = PumpFreqFeedbackAddress, DataType = "Float" } : null,
+                    CurrentFeedbackSource = !string.IsNullOrEmpty(PumpCurrentFeedbackAddress) ? new DataSourceConfig { ConnId = PumpCurrentFeedbackConnectionId ?? SelectedConnectionId ?? string.Empty, Address = PumpCurrentFeedbackAddress, DataType = "Float" } : null,
+                    StatusWordSource = !string.IsNullOrEmpty(PumpStatusWordAddress) ? new DataSourceConfig { ConnId = PumpStatusWordConnectionId ?? SelectedConnectionId ?? string.Empty, Address = PumpStatusWordAddress, DataType = "UInt16" } : null,
+                    FrequencyUnit = PumpFrequencyUnit,
+                    MinFrequency = PumpMinFrequency,
+                    MaxFrequency = PumpMaxFrequency,
+                    Rotation = SelectedRotation,
+                    StatusWordMap = PumpStatusWordMap.Select(m => new StatusBitMapping
+                    {
+                        BitIndex = m.BitIndex,
+                        Text = m.Text,
+                        Severity = m.Severity,
+                        CustomColorHex = m.CustomColorHex
+                    }).ToList()
+                },
                 "HeatExchanger" => new HeatExchangerConfig { ExchangerType = "ShellAndTube", Format = Format, ActiveColor = ActiveColor, InactiveColor = InactiveColor, ShowFlanges = ShowFlanges },
-                "Reactor" => new ReactorConfig { MinValue = MinValue, MaxValue = MaxValue, Format = Format, HasJacket = true, ActiveColor = ActiveColor, InactiveColor = InactiveColor },
-                "LevelSensor" => new LevelSensorConfig { SensorType = "Radar", TagNumber = Title, Unit = "%", Format = Format, MinValue = MinValue, MaxValue = MaxValue, AlarmHigh = 90, AlarmLow = 10, ValueColor = ValueColor },
+                "Reactor" => new ReactorConfig
+                {
+                    MinValue = MinValue,
+                    MaxValue = MaxValue,
+                    Format = Format,
+                    HasJacket = ReactorHasJacket,
+                    ActiveColor = ActiveColor,
+                    InactiveColor = InactiveColor,
+                    MinTemp = ReactorMinTemp,
+                    MaxTemp = ReactorMaxTemp,
+                    HighTempAlarm = ReactorHighTempAlarm,
+                    HighLevelAlarm = ReactorHighLevelAlarm,
+                    LowLevelAlarm = ReactorLowLevelAlarm,
+                    AgitatorSource = !string.IsNullOrEmpty(ReactorAgitatorAddress) ? new DataSourceConfig { ConnId = ReactorAgitatorConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ReactorAgitatorAddress, DataType = "Bool" } : null,
+                    AgitatorFeedbackSource = !string.IsNullOrEmpty(ReactorAgitatorFeedbackAddress) ? new DataSourceConfig { ConnId = ReactorAgitatorFeedbackConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ReactorAgitatorFeedbackAddress, DataType = "Bool" } : null,
+                    TempSource = !string.IsNullOrEmpty(ReactorTempAddress) ? new DataSourceConfig { ConnId = ReactorTempConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ReactorTempAddress, DataType = "Float" } : null,
+                    TempSetpointSource = !string.IsNullOrEmpty(ReactorTempSetpointAddress) ? new DataSourceConfig { ConnId = ReactorTempSetpointConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ReactorTempSetpointAddress, DataType = "Float" } : null,
+                    ModeSource = !string.IsNullOrEmpty(ModeAddress) ? new DataSourceConfig { ConnId = ModeConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ModeAddress, DataType = "Bool" } : null
+                },
+                "LevelSensor" => new LevelSensorConfig
+                {
+                    SensorType = LevelSensorType,
+                    TagNumber = LevelTagNumber,
+                    Unit = LevelUnit,
+                    Format = Format,
+                    MinValue = MinValue,
+                    MaxValue = MaxValue,
+                    AlarmHigh = LevelAlarmHigh,
+                    AlarmLow = LevelAlarmLow,
+                    ValueColor = ValueColor
+                },
                 "ContainerButton" => new ContainerButtonConfig 
                 { 
                     Children = (_existingConfig as ContainerButtonConfig)?.Children ?? new(),

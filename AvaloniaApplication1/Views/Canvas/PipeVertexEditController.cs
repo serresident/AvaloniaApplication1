@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Input;
-using AvaloniaApplication1.Controls.Piping;
+using AvaloniaApplication1.Controls.Indication;
 using AvaloniaApplication1.Services.Piping;
 using AvaloniaApplication1.ViewModels.Core;
 using AvaloniaApplication1.ViewModels.Widgets;

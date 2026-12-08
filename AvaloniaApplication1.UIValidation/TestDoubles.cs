@@ -34,9 +34,9 @@ using AvaloniaApplication1.ViewModels.Popups;
 using AvaloniaApplication1.ViewModels.Windows.Common;
 using AvaloniaApplication1.ViewModels.Windows.Connections;
 using AvaloniaApplication1.ViewModels.Windows.Tags;
-using AvaloniaApplication1.Controls.Equipment;
-using AvaloniaApplication1.Controls.Piping;
-using AvaloniaApplication1.Controls.Charting;
+using AvaloniaApplication1.Controls.Primitives;
+using AvaloniaApplication1.Controls.Indication;
+using AvaloniaApplication1.Controls.Actuation;
 using AvaloniaApplication1.Controls.Common;
 using AvaloniaApplication1.Views.Canvas.Helpers;
 using AvaloniaApplication1.Views.Canvas.Overlays;
@@ -80,7 +80,10 @@ public class MockDataCoreService : IDataCoreService, IDisposable
         TagManager.ForceOverride(tagId, value);
     }
     public void ClearOverride(string tagId) => TagManager.ClearOverride(tagId);
-    public void Dispose() { _subject.Dispose(); }
+    public int ConnectedDriverCount => 0;
+    public int TotalDriverCount => 0;
+    public IReadOnlyDictionary<string, bool> GetDriverConnectionStates() => new Dictionary<string, bool>();
+    public void Dispose() { _subject.Dispose(); TagManager.Dispose(); }
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }
 
@@ -129,6 +132,25 @@ public class MockTestDialogService : IDialogService
     }
     public Task<(bool Confirmed, object? Value)> ShowTagForceDialogAsync(TagDefinition tag, object? currentValue) => Task.FromResult<(bool Confirmed, object? Value)>((true, currentValue ?? (object)100));
     public Task<List<TagDefinition>?> ShowTagImportExportAsync(bool isImportMode, IEnumerable<TagDefinition> currentTags, IHmiClipboardService? clipboard = null) => Task.FromResult<List<TagDefinition>?>(null);
+}
+
+public class InMemoryConfigService : IConfigurationService
+{
+    private readonly HmiConfiguration _config;
+    public InMemoryConfigService(HmiConfiguration config) => _config = config;
+    public string CurrentFilePath { get; set; } = string.Empty;
+    public Task<HmiConfiguration> LoadConfigurationAsync(string? filePath = null) => Task.FromResult(_config);
+    public Task SaveConfigurationAsync(HmiConfiguration config, string? filePath = null) => Task.CompletedTask;
+}
+
+public class CapturingDriverFactory : AvaloniaApplication1.Services.Protocols.IProtocolDriverFactory
+{
+    public List<DataSourceConfig> CapturedTags { get; } = new();
+    public AvaloniaApplication1.Services.Protocols.IProtocolDriver? CreateDriver(ConnectionConfig config, IEnumerable<DataSourceConfig> tags)
+    {
+        CapturedTags.AddRange(tags);
+        return null;
+    }
 }
 
 public class BoundsDto

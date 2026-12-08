@@ -34,9 +34,9 @@ using AvaloniaApplication1.ViewModels.Popups;
 using AvaloniaApplication1.ViewModels.Windows.Common;
 using AvaloniaApplication1.ViewModels.Windows.Connections;
 using AvaloniaApplication1.ViewModels.Windows.Tags;
-using AvaloniaApplication1.Controls.Equipment;
-using AvaloniaApplication1.Controls.Piping;
-using AvaloniaApplication1.Controls.Charting;
+using AvaloniaApplication1.Controls.Primitives;
+using AvaloniaApplication1.Controls.Indication;
+using AvaloniaApplication1.Controls.Actuation;
 using AvaloniaApplication1.Controls.Common;
 using AvaloniaApplication1.Views.Canvas.Helpers;
 using AvaloniaApplication1.Views.Canvas.Overlays;
@@ -81,7 +81,10 @@ public static partial class Program
                     }
                 }
 
-                // 22.3 Toggle Back to Dark Theme
+                // 22.3 Toggle Light -> IndustrialGray -> Dark Theme
+                themeService.ToggleTheme();
+                if (themeService.CurrentTheme != "IndustrialGray" || !themeService.IsIndustrialGrayTheme || themeService.ThemeToggleGlyph != "🏭")
+                    throw new Exception($"Toggled IndustrialGray theme state invalid: Current={themeService.CurrentTheme}");
                 themeService.ToggleTheme();
                 if (themeService.CurrentTheme != "Dark" || !themeService.IsDarkTheme || themeService.ThemeToggleGlyph != "🌙")
                     throw new Exception($"Toggled Dark theme state invalid: Current={themeService.CurrentTheme}");
@@ -102,6 +105,10 @@ public static partial class Program
                 mainVm.ToggleThemeCommand.Execute(null);
                 if (mainVm.ThemeToggleGlyph != "☀️" || themeService.CurrentTheme != "Light")
                     throw new Exception("MainViewModel ToggleThemeCommand failed to activate Light theme.");
+
+                mainVm.ToggleThemeCommand.Execute(null);
+                if (mainVm.ThemeToggleGlyph != "🏭" || themeService.CurrentTheme != "IndustrialGray")
+                    throw new Exception("MainViewModel ToggleThemeCommand failed to activate IndustrialGray theme.");
 
                 mainVm.ToggleThemeCommand.Execute(null);
                 if (mainVm.ThemeToggleGlyph != "🌙" || themeService.CurrentTheme != "Dark")

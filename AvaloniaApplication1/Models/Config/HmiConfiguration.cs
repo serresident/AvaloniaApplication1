@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using AvaloniaApplication1.Controls.Primitives;
 
 namespace AvaloniaApplication1.Models.Config
 {
@@ -49,6 +50,7 @@ namespace AvaloniaApplication1.Models.Config
         public int Port { get; set; } = 502;
         public int PollIntervalMs { get; set; } = 500;
         public string ByteOrder { get; set; } = "ABCD"; 
+        public byte SlaveId { get; set; } = 1;
     }
 
     public class BridgeRuleConfig
@@ -269,9 +271,32 @@ namespace AvaloniaApplication1.Models.Config
         public string Format { get; set; } = "{0}";
         public double MinValue { get; set; } = 0;
         public double MaxValue { get; set; } = 100;
+        public double AlarmHigh { get; set; } = 90;
+        public double AlarmLow { get; set; } = 10;
+        public bool ShowAlarmMarkers { get; set; } = true;
+        public string VesselStyle { get; set; } = "Cylindrical"; // Cylindrical | Rectangular
         public string ValueColor { get; set; } = string.Empty;
         public double ValueFontSize { get; set; } = 0;
         public bool LabelInside { get; set; } = false;
+    }
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum PumpControlMode
+    {
+        Discrete,
+        DiscreteWithFeedback,
+        CombinedVfd
+    }
+
+    public class StatusBitMapping
+    {
+        public int BitIndex { get; set; }
+        public string Text { get; set; } = string.Empty;
+
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public StatusSeverity Severity { get; set; } = StatusSeverity.Normal;
+
+        public string CustomColorHex { get; set; } = string.Empty;
     }
 
     public class PumpConfig : WidgetConfig
@@ -282,6 +307,23 @@ namespace AvaloniaApplication1.Models.Config
         public double ControlWindowWidth { get; set; } = 0;
         public double ControlWindowHeight { get; set; } = 0;
         public bool ShowStatusText { get; set; } = true;
+
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public PumpControlMode ControlMode { get; set; } = PumpControlMode.Discrete;
+
+        public DataSourceConfig? ModeSource { get; set; }
+        public DataSourceConfig? FeedbackSource { get; set; }
+        public DataSourceConfig? SetpointSource { get; set; }
+        public DataSourceConfig? FrequencyFeedbackSource { get; set; }
+        public DataSourceConfig? CurrentFeedbackSource { get; set; }
+        public DataSourceConfig? StatusWordSource { get; set; }
+
+        public string FrequencyUnit { get; set; } = "Hz";
+        public double MinFrequency { get; set; } = 0.0;
+        public double MaxFrequency { get; set; } = 50.0;
+        public int Rotation { get; set; } = 0;
+
+        public List<StatusBitMapping> StatusWordMap { get; set; } = new();
     }
 
     public class HeatExchangerConfig : WidgetConfig
@@ -299,9 +341,17 @@ namespace AvaloniaApplication1.Models.Config
     {
         public ReactorConfig() { Type = "Reactor"; }
         public DataSourceConfig? AgitatorSource { get; set; }
+        public DataSourceConfig? AgitatorFeedbackSource { get; set; }
         public DataSourceConfig? TempSource { get; set; }
+        public DataSourceConfig? TempSetpointSource { get; set; }
+        public DataSourceConfig? ModeSource { get; set; }
         public double MinValue { get; set; } = 0;
         public double MaxValue { get; set; } = 100;
+        public double MinTemp { get; set; } = 0;
+        public double MaxTemp { get; set; } = 200;
+        public double HighTempAlarm { get; set; } = 150;
+        public double HighLevelAlarm { get; set; } = 90;
+        public double LowLevelAlarm { get; set; } = 10;
         public string Format { get; set; } = "{0:F1} %";
         public bool HasJacket { get; set; } = true;
         public string ActiveColor { get; set; } = "#00FF00";

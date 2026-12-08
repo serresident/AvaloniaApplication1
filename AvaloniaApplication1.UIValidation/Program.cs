@@ -34,9 +34,9 @@ using AvaloniaApplication1.ViewModels.Popups;
 using AvaloniaApplication1.ViewModels.Windows.Common;
 using AvaloniaApplication1.ViewModels.Windows.Connections;
 using AvaloniaApplication1.ViewModels.Windows.Tags;
-using AvaloniaApplication1.Controls.Equipment;
-using AvaloniaApplication1.Controls.Piping;
-using AvaloniaApplication1.Controls.Charting;
+using AvaloniaApplication1.Controls.Primitives;
+using AvaloniaApplication1.Controls.Indication;
+using AvaloniaApplication1.Controls.Actuation;
 using AvaloniaApplication1.Controls.Common;
 using AvaloniaApplication1.Views.Canvas.Helpers;
 using AvaloniaApplication1.Views.Canvas.Overlays;
@@ -273,6 +273,102 @@ public static partial class Program
                     Height = 700
                 };
             }
+            else if (string.Equals(targetView, "WidgetEditorPumpVfd", StringComparison.OrdinalIgnoreCase))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
+                var pumpCfg = new PumpConfig
+                {
+                    Type = "Pump",
+                    Title = "H-201 (ПЧ)",
+                    ControlMode = PumpControlMode.CombinedVfd,
+                    Source = new DataSourceConfig { ConnId = "plc1", Address = "VFD_CMD", DataType = "Bool" },
+                    ModeSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_MODE", DataType = "Bool" },
+                    FeedbackSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_FB", DataType = "Bool" },
+                    SetpointSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_SP", DataType = "Float" },
+                    FrequencyFeedbackSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_FQ", DataType = "Float" },
+                    CurrentFeedbackSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_CUR", DataType = "Float" },
+                    StatusWordSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_SW", DataType = "UInt16" },
+                    FrequencyUnit = "Hz",
+                    MinFrequency = 10.0,
+                    MaxFrequency = 50.0,
+                    StatusWordMap = new List<StatusBitMapping>
+                    {
+                        new() { BitIndex = 0, Text = "Готов к пуску", Severity = StatusSeverity.Normal },
+                        new() { BitIndex = 2, Text = "Авария ПЧ", Severity = StatusSeverity.Fault },
+                        new() { BitIndex = 5, Text = "Перегрев двигателя", Severity = StatusSeverity.Warning }
+                    }
+                };
+                var editorVm = new WidgetEditorViewModel(
+                    pumpCfg,
+                    new List<ConnectionConfig> { new() { Id = "plc1", Type = "ModbusTCP" } },
+                    null,
+                    null,
+                    sp.GetRequiredService<IDialogService>());
+                window = new WidgetEditorWindow
+                {
+                    DataContext = editorVm,
+                    Width = 620,
+                    Height = 820
+                };
+            }
+            else if (string.Equals(targetView, "PumpFaceplateView", StringComparison.OrdinalIgnoreCase))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
+                var pumpCfg = new PumpConfig
+                {
+                    Type = "Pump",
+                    Title = "H-201 (ПЧ)",
+                    ControlMode = PumpControlMode.CombinedVfd,
+                    Source = new DataSourceConfig { ConnId = "plc1", Address = "VFD_CMD", DataType = "Bool" },
+                    ModeSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_MODE", DataType = "Bool" },
+                    FeedbackSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_FB", DataType = "Bool" },
+                    SetpointSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_SP", DataType = "Float" },
+                    FrequencyFeedbackSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_FQ", DataType = "Float" },
+                    CurrentFeedbackSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_CUR", DataType = "Float" },
+                    StatusWordSource = new DataSourceConfig { ConnId = "plc1", Address = "VFD_SW", DataType = "UInt16" },
+                    FrequencyUnit = "Hz",
+                    MinFrequency = 10.0,
+                    MaxFrequency = 50.0,
+                    StatusWordMap = new List<StatusBitMapping>
+                    {
+                        new() { BitIndex = 0, Text = "Готов к пуску", Severity = StatusSeverity.Normal },
+                        new() { BitIndex = 2, Text = "Авария ПЧ", Severity = StatusSeverity.Fault },
+                        new() { BitIndex = 5, Text = "Перегрев двигателя", Severity = StatusSeverity.Warning }
+                    }
+                };
+                var dataService = sp.GetRequiredService<IDataCoreService>();
+                var projContext = sp.GetRequiredService<IProjectContextService>();
+                var pumpVm = new PumpWidgetViewModel(pumpCfg, dataService, projContext);
+                dataService.PublishTag(new TagData("plc1", "VFD_MODE", false));
+                dataService.PublishTag(new TagData("plc1", "VFD_FQ", 42.5));
+                dataService.PublishTag(new TagData("plc1", "VFD_CUR", 12.8));
+                dataService.PublishTag(new TagData("plc1", "VFD_SW", (ushort)37));
+                Dispatcher.UIThread.RunJobs();
+                var fpVm = new PumpFaceplateViewModel(pumpVm, () => { });
+                window = new Window
+                {
+                    Title = "PumpFaceplateView Preview",
+                    Width = 420,
+                    Height = 640,
+                    Content = new PumpFaceplateView { DataContext = fpVm }
+                };
+            }
+            else if (string.Equals(targetView, "MimicViewIndustrialGray", StringComparison.OrdinalIgnoreCase))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
+                mainVm.ShowMimicCommand.Execute(null);
+                for (int i = 0; i < 20; i++)
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    Thread.Sleep(20);
+                }
+                window = new MainWindow
+                {
+                    DataContext = mainVm,
+                    Width = 1400,
+                    Height = 768
+                };
+            }
             else if (string.Equals(targetView, "ValveControlPopupView", StringComparison.OrdinalIgnoreCase))
             {
                 var valveCfg = new ValveConfig
@@ -406,6 +502,14 @@ public static partial class Program
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
+            if (string.Equals(targetView, "WidgetEditorPumpVfd", StringComparison.OrdinalIgnoreCase))
+            {
+                var sv = window.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+                if (sv != null)
+                {
+                    sv.Offset = new Vector(0, 620);
+                }
+            }
             AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
             Dispatcher.UIThread.RunJobs();
 
@@ -504,10 +608,17 @@ public static partial class Program
         RunTest28(mainVm, sp);
 #endif
         RunTest29(mainVm, sp);
+        RunTest30(mainVm, sp);
+        RunTest31(mainVm, sp);
+        RunTest32(mainVm, sp);
+        RunTest33(mainVm, sp);
+        RunTest34(mainVm, sp);
+        RunTest35(mainVm, sp);
+        RunTest36(mainVm, sp);
 #if DEBUG
-        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (29/29) PASSED SUCCESSFULLY!");
+        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (36/36) PASSED SUCCESSFULLY!");
 #else
-        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (28/28) PASSED SUCCESSFULLY!");
+        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (35/35) PASSED SUCCESSFULLY!");
 #endif
     }
 

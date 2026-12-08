@@ -174,14 +174,26 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 return;
             }
 
-            var count = _currentConfig?.Connections?.Count ?? 0;
-            if (count == 0)
+            var totalDrivers = _dataCoreService.TotalDriverCount;
+            var connectedDrivers = _dataCoreService.ConnectedDriverCount;
+            var configuredCount = _currentConfig?.Connections?.Count ?? 0;
+
+            if (configuredCount == 0 && totalDrivers == 0)
             {
                 ConnectionStatusText = "⚪ Нет связей";
             }
+            else if (totalDrivers > 0 && connectedDrivers == totalDrivers)
+            {
+                ConnectionStatusText = $"🟢 Онлайн ({connectedDrivers})";
+            }
+            else if (connectedDrivers > 0)
+            {
+                ConnectionStatusText = $"🟠 Частично ({connectedDrivers}/{totalDrivers})";
+            }
             else
             {
-                ConnectionStatusText = $"🟢 Онлайн ({count})";
+                var denom = totalDrivers > 0 ? totalDrivers : configuredCount;
+                ConnectionStatusText = $"🔴 Офлайн (0/{denom})";
             }
         }
 
@@ -295,6 +307,31 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         [ObservableProperty]
         private bool _isSimulationRunning = false;
+
+        [RelayCommand]
+        private async Task LoadDemoProjectAsync()
+        {
+            var demoPath = Path.Combine(AppContext.BaseDirectory, "config_scada_demo.json");
+            if (!File.Exists(demoPath))
+            {
+                ShowToast("Файл config_scada_demo.json не найден");
+                return;
+            }
+
+            if (IsSimulationRunning)
+            {
+                await _simulationService.StopSimulationAsync();
+                IsSimulationRunning = false;
+            }
+
+            await LoadConfigAsync(demoPath);
+
+            await _simulationService.StartSimulationAsync();
+            IsSimulationRunning = true;
+            UpdateConnectionStatus();
+            UpdateWindowTitle();
+            ShowToast("Запущен SCADA Демо-стенд с симуляцией");
+        }
 
         [RelayCommand]
         private async Task ToggleSimulationAsync()
