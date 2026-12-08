@@ -21,17 +21,19 @@ namespace AvaloniaApplication1.Services
         private readonly ConcurrentDictionary<string, object> _overrides = new(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentDictionary<string, (object? Value, TagQuality Quality, DateTime Timestamp, string? ErrorMessage)> _lastTelemetry = new(StringComparer.OrdinalIgnoreCase);
 
-        private readonly Subject<TagSnapshot> _snapshotSubject = new();
+        private readonly ISubject<TagSnapshot> _snapshotSubject = Subject.Synchronize(new Subject<TagSnapshot>());
         public IObservable<TagSnapshot> SnapshotUpdates => _snapshotSubject;
 
         private CancellationTokenSource? _watchdogCts;
         private readonly bool _startWatchdogLoop;
+        private readonly IApplicationLogger? _logger;
 
         public IReadOnlyCollection<TagDefinition> AllTags => _tags.Values.ToList().AsReadOnly();
 
-        public TagManagerService(bool startWatchdogLoop = true)
+        public TagManagerService(bool startWatchdogLoop = true, IApplicationLogger? logger = null)
         {
             _startWatchdogLoop = startWatchdogLoop;
+            _logger = logger;
             if (_startWatchdogLoop)
             {
                 StartWatchdog();
@@ -212,13 +214,16 @@ namespace AvaloniaApplication1.Services
 
         public void ForceOverride(string tagId, object value)
         {
-            if (string.IsNullOrWhiteSpace(tagId)) return;
+            if (string.IsNullOrWhiteSpace(tagId))
+                throw new ArgumentException("Tag ID is required.", nameof(tagId));
+            if (!_tags.ContainsKey(tagId))
+                throw new ArgumentException($"Tag '{tagId}' is not registered.", nameof(tagId));
 
             _overrides[tagId] = value;
             var snapshot = new TagSnapshot(tagId, value, TagQuality.Overridden, DateTime.UtcNow, null, true);
             _snapshots[tagId] = snapshot;
             _snapshotSubject.OnNext(snapshot);
-            Console.WriteLine($"[TagManager] Manual override applied to tag '{tagId}': {value}");
+            _logger?.Information("TagManager", $"Manual override applied to tag '{tagId}': {value}");
         }
 
         public void ClearOverride(string tagId)
@@ -240,7 +245,7 @@ namespace AvaloniaApplication1.Services
 
                 _snapshots[tagId] = restored;
                 _snapshotSubject.OnNext(restored);
-                Console.WriteLine($"[TagManager] Manual override cleared for tag '{tagId}' (restored quality: {restored.Quality})");
+                _logger?.Information("TagManager", $"Manual override cleared for tag '{tagId}' (restored quality: {restored.Quality})");
             }
         }
 
@@ -323,10 +328,10 @@ namespace AvaloniaApplication1.Services
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"[TagManager Watchdog] Check error: {ex.Message}");
+                        _logger?.Error("TagManagerWatchdog", "Check failed.", ex);
                     }
                 }
-            }, ct).FireAndForget(context: "TagManager.Watchdog");
+            }, ct).FireAndForget(_logger, context: "TagManager.Watchdog");
         }
 
         public void Dispose()
@@ -334,7 +339,7 @@ namespace AvaloniaApplication1.Services
             _watchdogCts?.Cancel();
             _watchdogCts?.Dispose();
             _watchdogCts = null;
-            _snapshotSubject.Dispose();
+            (_snapshotSubject as IDisposable)?.Dispose();
         }
     }
 }

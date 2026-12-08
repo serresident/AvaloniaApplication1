@@ -1847,6 +1847,7 @@
     *   Сборка `dotnet build AvaloniaApplication1.sln -c Debug --nologo`: **0 ошибок, 0 предупреждений**.
     *   Тесты: **25/25 PASSED (100%)**.
     *   Headless-рендеринг `render_ui.ps1 MimicView`: артефакты `ui_preview.png` и `ui_tree.json` актуализированы.
+
 ---
 
 ## 📅 20.11.2026 (Сессия 46 — Универсальный промышленный ToggleSwitch: Multi-Style & Dual-Orientation)
@@ -1971,4 +1972,167 @@
     *   Все 22 автоматических теста пройдены успешно.
     *   Выполнен контрольный headless-рендер `TagManagerWindow` и `TagPickerWindow`.
 
+---
 
+## 📅 23.11.2026 (Сессия 59 — Аудит MCP-экосистемы и внедрение переносимого инструментального обвеса в Git)
+
+### 📌 Достижение: Проведен глубокий инженерный аудит доступных Model Context Protocol (MCP) серверов для Avalonia 12 и .NET 10. Сформирована прикладная матрица решений для проекта SCADA/HMI. Спроектирована и развернута версионируемая архитектура хранения MCP-обвеса прямо в Git-репозитории, гарантирующая мгновенный автозапуск и одинаковое окружение для любых AI-агентов (Antigravity, Cursor, VS Code, Claude Code).
+
+*   **Анализ экосистемы MCP для Avalonia 12 и .NET 10:**
+    *   *Визуальный уровень UI:* Выделены `avalonia_devtools` (официальный Accelerate инструмент), `trrahul/XamlMcp` (бесплатный opensource-мост через Named Pipes для интерактивного E2E-драйвинга живого окна — уже интегрирован как Tier 2 в проекте) и `decriptor/DilettoLabs.AvaloniaUI.MCP` (XAML-валидация и база знаний по 500+ контролам).
+    *   *Семантический анализ C#:* Исследованы Roslyn-серверы (`RoslynMcpServer`, `roslyncodelens.mcp`, `AmazingMCP` с ILSpy декомпиляцией сборок). Позволяют агенту безопасно рефакторить код с Source Generators и исследовать внутренние изменения в API Avalonia 12.
+    *   *Диагностика памяти 24/7:* Исследованы инструменты анализа дампов памяти (`dotnet-dump`, `dotnet-gcdump`, `dotnet-dump-mcp`), критичные для исключения утечек в `IObservable` подписках SCADA.
+    *   *In-App SCADA Debug Bridge:* Спроектирована интеграция официального `modelcontextprotocol/csharp-sdk` прямо внутрь HMI-приложения под `#if DEBUG` для прямого манипулирования тегами и экранами из чата.
+*   **Архитектура закрепления обвеса в GitHub (Multi-Agent Portable Harness):**
+    *   *Локальный манифест .NET (`.config/dotnet-tools.json`):* Создан манифест с фиксированными версиями: `microsoft.aitools.binlogmcp` (официальный MCP-сервер MSBuild для анализа сборки), `dotnet-dump` (10.0), `dotnet-gcdump` (10.0). Любой агент восстанавливает инструменты через `dotnet tool restore`.
+    *   *Проектные файлы конфигурации MCP:* Созданы `.vscode/mcp.json` и `.cursor/mcp.json` с портативными командами (`dotnet tool run binlog-mcp`, `avalonia-docs`, и путь к `XamlMcp.Server.dll`). Агенты в VS Code и Cursor подхватывают инструменты автоматически при открытии репозитория.
+    *   *Скрипт автоматической настройки (`scripts/setup_mcp.ps1`):* Восстанавливает локальные инструменты, проверяет окружение .NET 10 и валидирует конфиги IDE.
+    *   *Правила самозапуска в `AGENTS.md` и `GEMINI.md`:* Добавлен регламент инициализации `dotnet tool restore ; powershell -ExecutionPolicy Bypass -File scripts/setup_mcp.ps1`.
+*   **Верификация:**
+    *   Скрипт `scripts/setup_mcp.ps1` успешно протестирован: 0 ошибок.
+    *   Сборка решения `dotnet build AvaloniaApplication1.sln -c Debug --nologo`: **0 ошибок, 0 предупреждений**.
+    *   Автоматические тесты `AvaloniaApplication1.UIValidation`: **25/25 PASSED (100%)**.
+
+---
+
+## 📅 23.11.2026 (Сессия 60 — Развертывание 5 решений отладочного обвеса и внутрипроцессного SCADA Debug Bridge)
+
+### 📌 Достижение: Внедрены и развернуты все 5 ключевых инструментов отладки, инспекции и диагностики .NET 10 / Avalonia 12. Разработан и интегрирован легковесный внутрипроцессный мост ScadaDebugBridge с поддержкой протокола Model Context Protocol (MCP JSON-RPC 2.0) и REST API.
+
+*   **Решение 1: Документация и UI-правила Avalonia (avalonia-docs):**
+    *   В конфигурации `.vscode/mcp.json` и `.cursor/mcp.json` интегрирован официальный открытый HTTP MCP-сервер Avalonia: `https://docs-mcp.avaloniaui.net/mcp`.
+    *   Предоставляет агентам прямой доступ к инструментам: `search_avalonia_docs`, `lookup_avalonia_api`, `get_avalonia_expert_rules`, `recreate-ui`.
+    *   Дополняет существующий двухуровневый стек проекта: Headless Tier 1 (`scripts/render_ui.ps1`) и Live Tier 2 (`XamlMcp`).
+*   **Решение 2: Диагностика сборки и компилятора XAMLIL (binlog-mcp):**
+    *   В манифест `.config/dotnet-tools.json` закреплена утилита `microsoft.aitools.binlogmcp` (версия 3.0.5).
+    *   Позволяет ИИ-агентам выполнять глубокий семантический анализ бинарных логов MSBuild (`.binlog`), моментально локализуя скрытые конфликты типов в Compiled Bindings и сбои XAMLIL-генератора.
+*   **Решение 3: Семантический анализ C# и AST (SharpLens MCP):**
+    *   В проектный манифест добавлена утилита `sharplensmcp` (версия 1.6.4), запускаемая через команду `dotnet tool run sharplens`.
+    *   Обеспечивает агентам возможность исследования графов вызовов, ссылок на символы и семантического рефакторинга без ручного парсинга текстовых файлов.
+*   **Решение 4: Декомпилятор сборок Avalonia 12 / .NET 10 (ilspycmd):**
+    *   В манифест добавлен официальный CLI-декомпилятор `ilspycmd` (версия 8.2.0.7535).
+    *   Дает возможность исследовать приватные и internal API Avalonia 12, сгенерированный код source-генераторов CommunityToolkit.Mvvm и внутренности .NET 10.
+*   **Решение 5: Непрерывная диагностика памяти 24/7 (dotnet-dump & dotnet-gcdump):**
+    *   В `.config/dotnet-tools.json` зафиксированы диагностические инструменты CLR: `dotnet-dump` и `dotnet-gcdump` (версии 10.0.750501).
+    *   Разработан специализированный скрипт автоматизированного анализа `scripts/diag_memory.ps1`: снятие легковесных GC-снимков кучи без блокировки UI, генерация отчета Топ-25 типов и проверка утечек в SCADA-компонентах (`WidgetViewModel`, `DashboardPanel`, `CompositeDisposable`, `TrendPenViewModel`, `ValveControl`, `PipeControl`).
+*   **Решение 6: Внутрипроцессный SCADA Debug Bridge (ScadaDebugBridge & MCP Endpoint):**
+    *   В слое `AvaloniaApplication1/Services/Debug/` разработан компонент `ScadaDebugBridge.cs`, компилируемый строго под `#if DEBUG`.
+    *   Реализован эндпоинт `/mcp` с полной поддержкой спецификации MCP JSON-RPC 2.0 (методы `initialize`, `tools/list`, `tools/call`).
+    *   Поддержаны специализированные инструменты SCADA:
+        *   `scada_get_status` — состояние приложения, режим Design Mode, активный проект, uptime, количество тегов.
+        *   `scada_get_tags` — список тегов, значения, качество (Good/Bad/Stale), ручные переопределения с фильтрацией.
+        *   `scada_set_tag` — принудительное операторское переопределение значения любого тега на лету (`ForceOverride`).
+        *   `scada_clear_override` — снятие ручного переопределения и возврат тега к физическому источнику ПЛК.
+        *   `scada_toggle_design_mode` — программное переключение режимов Мнемосхема ⇄ Редактирование через UI-поток Dispatcher.
+    *   Параллельно реализован легковесный REST API: `/api/status`, `/api/tags`, `/api/tag/override`, `/api/tag/clear`, `/api/design-mode`.
+    *   Разработан консольный прокси-скрипт `scripts/scada_mcp.ps1` (stdio-to-http) для интеграции моста в любые MCP-клиенты.
+    *   В `App.axaml.cs` интегрирован фоновый запуск моста при инициализации приложения в `#if DEBUG`.
+*   **Автоматическое тестирование и верификация:**
+    *   В `AvaloniaApplication1.UIValidation/Program.cs` разработан комплексный интеграционный автотест (Тест 28), проверяющий запуск моста, вызовы REST `/api/status`, MCP `tools/list`, переопределение тега через `scada_set_tag`, валидацию снимка `TagSnapshot`, снятие переопределения через `scada_clear_override` и смену `IsDesignMode`.
+    *   Все **28 из 28** автоматических тестов успешно пройдены (100% PASS).
+    *   Сборка решения `AvaloniaApplication1.sln`: **0 ошибок, 0 предупреждений**.
+    *   Скрипт развертывания `scripts/setup_mcp.ps1` восстанавливает и верифицирует все инструменты за 1 секунду.
+    *   Tier 1 headless-рендер `scripts/render_ui.ps1 MimicView` сгенерировал актуальные артефакты `artifacts/ui_preview.png` и `artifacts/ui_tree.json`.
+
+---
+
+## 📅 03.12.2026 (Сессия 61 — Код-ревью ScadaDebugBridge, MCP-обвеса и Test 28)
+
+### 📌 Достижение: Проведено независимое код-ревью staged-изменений сессий 59–60. Зафиксированы 1 блокирующее, 7 высоких, 7 средних и 4 низких замечания; проверены Debug/Release-сборки, прогон UIValidation (28/28) и поведение DI с `Lazy<T>`.
+
+*   **Документ ревью:** `docs/code_review_2026-12-03.md`.
+*   **Ключевые находки:**
+    *   `[Blocker]` Release-сборка падает (CS0234): Test 28 использует `ScadaDebugBridge`, существующий только под `#if DEBUG`.
+    *   `[High]` HTTP-мост без аутентификации и с `Access-Control-Allow-Origin: *`; `scada_set_tag` пишет в реальный ПЛК.
+    *   `[High]` `scada_toggle_design_mode` меняет `IsDesignMode` из HTTP-потока в обход Dispatcher.
+    *   `[High]` `Lazy<MainViewModel>` не резолвится встроенным DI — `activeProject` всегда `"default"`.
+    *   `[High]` `XamlMcp.Avalonia` (preview) и несовместимый `Avalonia.ReactiveUI 11.3.8` при Avalonia 12.0.4.
+*   **Верификация:** Debug-сборка — 0 ошибок / 0 предупреждений; Release — 1 ошибка; UIValidation — 28/28 PASS; DI-проба `Lazy<T>` → `NULL`.
+*   **Статус:** исправления не вносились (запрошено только ревью).
+
+---
+
+## 📅 07.12.2026 (Сессия — Подключение MCP-обвеса к Kimi Work)
+
+### 📌 Достижение: Все 5 проектных MCP-серверов зарегистрированы как плагины Kimi
+*   **Источник конфигурации:** `.vscode/mcp.json` / `.cursor/mcp.json` (серверы `avalonia-docs`, `binlog-mcp`, `sharplens`, `scada-bridge`, `xamlmcp`).
+*   **Результат:** созданы и зарегистрированы в personal market плагины: `avalonia-docs` (HTTP), `binlog-mcp`, `sharplens`, `scada-bridge`, `xamlmcp` (mcp+skills, со SKILL.md из `.agents/skills/xaml-mcp`).
+*   **Обход сбоя NuGet:** `dotnet tool restore` падает с `Value cannot be null (Parameter 'path1')` из-за урезанного окружения (нет `ProgramData` и др.). Пакеты `microsoft.aitools.binlogmcp 3.0.5` и `sharplensmcp 1.6.4` скачаны с nuget.org вручную и распакованы в `~/.nuget/packages/`. Плагины вызывают DLL инструментов напрямую: `dotnet <путь-к-dll>`.
+*   **Пути:** импортный конфиг с абсолютными путями сохранён в `scripts/kimi-mcp-import.json`. В манифестах плагинов команда `dotnet` дополнена `env.PATH` с `C:\Program Files\dotnet` (в окружении демона PATH урезан).
+*   **XamlMcp.Server:** живой путь на этой машине — `C:\Users\adm\projects\XamlMcp\src\XamlMcp.Server\bin\Release\net10.0\XamlMcp.Server.dll` (аргумент `serve`); пути `%USERPROFILE%\.gemini\tools\xamlmcp\` и `C:\Users\erch\...` в проектных конфигах устарели.
+*   **Установка:** плагины появляются на вкладке Personal страницы плагинов Kimi — требуется клик ＋ для установки (hot-reload, без перезапуска).
+
+---
+
+## 📅 08.12.2026 (Сессия — Оценка проекта и код-ревью)
+
+### 📌 Результат: полное ревью, новый отчёт `docs/code_review_2026-12-08.md`
+*   **Фактические проверки:** Debug-сборка 0/0, Release — CS0234 (C1 не исправлен), UIValidation 28/28 PASS.
+*   **Статус старого ревью:** все 19 находок от 03.12 актуальны; staged-изменения сессий 59–60 до сих пор не закоммичены.
+*   **Новые находки:** N1 God Object `DashboardPanel.cs` (2596 строк, дублирование, O(N) работа на mousemove), N2 аллокации в `Render` контролов, N3 статический `App.Services` + нет shutdown, N4 несинхронизированный `Subject` в `DataCoreService`, N5 артефакты и `avanHMI/` в репо, N6 монолит тестов, N7 логирование.
+*   **Разгадана и задокументирована ошибка среды:** `dotnet restore/build` падает `path1=null`, потому что .NET Core NuGet читает машинные пути из env `ProgramFiles` (пустая в урезанном окружении) + MSBuild node reuse закрепляет старое окружение. Лечение: env `ProgramFiles` + `dotnet build-server shutdown` / `-nr:false`.
+*   **MCP-плагины Kimi:** в env добавлены `ProgramFiles`/`ProgramData`, SharpLens получил `SHARPLENS_TIMEOUT_SECONDS=180`; версии подняты, перерегистрировано — нужен клик «Update» на вкладке Personal.
+
+## 08.12.2026 — Проверка и настройка окружения
+
+- Восстановлены NuGet-зависимости и пять инструментов из `.config/dotnet-tools.json`. Для ILSpy включён переход на установленную версию .NET, запуск проверен командой `--version`.
+- В конфигурациях VS Code и Cursor XamlMcp направлен на локальный сервер с аргументом `serve`. XamlMcp, SharpLens и Binlog MCP ответили на запрос инициализации.
+- Debug-сборки приложения и UIValidation прошли с 0 ошибок и 0 предупреждений. UIValidation прошёл 28 из 28 проверок. Release-сборка приложения прошла, Release-сборка решения остановилась на существующей ошибке CS0234 в UIValidation (ссылка на Debug-мост).
+- Экспорт истории через `py -3` остановился из-за отсутствия журнала Gemini, заданного в скрипте. Базовый коммит `1f1e494`. Новый коммит не создавался.
+
+
+---
+
+## 📅 08.12.2026 (Сессия 64 — Исправление P0-находок код-ревью)
+
+### 📌 Результат: устранены C1, H1, H2 и H4; Debug и Release собираются без ошибок и предупреждений, UIValidation проходит 28/28
+
+* **C1 — Release-сборка:** Test 28 в `AvaloniaApplication1.UIValidation/Program.cs` изолирован директивами `#if DEBUG`; в Release выполняются остальные 27 проверок. Ошибка CS0234 устранена.
+* **H1 — безопасность отладочного моста:** из `ScadaDebugBridge` удалены разрешающие CORS-заголовки, добавлены `Cache-Control: no-store` и обязательный `X-Debug-Token` для всех маршрутов, кроме публичного GET `/api/status`. Случайный токен сохраняется в `%TEMP%/scada_bridge.token`; `scripts/scada_mcp.ps1` читает его при каждом вызове. Test 28 проверяет HTTP 401 для запроса без токена.
+* **H2 — потоковая безопасность:** MCP и REST изменяют `IsDesignMode` только через `SetDesignModeAsync` с `Dispatcher.UIThread.CheckAccess()` / `InvokeAsync()`. Ответ отправляется после применения значения. Синхронный Test 28 дополнен ожиданием с `Dispatcher.UIThread.RunJobs()`, что устраняет взаимоблокировку теста без ослабления защиты приложения.
+* **H4 — безопасная запись:** `IDataCoreService.ForceOverride` получил необязательный `writeToPlc = true`, поэтому поведение операторского UI сохранено. MCP `scada_set_tag` и REST `/api/tag/override` по умолчанию используют `writeToPlc = false`; запись на оборудование выполняется только при явном `writeToPlc: true`. Схема и описание MCP-инструмента содержат предупреждение о воздействии на ПЛК.
+* **Изменённые файлы:** `Services/Debug/ScadaDebugBridge.cs`, `Services/IDataCoreService.cs`, `Services/DataCoreService.cs`, `AvaloniaApplication1.UIValidation/Program.cs`, `scripts/scada_mcp.ps1`.
+* **Верификация:** `dotnet build AvaloniaApplication1.sln -c Debug --nologo -nr:false` — **0 ошибок, 0 предупреждений**; аналогичная Release-сборка — **0 ошибок, 0 предупреждений**; `AvaloniaApplication1.UIValidation` — **28/28 PASS**; `git diff --check` — успешно.
+* **Git:** новый коммит не создавался; ранее staged-изменения и прочие файлы владельца не изменялись намеренно.
+* **Экспорт истории:** `scripts/export_chat.ps1` запускался, но обновление `docs/chat_history/` не выполнено: `scripts/export_chat.py` ссылается на отсутствующий журнал Gemini `~/.gemini/antigravity/.../transcript_full.jsonl`. Синтаксис обновлённого `scripts/scada_mcp.ps1` проверен парсером PowerShell — ошибок нет.
+
+
+---
+
+## 📅 08.12.2026 (Сессия 65 — Полное закрытие код-ревью)
+
+### 📌 Результат: устранены все находки ревью от 03.12 и N1–N7 от 08.12; Debug/Release, UIValidation, визуальный рендер и живой desktop-запуск проверены
+
+* **P1 — архитектура и зависимости:**
+  * `ScadaDebugBridge` использует `IConfigurationService` вместо `Lazy<MainViewModel>`, возвращает реальный `activeProject` и не зависит от Presentation.
+  * `XamlMcp.Avalonia` и инициализация агента ограничены Debug. Несовместимый `Avalonia.ReactiveUI 11.3.8` удалён; подписки переведены на Avalonia Dispatcher.
+  * MCP-конфиги и `scripts/setup_mcp.ps1` приведены к воспроизводимой конфигурации; чужие захардкоженные пути удалены.
+* **P2 — протокол, потоки и ресурсы:**
+  * Исправлены JSON-RPC parse error, notifications, согласование версии и stdio-прокси; добавлен лимит тела 1 МиБ и HTTP 413.
+  * `TagManagerService` и `DataCoreService` используют `Subject.Synchronize`; неизвестные теги отклоняются при override.
+  * Debug bridge управляет listener loop и активными запросами; ожидаемый `ObjectDisposedException` при shutdown обрабатывается без ложного предупреждения.
+  * `App.Services` удалён. `ShutdownRequested` останавливает debug bridge, simulation и DataCore, затем выполняет `DisposeAsync` для DI; повторный shutdown защищён флагами.
+  * `IHistoryService` оставлен `Transient` намеренно: у основной панели и мнемосхемы независимые undo/redo-стеки.
+* **N1 — редактор мнемосхемы:**
+  * `DashboardPanel.cs` уменьшен с 2596 до 1881 строки. В `Views/Canvas` выделены `DragInteractionController`, `DashboardSelectionController`, `PipeVertexEditController`, `DashboardContextMenuBuilder`.
+  * Добавлены общий `Services/Piping/PipePointsSerializer.cs`, кэш точек в `PipeWidgetViewModel` и коалесцирование pointer move; дублирование сериализации устранено.
+* **N2 — рендеринг:**
+  * `ValveControl` кэширует геометрии, кисти, перья, цвета и `FormattedText` с инвалидацией по свойствам.
+  * `PipeControl` использует кэшированную модель точек, сегментов, градиентов и фланцев; та же модель применяется для hit-test.
+* **N5–N6 — репозиторий и тесты:**
+  * `.gitignore` покрывает UI preview/tree, логи, дампы, `avanHMI/` и сырой transcript. Ранее отслеживаемые артефакты удалены из индекса без удаления локальных файлов.
+  * UIValidation разделён на `Tests/Test01_*.cs … Test29_*.cs`, `TestDoubles.cs` и компактный runner. Межтестовые зависимости заменены локальными setup-блоками.
+* **N7 — диагностика:**
+  * Добавлены `Services/Diagnostics/IApplicationLogger.cs` и `FileApplicationLogger.cs` с ежедневными файлами `artifacts/logs/hmi-yyyyMMdd.log` и процессной синхронизацией записи.
+  * Production `Console.WriteLine` удалён. Драйверы, конфигурация, watchdog, debug bridge, фоновые задачи, ViewModel и lifecycle используют файловый журнал.
+  * Добавлены записи этапов bootstrap/main window/shutdown. Test 29 проверяет уровни, исключения и 20 параллельных записей.
+* **Верификация:**
+  * `dotnet build AvaloniaApplication1.sln -c Debug --nologo -nr:false` — **0 ошибок, 0 предупреждений**.
+  * `dotnet build AvaloniaApplication1.sln -c Release --nologo -nr:false` — **0 ошибок, 0 предупреждений**.
+  * UIValidation Debug — **29/29 PASS**; Release — **28/28 PASS**.
+  * `scripts/render_ui.ps1 MimicView` — успешно, **29/29 PASS**; визуально проверены трубы, фланцы и клапаны.
+  * Живой `dotnet run --project AvaloniaApplication1/AvaloniaApplication1.csproj -c Debug --no-build` — главное окно создано и отвечает.
+  * `CloseMainWindow()` — штатное завершение с записями shutdown в журнале; оставшихся процессов нет.
+  * Во время запуска ПЛК не ответил (`SocketException 10060`); предупреждение корректно залогировано, приложение продолжило работать. Реальная связь с оборудованием не проверялась.
+* **Документация:** обновлены `docs/code_review_2026-12-03.md`, `docs/code_review_2026-12-08.md`, `docs/development_log.md`, `docs/task.md` и история чата.
+* **Git:** новый коммит не создавался; существующие staged-изменения владельца сохранены.

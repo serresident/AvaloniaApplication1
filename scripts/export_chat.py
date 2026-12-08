@@ -1,101 +1,134 @@
 #!/usr/bin/env python3
-"""
-Скрипт экспорта текущего чата в документацию проекта.
-Копирует полный JSONL-лог и формирует удобочитаемый Markdown-файл истории диалога.
-"""
+"""Экспорт истории Kimi Work: копия JSONL и читаемый Markdown без служебных вставок."""
 
-import os
-import re
 import json
+import re
 import shutil
+import sys
 from datetime import datetime
+from pathlib import Path
 
-CONVERSATION_ID = "fb44155f-1d11-4c8c-b777-9870b9e1d8ca"
-APP_DATA_DIR = os.path.expanduser(r"~/.gemini/antigravity")
-TRANSCRIPT_SRC = os.path.join(APP_DATA_DIR, "brain", CONVERSATION_ID, ".system_generated", "logs", "transcript_full.jsonl")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DOCS_DIR = ROOT_DIR / "docs" / "chat_history"
+TRANSCRIPT_DST = DOCS_DIR / "transcript_full.jsonl"
+MARKDOWN_DST = DOCS_DIR / "chat_history.md"
 
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DOCS_DIR = os.path.join(ROOT_DIR, "docs", "chat_history")
-TRANSCRIPT_DST = os.path.join(DOCS_DIR, "transcript_full.jsonl")
-MARKDOWN_DST = os.path.join(DOCS_DIR, "chat_history.md")
 
 def clean_user_content(raw: str) -> str:
-    m = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", raw, re.DOTALL)
-    if m:
-        text = m.group(1).strip()
-    else:
-        text = raw.strip()
-    # Strip slash command system injections if present
-    text = re.sub(r"<ORCHESTRATOR>.*?</ORCHESTRATOR>", "", text, flags=re.DOTALL).strip()
-    text = re.sub(r"<ADDITIONAL_METADATA>.*?</ADDITIONAL_METADATA>", "", text, flags=re.DOTALL).strip()
-    return text
+    text = re.sub(r"<meta\b[^>]*?/>", "", raw, flags=re.IGNORECASE)
+    text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<untrusted_objective>.*?</untrusted_objective>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    return text.strip()
 
-def export_chat():
-    if not os.path.exists(TRANSCRIPT_SRC):
-        print(f"Error: Transcript source not found at {TRANSCRIPT_SRC}")
-        return
 
-    os.makedirs(DOCS_DIR, exist_ok=True)
+def message_text(message: dict) -> str:
+    content = message.get("content", "")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(
+            part.get("text", "")
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "text"
+        )
+    return ""
 
-    # 1. Копирование сырого JSONL
-    shutil.copy2(TRANSCRIPT_SRC, TRANSCRIPT_DST)
-    print(f"Copied raw transcript to: {TRANSCRIPT_DST}")
 
-    # 2. Формирование Markdown
+def format_time(milliseconds) -> str:
+    if not isinstance(milliseconds, (int, float)):
+        return ""
+    return datetime.fromtimestamp(milliseconds / 1000).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def prepare_transcript(source: str | None) -> Path:
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    if source:
+        source_path = Path(source).expanduser().resolve()
+        if not source_path.is_file():
+            raise FileNotFoundError(f"Transcript source not found: {source_path}")
+        if source_path != TRANSCRIPT_DST.resolve():
+            shutil.copy2(source_path, TRANSCRIPT_DST)
+    if not TRANSCRIPT_DST.is_file():
+        raise FileNotFoundError(
+            f"Local transcript not found: {TRANSCRIPT_DST}. "
+            "Pass the current Kimi wire.jsonl path as the first argument."
+        )
+    return TRANSCRIPT_DST
+
+
+def export_chat(source: str | None = None) -> None:
+    transcript = prepare_transcript(source)
+    session_id = transcript.name
+    if source:
+        source_path = Path(source).resolve()
+        if source_path.name == "wire.jsonl" and len(source_path.parents) > 2:
+            session_id = source_path.parents[2].name
+
     md_lines = [
         "# История диалога разработки (Chat History)",
         "",
-        f"* **ID сессии:** `{CONVERSATION_ID}`",
+        f"* **ID сессии:** `{session_id}`",
         f"* **Дата выгрузки:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"* **Исходный JSONL лог:** [transcript_full.jsonl](transcript_full.jsonl)",
+        "* **Исходный JSONL лог:** [transcript_full.jsonl](transcript_full.jsonl) (локальный ignored-файл)",
         "",
         "---",
-        ""
+        "",
     ]
 
-    turn_idx = 1
-    with open(TRANSCRIPT_SRC, "r", encoding="utf-8") as f:
-        for line in f:
+    request_index = 0
+    exported_entries = 0
+    with transcript.open("r", encoding="utf-8") as stream:
+        for line in stream:
             if not line.strip():
                 continue
             try:
                 data = json.loads(line)
-            except Exception:
+            except json.JSONDecodeError:
                 continue
 
-            src = data.get("source")
-            tp = data.get("type")
-            ts = data.get("created_at", "")
-            content = data.get("content", "")
-            tool_calls = data.get("tool_calls", [])
+            record_type = data.get("type")
+            timestamp = format_time(data.get("time"))
 
-            if src == "USER_EXPLICIT" and tp == "USER_INPUT":
-                user_text = clean_user_content(content)
-                if not user_text:
+            if record_type == "context.append_message":
+                message = data.get("message", {})
+                if message.get("role") != "user" or message.get("origin", {}).get("kind") != "user":
                     continue
-                md_lines.append(f"## 👤 Запрос #{turn_idx} — {ts}")
-                md_lines.append("")
-                md_lines.append(user_text)
-                md_lines.append("")
-                turn_idx += 1
+                text = clean_user_content(message_text(message))
+                if not text or text.startswith("The conversation so far has been compacted"):
+                    continue
+                if text.startswith("Continue working toward the active goal"):
+                    continue
+                request_index += 1
+                md_lines.extend([f"## 👤 Запрос #{request_index} — {timestamp}", "", text, ""])
+                exported_entries += 1
+                continue
 
-            elif src == "MODEL" and tp == "PLANNER_RESPONSE":
-                if content:
-                    md_lines.append(f"### 🤖 Ответ ассистента — {ts}")
-                    md_lines.append("")
-                    md_lines.append(content)
-                    md_lines.append("")
-                    md_lines.append("---")
-                    md_lines.append("")
-                elif tool_calls:
-                    names = [call.get("name", "tool") for call in tool_calls]
-                    md_lines.append(f"*⚡ Действие ассистента [{ts}]: запуск инструментов: `{', '.join(names)}`*")
-                    md_lines.append("")
+            if record_type != "context.append_loop_event":
+                continue
+            event = data.get("event", {})
+            if event.get("type") != "content.part":
+                continue
+            part = event.get("part", {})
+            if part.get("type") != "text":
+                continue
+            text = part.get("text", "").strip()
+            if not text:
+                continue
+            md_lines.extend([f"### 🤖 Ответ ассистента — {timestamp}", "", text, "", "---", ""])
+            exported_entries += 1
 
-    with open(MARKDOWN_DST, "w", encoding="utf-8") as out:
-        out.write("\n".join(md_lines))
+    if exported_entries == 0:
+        raise RuntimeError("No user requests or assistant text responses were found in the transcript.")
 
+    MARKDOWN_DST.write_text("\n".join(line.rstrip() for line in md_lines), encoding="utf-8")
+    print(f"Copied raw transcript to: {TRANSCRIPT_DST}")
     print(f"Generated Markdown history at: {MARKDOWN_DST}")
+    print(f"Exported entries: {exported_entries} ({request_index} user requests)")
+
 
 if __name__ == "__main__":
-    export_chat()
+    try:
+        export_chat(sys.argv[1] if len(sys.argv) > 1 else None)
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc

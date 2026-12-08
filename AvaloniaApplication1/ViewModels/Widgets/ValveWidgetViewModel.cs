@@ -11,7 +11,6 @@ using System.Linq;
 using Avalonia.Threading;
 using System.Reactive.Linq;
 using System.Reactive.Disposables;
-using ReactiveUI;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AvaloniaApplication1.ViewModels.Widgets
@@ -452,7 +451,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         [RelayCommand]
         private void OpenControlPopup()
         {
-            Console.WriteLine($"[ValveWidget] OpenControlPopup called. IsDesignMode={ProjectContext?.IsDesignMode == true}, Source={Source?.Address}, ChildWindowService={ChildWindowService != null}");
+            System.Diagnostics.Debug.WriteLine($"[ValveWidget] OpenControlPopup called. IsDesignMode={ProjectContext?.IsDesignMode == true}, Source={Source?.Address}, ChildWindowService={ChildWindowService != null}");
             if (ProjectContext?.IsDesignMode == true || Source == null) return;
 
             if (_controlWindow != null)

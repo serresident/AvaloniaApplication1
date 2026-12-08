@@ -1233,7 +1233,102 @@
   - [x] Все 22 автотеста успешно пройдены (22/22 PASS)
   - [x] Headless-рендеры `TagManagerWindow` и `TagPickerWindow` выполнены без замечаний
 
+# Tasks: MCP Ecosystem Analysis & Multi-Agent Portable Harness (Сессия 59 — Выполнено)
+
+- [x] Глубокий анализ экосистемы MCP-серверов для Avalonia 12 и .NET 10:
+  - [x] Анализ Avalonia UI серверов (`avalonia_devtools`, `XamlMcp`, `DilettoLabs.AvaloniaUI.MCP`).
+  - [x] Анализ семантических Roslyn серверов (`RoslynMcpServer`, `roslyncodelens.mcp`, `AmazingMCP` с ILSpy декомпиляцией).
+  - [x] Анализ CLR диагностики и памяти (`dotnet-dump`, `dotnet-gcdump`, `frankbolero/dotnet-dump-mcp`, `mcp-dotnet-diagnostics`).
+  - [x] Анализ официального .NET SDK `modelcontextprotocol/csharp-sdk` для создания in-app SCADA MCP bridge.
+- [x] Проектирование и внедрение переносимого MCP-обвеса (Portable Harness) в репозиторий Git:
+  - [x] Создание проектного манифеста .NET инструментов `.config/dotnet-tools.json` (версионирование `dotnet-dump`, `dotnet-gcdump`, `microsoft.aitools.binlogmcp`).
+  - [x] Создание единых проектных конфигураций MCP для IDE/агентов: `.vscode/mcp.json` и `.cursor/mcp.json`.
+  - [x] Разработка скрипта автоматического восстановления и синхронизации `scripts/setup_mcp.ps1`.
+  - [x] Актуализация регламента и правил самозапуска агентов в `AGENTS.md` и `GEMINI.md`.
+  - [x] Верификация: `dotnet tool restore`, чистая сборка решения (0 ошибок, 0 предупреждений), успешный прогон всех 25 тестов UIValidation (100% PASS).
+
+# Tasks: Deployment of 5 Debug & Diagnostics MCP Solutions (Сессия 60 — Выполнено)
+
+- [x] Развертывание всех 5 решений отладочного обвеса (.NET 10 / Avalonia 12 / In-App SCADA):
+  - [x] Решение 1 (UI & Документация): Подключение официального HTTP MCP сервера `avalonia-docs` (`https://docs-mcp.avaloniaui.net/mcp`) в `.vscode/mcp.json` и `.cursor/mcp.json` + связка с Tier 1 (`scripts/render_ui.ps1`) и Tier 2 (`XamlMcp`).
+  - [x] Решение 2 (Сборка и диагностика XAMLIL): Закрепление `microsoft.aitools.binlogmcp` (3.0.5) в манифесте `.config/dotnet-tools.json` и конфигах MCP (`binlog-mcp`).
+  - [x] Решение 3 (Семантический анализ C#): Интеграция `sharplensmcp` (1.6.4) как локального CLI инструмента и Stdio MCP сервера (`sharplens`).
+  - [x] Решение 4 (Декомпиляция и исследование API Avalonia 12 / .NET 10): Интеграция `ilspycmd` (8.2.0.7535) в `.config/dotnet-tools.json`.
+  - [x] Решение 5 (Диагностика памяти 24/7): Интеграция `dotnet-dump` и `dotnet-gcdump` + разработка скрипта экспресс-анализа кучи `scripts/diag_memory.ps1`.
+  - [x] Решение 6 (In-App SCADA Debug Bridge):
+    - [x] Разработка `ScadaDebugBridge.cs` в `AvaloniaApplication1/Services/Debug/` под `#if DEBUG`.
+    - [x] Реализация MCP JSON-RPC 2.0 сервера на эндпоинте `/mcp` с поддержкой методов: `initialize`, `tools/list`, `tools/call`.
+    - [x] Реализация инструментов: `scada_get_status`, `scada_get_tags`, `scada_set_tag`, `scada_clear_override`, `scada_toggle_design_mode`.
+    - [x] Реализация параллельного легковесного REST API: `/api/status`, `/api/tags`, `/api/tag/override`, `/api/tag/clear`, `/api/design-mode`.
+    - [x] Разработка Stdio-прокси скрипта `scripts/scada_mcp.ps1` для подключения любых MCP-клиентов.
+    - [x] Интеграция старта моста в `App.axaml.cs` при запуске приложения.
+- [x] Автоматическое тестирование и верификация:
+  - [x] Разработан автоматический тест (Тест 28) в `AvaloniaApplication1.UIValidation/Program.cs`.
+  - [x] Проверка старта моста, вызовов `/api/status`, MCP `tools/list`, `scada_set_tag`, `scada_clear_override`, `scada_toggle_design_mode`.
+  - [x] Все 28 автотестов успешно пройдены (28/28 PASS, 100%).
+  - [x] Выполнен headless-рендер `scripts/render_ui.ps1 MimicView` с сохранением `artifacts/ui_preview.png` и `artifacts/ui_tree.json`.
+  - [x] Сборка решения `AvaloniaApplication1.sln` — 0 ошибок, 0 предупреждений.
+
+# Tasks: Код-ревью ScadaDebugBridge / MCP-обвес (Сессия 61 — Выполнено)
+
+- [x] Проведено код-ревью staged-изменений сессий 59–60 (`docs/code_review_2026-12-03.md`).
+- [x] Проверены сборки Debug (0/0) и Release (CS0234), прогон UIValidation (28/28), DI-поведение `Lazy<T>`.
+- [x] Зафиксированы 1 Blocker, 7 High, 7 Medium, 4 Low замечания.
+- [ ] Исправление P0-находок (C1, H1, H2, H4) — ожидает решения владельца.
+
+# Tasks: Подключение MCP-обвеса к Kimi Work (Сессия 62 — Выполнено)
+
+- [x] Изучены проектные MCP-конфиги (`.vscode/mcp.json`, `.cursor/mcp.json`) и окружение машины.
+- [x] Обойдён сбой `dotnet tool restore` (path1=null, урезанное окружение): пакеты `binlog-mcp` 3.0.5 и `sharplens` 1.6.4 развёрнуты вручную из nuget.org.
+- [x] Smoke-тесты: `Microsoft.AITools.BinlogMcp.dll`, `SharpLensMcp.dll`, `XamlMcp.Server.dll` стартуют как MCP stdio-серверы.
+- [x] Созданы, провалидированы (0 ошибок) и зарегистрированы плагины: `avalonia-docs`, `binlog-mcp`, `sharplens`, `scada-bridge`, `xamlmcp`.
+- [x] Импортный конфиг сохранён: `scripts/kimi-mcp-import.json`.
+- [ ] Пользователь: установить плагины кнопкой ＋ на вкладке Personal в Kimi.
+
+# Tasks: Оценка проекта и код-ревью (Сессия 63 — Выполнено)
+
+- [x] Сборка Debug (0/0) и Release (CS0234), прогон UIValidation (28/28 PASS).
+- [x] Проверка статуса 19 находок ревью 03.12 — все актуальны, исправлений нет.
+- [x] Новые находки N1–N7 (God Object DashboardPanel, аллокации в Render, Service Locator, репо-гигиена).
+- [x] Отчёт сохранён: `docs/code_review_2026-12-08.md`.
+- [ ] P0: C1 (Release), H1 (auth/CORS), H2 (IsDesignMode), H4 (запись в ПЛК) — ожидают решения владельца.
+- [ ] Пользователь: нажать «Update» для плагинов binlog-mcp/sharplens/xamlmcp (новое env).
+
+# Tasks — Проверка и настройка окружения
+
+- [x] Восстановить зависимости и локальные .NET-инструменты, проверить Debug и UIValidation.
+- [x] Обновить конфигурации XamlMcp и проверить инициализацию локальных MCP-серверов.
+- [ ] Устранить CS0234 в Release-конфигурации UIValidation.
+- [ ] Обновить экспорт истории для текущего чата Codex.
 
 
+# Tasks: Исправление P0-находок код-ревью (Сессия 64 — Выполнено)
+
+- [x] C1: изолировать Test 28 под `#if DEBUG` и устранить CS0234 в Release.
+- [x] H1: удалить `Access-Control-Allow-Origin: *`, добавить `X-Debug-Token`, обновить stdio-прокси и проверку HTTP 401.
+- [x] H2: изменять `IsDesignMode` только через UI-диспетчер с подтверждением применения до ответа.
+- [x] H4: отключить запись в ПЛК из MCP/REST по умолчанию; сохранить прежнее поведение операторского UI через `writeToPlc = true`.
+- [x] Расширить Test 28 проверками аутентификации и безопасного `scada_set_tag`; устранить взаимоблокировку ожидания в тесте.
+- [x] Debug: 0 ошибок, 0 предупреждений; Release: 0 ошибок, 0 предупреждений; UIValidation: 28/28 PASS.
+- [ ] P1: H3, H5–H7, N1–N2 и остальной технический долг из `docs/code_review_2026-12-08.md`.
 
 
+# Tasks: Полное закрытие код-ревью (Сессия 65 — Выполнено)
+
+- [x] P0: C1, H1, H2, H4 — Release, auth/CORS, UI dispatcher и безопасная запись в ПЛК.
+- [x] P1: H3, H5, H6, H7 — DI debug bridge, Debug-only XamlMcp, удаление конфликтного ReactiveUI, портируемый MCP-обвес.
+- [x] P2: M1–M7 и L1–L4 — JSON-RPC, синхронизация Subject, лимит запроса, lifecycle, валидация, тесты, скрипты и мелкие замечания.
+- [x] N1: разделить `DashboardPanel`, устранить дублирование, добавить кэш точек и коалесцирование pointer move.
+- [x] N2: убрать аллокации в `Render` у `ValveControl` и `PipeControl` через кэшированные модели.
+- [x] N3: удалить глобальный Service Locator и реализовать асинхронный shutdown с освобождением DI.
+- [x] N4: синхронизировать `_unifiedTagStream` и освобождать Subject.
+- [x] N5: исключить генерируемые артефакты, логи, дампы, копию проекта и сырой transcript из Git.
+- [x] N6: разделить монолит UIValidation на отдельные файлы тестов и устранить межтестовые зависимости.
+- [x] N7: внедрить файловый `IApplicationLogger`, удалить production `Console.WriteLine`, добавить Test 29.
+- [x] Проверить Debug solution: **0 ошибок, 0 предупреждений**.
+- [x] Проверить Release solution: **0 ошибок, 0 предупреждений**.
+- [x] UIValidation Debug: **29/29 PASS**; Release: **28/28 PASS**.
+- [x] Выполнить и визуально проверить headless-рендер `MimicView`.
+- [x] Запустить desktop через `dotnet run`, проверить главное окно и штатно закрыть без оставшихся процессов.
+- [x] Обновить оба отчёта ревью, журнал разработки, трекер и историю чата.
+- [ ] Создать коммит — отдельное действие по запросу владельца.

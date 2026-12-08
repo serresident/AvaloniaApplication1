@@ -18,6 +18,7 @@ namespace AvaloniaApplication1.Services
     public class ModbusServerManager
     {
         private readonly ModbusFactory _factory;
+        private readonly IApplicationLogger? _logger;
         private TcpListener? _listener;
         private IModbusSlaveNetwork? _slaveNetwork;
         private IModbusSlave? _slave;
@@ -28,9 +29,10 @@ namespace AvaloniaApplication1.Services
         public byte SlaveId { get; private set; } = 1;
         public ByteOrder CurrentByteOrder { get; set; } = ByteOrder.ABCD;
 
-        public ModbusServerManager()
+        public ModbusServerManager(IApplicationLogger? logger = null)
         {
             _factory = new ModbusFactory();
+            _logger = logger;
         }
 
         public void Start(int port, byte slaveId)
@@ -61,13 +63,13 @@ namespace AvaloniaApplication1.Services
 
                 _cts = new CancellationTokenSource();
                 // NModbus v3 requires calling ListenAsync to accept connections in the background
-                _slaveNetwork.ListenAsync(_cts.Token).FireAndForget(context: "ModbusServerManager");
+                _slaveNetwork.ListenAsync(_cts.Token).FireAndForget(_logger, context: "ModbusServerManager");
 
                 IsRunning = true;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ModbusServerManager Start failed: {ex.Message}");
+                _logger?.Error("ModbusServerManager", "Start failed.", ex);
                 Stop();
                 throw;
             }

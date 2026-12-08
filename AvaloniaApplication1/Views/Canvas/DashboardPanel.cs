@@ -17,6 +17,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaApplication1.Services;
 using AvaloniaApplication1.Services.Piping;
@@ -89,6 +90,12 @@ namespace AvaloniaApplication1.Views.Canvas
             set => SetValue(IsDesignModeProperty, value);
         }
 
+        // Pointer moves are coalesced to one layout/render update per dispatcher frame.
+        private bool _pointerMoveScheduled;
+        private bool _hasPendingPointerMove;
+        private Point _pendingPointerPoint;
+        private KeyModifiers _pendingPointerModifiers;
+
         // Drag state
         private Control? _dragChild;
         private WidgetViewModelBase? _dragVm;
@@ -96,23 +103,15 @@ namespace AvaloniaApplication1.Views.Canvas
         private double _dragOriginalRow;
         private double _dragOriginalCol;
         private Avalonia.Threading.DispatcherTimer? _nudgeDebounceTimer;
-        private WidgetViewModelBase? _selectedVm;
+        private readonly DashboardSelectionController _selectionController;
         public WidgetViewModelBase? SelectedVm
         {
-            get => _selectedVm;
+            get => _selectionController.SelectedVm;
             set
             {
-                if (_selectedVm != value)
-                {
-                    if (value == null)
-                    {
-                        ClearAllSelection();
-                    }
-                    else
-                    {
-                        SelectWidget(value, addToSelection: false);
-                    }
-                }
+                if (_selectionController.SelectedVm == value) return;
+                if (value == null) ClearAllSelection();
+                else SelectWidget(value, addToSelection: false);
             }
         }
 
@@ -121,73 +120,14 @@ namespace AvaloniaApplication1.Views.Canvas
         public List<SmartGuideLine> ActiveSmartGuides { get; } = new();
         public (double Col, double Row, Point CursorPos)? DragCurrentBadge { get; set; }
 
-        public List<WidgetViewModelBase> GetSelectedWidgets()
+        public List<WidgetViewModelBase> GetSelectedWidgets() => _selectionController.GetSelectedWidgets();
+        public void ClearAllSelection() => _selectionController.ClearAllSelection();
+        public void SelectWidget(WidgetViewModelBase vm, bool addToSelection = false) =>
+            _selectionController.SelectWidget(vm, addToSelection);
+        public void DeselectWidget(WidgetViewModelBase vm) => _selectionController.DeselectWidget(vm);
+
+        private void InvalidateSelection()
         {
-            var result = new List<WidgetViewModelBase>();
-            foreach (var child in Children)
-            {
-                if (child.DataContext is WidgetViewModelBase vm && vm.IsSelected && !result.Contains(vm))
-                {
-                    result.Add(vm);
-                }
-            }
-            return result;
-        }
-
-        public void ClearAllSelection()
-        {
-            foreach (var child in Children)
-            {
-                if (child.DataContext is WidgetViewModelBase vm)
-                {
-                    vm.IsSelected = false;
-                    if (vm is PipeWidgetViewModel pipeVm)
-                    {
-                        pipeVm.IsEditingVertices = false;
-                    }
-                }
-            }
-            _selectedVm = null;
-            InvalidateVisual();
-            _selectionOverlay?.InvalidateVisual();
-        }
-
-        public void SelectWidget(WidgetViewModelBase vm, bool addToSelection = false)
-        {
-            if (!addToSelection)
-            {
-                foreach (var child in Children)
-                {
-                    if (child.DataContext is WidgetViewModelBase other && other != vm)
-                    {
-                        other.IsSelected = false;
-                        if (other is PipeWidgetViewModel pipeVm)
-                        {
-                            pipeVm.IsEditingVertices = false;
-                        }
-                    }
-                }
-            }
-
-            vm.IsSelected = true;
-            _selectedVm = vm;
-            InvalidateVisual();
-            _selectionOverlay?.InvalidateVisual();
-        }
-
-        public void DeselectWidget(WidgetViewModelBase vm)
-        {
-            vm.IsSelected = false;
-            if (vm is PipeWidgetViewModel pipeVm)
-            {
-                pipeVm.IsEditingVertices = false;
-            }
-
-            if (_selectedVm == vm)
-            {
-                _selectedVm = GetSelectedWidgets().LastOrDefault();
-            }
-
             InvalidateVisual();
             _selectionOverlay?.InvalidateVisual();
         }
@@ -200,21 +140,12 @@ namespace AvaloniaApplication1.Views.Canvas
         private bool _isBoxSelecting;
         private Point _boxSelectStartPoint;
         private bool _wasAlreadySelectedOnPressed;
-        private readonly Dictionary<WidgetViewModelBase, (double Col, double Row)> _dragOriginalPositions = new();
-        private readonly Dictionary<PipeWidgetViewModel, List<Point>> _dragOriginalPipePoints = new();
+        private readonly DashboardDragState _dragState = new();
+        private readonly DragInteractionController _dragInteractionController;
 
         // Pipe drag state
         private PipeControl? _draggedPipeControl;
         private int _draggedPointIndex = -1;
-
-        private struct ConnectedPipePoint
-        {
-            public PipeWidgetViewModel PipeVm;
-            public int PointIndex;
-            public bool IsPort1;
-        }
-        private List<ConnectedPipePoint> _connectedPipePoints = new();
-        private readonly Dictionary<PipeWidgetViewModel, List<Point>> _dragOriginalConnectedPipes = new();
 
         // Overlay references (hosted outside Children to keep Children 1:1 with Widgets)
         private GridOverlay? _gridOverlay;
@@ -421,22 +352,15 @@ namespace AvaloniaApplication1.Views.Canvas
                 }
                 else if (e.PropertyName == nameof(WidgetViewModelBase.IsSelected))
                 {
-                    if (vm.IsSelected)
-                    {
-                        _selectedVm = vm;
-                    }
-                    else if (_selectedVm == vm)
-                    {
-                        _selectedVm = GetSelectedWidgets().LastOrDefault();
-                    }
-                    InvalidateVisual();
-                    _selectionOverlay?.InvalidateVisual();
+                    _selectionController.NotifySelectionChanged(vm);
                 }
             }
         }
 
         public DashboardPanel()
         {
+            _selectionController = new DashboardSelectionController(() => Children, InvalidateSelection);
+            _dragInteractionController = new DragInteractionController(FindChildForVm);
             Focusable = true;
             AddHandler(PointerPressedEvent, OnPreviewPointerPressed, RoutingStrategies.Tunnel);
             foreach (var child in Children)
@@ -464,7 +388,7 @@ namespace AvaloniaApplication1.Views.Canvas
                         var vm = child.DataContext as WidgetViewModelBase;
                         if (vm != null && vm.IsSelected)
                         {
-                            _selectedVm = vm;
+                            _selectionController.SelectedVm = vm;
                         }
                         child.InvalidateMeasure();
                         child.InvalidateVisual();
@@ -504,7 +428,7 @@ namespace AvaloniaApplication1.Views.Canvas
                 var vm = child.DataContext as WidgetViewModelBase;
                 if (vm != null && vm.IsSelected)
                 {
-                    _selectedVm = vm;
+                    _selectionController.SelectedVm = vm;
                 }
 
                 // Clean orphaned selection reference
@@ -811,7 +735,7 @@ namespace AvaloniaApplication1.Views.Canvas
                     {
                         if (member != null) member.IsSelected = true;
                     }
-                    _selectedVm = clickedVm;
+                    _selectionController.SelectedVm = clickedVm;
                 }
                 else if (isMultiSelectModifier)
                 {
@@ -821,7 +745,7 @@ namespace AvaloniaApplication1.Views.Canvas
                     }
                     else
                     {
-                        _selectedVm = clickedVm;
+                        _selectionController.SelectedVm = clickedVm;
                     }
                 }
                 else
@@ -834,7 +758,7 @@ namespace AvaloniaApplication1.Views.Canvas
                     else
                     {
                         // Already selected: retain group selection during drag
-                        _selectedVm = clickedVm;
+                        _selectionController.SelectedVm = clickedVm;
                     }
                 }
 
@@ -849,7 +773,7 @@ namespace AvaloniaApplication1.Views.Canvas
                 // Правый клик (ПКМ) — открываем надежное контекстное меню точно для выбранного виджета
                 if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
                 {
-                    ShowWidgetContextMenu(clickedVm, clickedChild);
+                    ShowWidgetContextMenu(clickedVm);
                     e.Handled = true;
                     return;
                 }
@@ -884,8 +808,8 @@ namespace AvaloniaApplication1.Views.Canvas
                     _isResizing = false;
                     
                     // Group drag setup
-                    _dragOriginalPositions.Clear();
-                    _dragOriginalPipePoints.Clear();
+                    _dragState.OriginalPositions.Clear();
+                    _dragState.OriginalPipePoints.Clear();
 
                     if (!allSelectedNow.Contains(clickedVm))
                     {
@@ -894,15 +818,15 @@ namespace AvaloniaApplication1.Views.Canvas
 
                     foreach (var sel in allSelectedNow)
                     {
-                        _dragOriginalPositions[sel] = (sel.Col, sel.Row);
+                        _dragState.OriginalPositions[sel] = (sel.Col, sel.Row);
                         if (sel is PipeWidgetViewModel pipeVm)
                         {
-                            _dragOriginalPipePoints[pipeVm] = pipeVm.GetAbsoluteGridPoints().ToList();
+                            _dragState.OriginalPipePoints[pipeVm] = pipeVm.GetAbsoluteGridPoints().ToList();
                         }
                     }
 
                     // Collect connected pipes for rubber-banding (only for pipes NOT moving with group)
-                    _connectedPipePoints.Clear();
+                    _dragState.ConnectedPipePoints.Clear();
                     foreach (var movingVm in allSelectedNow)
                     {
                         bool isValve = string.Equals(movingVm.Type, "Valve", StringComparison.OrdinalIgnoreCase);
@@ -918,7 +842,7 @@ namespace AvaloniaApplication1.Views.Canvas
 
                                 foreach (var otherChild in Children)
                                 {
-                                    if (otherChild.DataContext is PipeWidgetViewModel pipeVm && !_dragOriginalPositions.ContainsKey(pipeVm))
+                                    if (otherChild.DataContext is PipeWidgetViewModel pipeVm && !_dragState.OriginalPositions.ContainsKey(pipeVm))
                                     {
                                         var points = pipeVm.GetAbsoluteGridPoints();
                                         for (int i = 0; i < points.Count; i++)
@@ -926,7 +850,7 @@ namespace AvaloniaApplication1.Views.Canvas
                                             var pt = points[i];
                                             if (Math.Abs(pt.X - p1.X) < 0.01 && Math.Abs(pt.Y - p1.Y) < 0.01)
                                             {
-                                                _connectedPipePoints.Add(new ConnectedPipePoint
+                                                _dragState.ConnectedPipePoints.Add(new ConnectedPipePoint
                                                 {
                                                     PipeVm = pipeVm,
                                                     PointIndex = i,
@@ -935,7 +859,7 @@ namespace AvaloniaApplication1.Views.Canvas
                                             }
                                             else if (Math.Abs(pt.X - p2.X) < 0.01 && Math.Abs(pt.Y - p2.Y) < 0.01)
                                             {
-                                                _connectedPipePoints.Add(new ConnectedPipePoint
+                                                _dragState.ConnectedPipePoints.Add(new ConnectedPipePoint
                                                 {
                                                     PipeVm = pipeVm,
                                                     PointIndex = i,
@@ -949,12 +873,12 @@ namespace AvaloniaApplication1.Views.Canvas
                         }
                     }
 
-                    _dragOriginalConnectedPipes.Clear();
-                    foreach (var cp in _connectedPipePoints)
+                    _dragState.OriginalConnectedPipes.Clear();
+                    foreach (var cp in _dragState.ConnectedPipePoints)
                     {
-                        if (!_dragOriginalConnectedPipes.ContainsKey(cp.PipeVm))
+                        if (!_dragState.OriginalConnectedPipes.ContainsKey(cp.PipeVm))
                         {
-                            _dragOriginalConnectedPipes[cp.PipeVm] = cp.PipeVm.GetAbsoluteGridPoints().ToList();
+                            _dragState.OriginalConnectedPipes[cp.PipeVm] = cp.PipeVm.GetAbsoluteGridPoints().ToList();
                         }
                     }
 
@@ -1006,235 +930,34 @@ namespace AvaloniaApplication1.Views.Canvas
             var dashboardVm = GetDashboardViewModel();
             if (dashboardVm == null) return;
 
-            CloseActiveWidgetMenu();
-
-            var menu = new ContextMenu();
-            _activeWidgetMenu = menu;
-            menu.Closed += (s, ev) =>
-            {
-                if (_activeWidgetMenu == menu) _activeWidgetMenu = null;
-            };
-
             double col = Math.Max(0, Math.Floor(clickPoint.X / CellWidth));
             double row = Math.Max(0, Math.Floor(clickPoint.Y / CellHeight));
-
-            if (dashboardVm.CanAssembleCollinear)
-            {
-                var assembleCollinearItem = new MenuItem 
-                { 
-                    Header = "🔗  Собрать соосный узел" 
-                };
-                assembleCollinearItem.Click += (s, ev) => dashboardVm.AssembleCollinearNodeCommand.Execute(null);
-                menu.Items.Add(assembleCollinearItem);
-                menu.Items.Add(new Separator());
-            }
-
-            // 1. Добавить элемент...
-            var addEditorItem = new MenuItem 
-            { 
-                Header = "➕  Добавить элемент..." 
-            };
-            addEditorItem.Click += async (s, ev) =>
-            {
-                await dashboardVm.AddWidgetAtAsync(col, row);
-            };
-            menu.Items.Add(addEditorItem);
-
-            // 2. Быстро добавить >
-            var quickMenu = new MenuItem 
-            { 
-                Header = "⚡  Быстро добавить" 
-            };
-
-            void AddQuickItem(string header, string type)
-            {
-                var item = new MenuItem { Header = header };
-                item.Click += (s, ev) => dashboardVm.AddQuickWidgetAt(type, col, row);
-                quickMenu.Items.Add(item);
-            }
-
-            AddQuickItem("🚰  Задвижка / Клапан", "Valve");
-            AddQuickItem("⚙️  Насос", "Pump");
-            AddQuickItem("═  Трубопровод", "Pipe");
-            AddQuickItem("🛢️  Бак / Емкость", "Tank");
-            AddQuickItem("🔄  Теплообменник", "HeatExchanger");
-            AddQuickItem("🧪  Реактор с мешалкой", "Reactor");
-            AddQuickItem("📊  Датчик уровня", "LevelSensor");
-            quickMenu.Items.Add(new Separator());
-            AddQuickItem("📁  Окно-контейнер", "ContainerButton");
-            AddQuickItem("🔢  Индикатор значения", "ValueDisplay");
-            AddQuickItem("🎛️  Задатчик уставки", "SetValue");
-            AddQuickItem("📈  График тренда", "RealTimeTrend");
-            AddQuickItem("🔘  Кнопка управления", "CommandButton");
-            AddQuickItem("💡  Сигнальная лампа", "PilotLight");
-            AddQuickItem("🎚️  Ползунок", "Slider");
-
-            menu.Items.Add(quickMenu);
-
-            // 3. Вставить
-            var pasteItem = new MenuItem 
-            { 
-                Header = "📋  Вставить", 
-                IsEnabled = WidgetClipboard.HasWidget 
-            };
-            pasteItem.Click += (s, ev) =>
-            {
-                dashboardVm.PasteWidgetAt(col, row);
-            };
-            menu.Items.Add(pasteItem);
-
-            menu.Items.Add(new Separator());
-
-            // 4. Свойства...
-            var propertiesItem = new MenuItem 
-            { 
-                Header = "⚙️  Свойства..." 
-            };
-            propertiesItem.Click += async (s, ev) =>
-            {
-                await dashboardVm.OpenPropertiesCommand.ExecuteAsync(null);
-            };
-            menu.Items.Add(propertiesItem);
-
-            menu.Placement = PlacementMode.Pointer;
-            menu.Open(this);
+            OpenContextMenu(DashboardContextMenuBuilder.BuildCanvasMenu(dashboardVm, col, row));
         }
 
-        private void ShowWidgetContextMenu(WidgetViewModelBase targetVm, Control? targetChild)
+        private void ShowWidgetContextMenu(WidgetViewModelBase targetVm)
         {
             var dashboardVm = GetDashboardViewModel();
             if (dashboardVm == null) return;
 
-            CloseActiveWidgetMenu();
-
-            var menu = new ContextMenu();
-            _activeWidgetMenu = menu;
-            menu.Closed += (s, ev) =>
+            var menu = DashboardContextMenuBuilder.BuildWidgetMenu(dashboardVm, targetVm, () =>
             {
-                if (_activeWidgetMenu == menu) _activeWidgetMenu = null;
-            };
-
-            var bringToFrontItem = new MenuItem { Header = "На передний план" };
-            bringToFrontItem.Click += (s, ev) => dashboardVm.BringToFrontCommand.Execute(targetVm);
-            menu.Items.Add(bringToFrontItem);
-
-            var bringForwardItem = new MenuItem { Header = "Переместить вперед" };
-            bringForwardItem.Click += (s, ev) => dashboardVm.BringForwardCommand.Execute(targetVm);
-            menu.Items.Add(bringForwardItem);
-
-            var sendBackwardItem = new MenuItem { Header = "Переместить назад" };
-            sendBackwardItem.Click += (s, ev) => dashboardVm.SendBackwardCommand.Execute(targetVm);
-            menu.Items.Add(sendBackwardItem);
-
-            var sendToBackItem = new MenuItem { Header = "На задний план" };
-            sendToBackItem.Click += (s, ev) => dashboardVm.SendToBackCommand.Execute(targetVm);
-            menu.Items.Add(sendToBackItem);
-
-            menu.Items.Add(new Separator());
-
-            if (dashboardVm.CanAssembleCollinear)
-            {
-                var assembleCollinearItem = new MenuItem { Header = "🔗 Собрать соосный узел" };
-                assembleCollinearItem.Click += (s, ev) => dashboardVm.AssembleCollinearNodeCommand.Execute(null);
-                menu.Items.Add(assembleCollinearItem);
-                menu.Items.Add(new Separator());
-            }
-
-            if (targetVm is ValveWidgetViewModel valveVm)
-            {
-                var attachPipesItem = new MenuItem { Header = "➕ Присоединить две трубы (к фланцам)" };
-                attachPipesItem.Click += (s, ev) => dashboardVm.AttachPipesToValveCommand.Execute(valveVm);
-                menu.Items.Add(attachPipesItem);
-
-                var rotateItem = new MenuItem { Header = "Повернуть" };
-                rotateItem.Click += (s, ev) => valveVm.RotateCommand.Execute(null);
-                menu.Items.Add(rotateItem);
-                menu.Items.Add(new Separator());
-            }
-
-            if (targetVm is ContainerButtonViewModel containerVm)
-            {
-                var openContainerItem = new MenuItem { Header = "Открыть контейнер" };
-                openContainerItem.Click += async (s, ev) => await containerVm.OpenContainerCommand.ExecuteAsync(null);
-                menu.Items.Add(openContainerItem);
-
-                var pasteIntoContainerItem = new MenuItem 
-                { 
-                    Header = "Вставить внутрь контейнера",
-                    IsEnabled = WidgetClipboard.HasWidget
-                };
-                pasteIntoContainerItem.Click += (s, ev) => containerVm.PasteWidgetIntoContainer();
-                menu.Items.Add(pasteIntoContainerItem);
-
-                menu.Items.Add(new Separator());
-            }
-
-            var editItem = new MenuItem { Header = "Свойства" };
-            editItem.Click += (s, ev) => dashboardVm.EditWidgetCommand.Execute(targetVm);
-            menu.Items.Add(editItem);
-
-            menu.Items.Add(new Separator());
-
-            var copyItem = new MenuItem { Header = "Копировать" };
-            copyItem.Click += (s, ev) => dashboardVm.CopyWidgetCommand.Execute(targetVm);
-            menu.Items.Add(copyItem);
-
-            var pasteItem = new MenuItem 
-            { 
-                Header = "Вставить", 
-                IsEnabled = WidgetClipboard.HasWidget 
-            };
-            pasteItem.Click += (s, ev) => dashboardVm.PasteWidgetCommand.Execute(null);
-            menu.Items.Add(pasteItem);
-
-            var dupItem = new MenuItem { Header = "Дублировать" };
-            dupItem.Click += (s, ev) => dashboardVm.DuplicateWidgetCommand.Execute(targetVm);
-            menu.Items.Add(dupItem);
-
-            var removeItem = new MenuItem { Header = "Удалить" };
-            removeItem.Click += (s, ev) =>
-            {
-                var toRemove = targetVm;
-                dashboardVm.RemoveWidgetCommand.Execute(toRemove);
+                dashboardVm.RemoveWidgetCommand.Execute(targetVm);
                 SelectedVm = null;
                 InvalidateVisual();
                 _selectionOverlay?.InvalidateVisual();
+            });
+            OpenContextMenu(menu);
+        }
+
+        private void OpenContextMenu(ContextMenu menu)
+        {
+            CloseActiveWidgetMenu();
+            _activeWidgetMenu = menu;
+            menu.Closed += (_, _) =>
+            {
+                if (_activeWidgetMenu == menu) _activeWidgetMenu = null;
             };
-            menu.Items.Add(removeItem);
-
-            if (targetVm.Source != null && (!string.IsNullOrEmpty(targetVm.Source.TagId) || !string.IsNullOrEmpty(targetVm.Source.Address)))
-            {
-                menu.Items.Add(new Separator());
-                if (targetVm.IsOverridden)
-                {
-                    var clearOverrideItem = new MenuItem { Header = "Снять ручное переопределение [M]" };
-                    clearOverrideItem.Click += (s, ev) => targetVm.ClearOverrideCommand.Execute(null);
-                    menu.Items.Add(clearOverrideItem);
-                }
-                else
-                {
-                    var forceOverrideItem = new MenuItem { Header = "⚡ Принудительно задать значение (Override)..." };
-                    forceOverrideItem.Click += async (s, ev) => await targetVm.ForceOverrideCommand.ExecuteAsync(null);
-                    menu.Items.Add(forceOverrideItem);
-                }
-            }
-
-            if (targetVm is PipeWidgetViewModel pipeVm)
-            {
-                menu.Items.Add(new Separator());
-
-                var editVerticesItem = new MenuItem
-                {
-                    Header = pipeVm.IsEditingVertices ? "Завершить редактирование" : "Редактировать вершины"
-                };
-                editVerticesItem.Click += (s, ev) => pipeVm.ToggleEditingVerticesCommand.Execute(null);
-                menu.Items.Add(editVerticesItem);
-
-                var autoRouteItem = new MenuItem { Header = "Автотрассировка (под 90°)" };
-                autoRouteItem.Click += (s, ev) => dashboardVm.AutoRoutePipeCommand.Execute(pipeVm);
-                menu.Items.Add(autoRouteItem);
-            }
-
             menu.Placement = PlacementMode.Pointer;
             menu.Open(this);
         }
@@ -1242,156 +965,46 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnPointerMoved(PointerEventArgs e)
         {
             base.OnPointerMoved(e);
+            QueuePointerMove(e.GetPosition(this), e.KeyModifiers);
+            e.Handled = (_draggedPipeControl != null && _draggedPointIndex != -1) || _isBoxSelecting;
+        }
 
-            var point = e.GetPosition(this);
+        private void QueuePointerMove(Point point, KeyModifiers modifiers)
+        {
+            _pendingPointerPoint = point;
+            _pendingPointerModifiers = modifiers;
+            _hasPendingPointerMove = true;
+            if (_pointerMoveScheduled) return;
 
+            _pointerMoveScheduled = true;
+            Dispatcher.UIThread.Post(FlushPendingPointerMove, DispatcherPriority.Render);
+        }
+
+        private void FlushPendingPointerMove()
+        {
+            _pointerMoveScheduled = false;
+            if (!_hasPendingPointerMove) return;
+
+            _hasPendingPointerMove = false;
+            ProcessPointerMoved(_pendingPointerPoint, _pendingPointerModifiers);
+        }
+
+        private void ProcessPointerMoved(Point point, KeyModifiers modifiers)
+        {
             if (_draggedPipeControl != null && _draggedPointIndex != -1)
             {
-                var pipeVm = _draggedPipeControl.DataContext as PipeWidgetViewModel;
-                if (pipeVm != null)
+                var result = PipeVertexEditController.MoveVertex(
+                    this, _draggedPipeControl, _draggedPointIndex, point, modifiers, CellWidth);
+                if (result.HasValue)
                 {
-                    double cellSize = CellWidth;
-                    var gridPoints = pipeVm.GetAbsoluteGridPoints();
-
-                    if (_draggedPointIndex >= 0 && _draggedPointIndex < gridPoints.Count)
+                    _isSnappedToEquipmentPort = result.Value.IsSnappedToEquipmentPort;
+                    if (ActiveSnapTarget != result.Value.SnapTarget)
                     {
-                        double cursorGridX = (point.X - cellSize / 2) / cellSize;
-                        double cursorGridY = (point.Y - cellSize / 2) / cellSize;
-
-                        double dragAbsX = cursorGridX;
-                        double dragAbsY = cursorGridY;
-
-                        bool isShiftPressed = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-                        if (isShiftPressed)
-                        {
-                            Point? refPoint = null;
-                            if (_draggedPointIndex > 0)
-                            {
-                                refPoint = gridPoints[_draggedPointIndex - 1];
-                            }
-                            else if (gridPoints.Count > 1)
-                            {
-                                refPoint = gridPoints[1];
-                            }
-
-                            if (refPoint.HasValue)
-                            {
-                                double dx = cursorGridX - refPoint.Value.X;
-                                double dy = cursorGridY - refPoint.Value.Y;
-                                double dist = Math.Round(Math.Sqrt(dx * dx + dy * dy));
-                                if (dist < 1.0) dist = 1.0;
-
-                                double angle = Math.Atan2(dy, dx);
-                                double angleStep = 15.0 * Math.PI / 180.0;
-                                double snappedAngle = Math.Round(angle / angleStep) * angleStep;
-
-                                dragAbsX = Math.Round(refPoint.Value.X + dist * Math.Cos(snappedAngle), 2);
-                                dragAbsY = Math.Round(refPoint.Value.Y + dist * Math.Sin(snappedAngle), 2);
-                            }
-                        }
-                        else
-                        {
-                            dragAbsX = Math.Round(cursorGridX);
-                            dragAbsY = Math.Round(cursorGridY);
-                        }
-
-                        // Sibling snapped ports check (10px capture radius)
-                        var siblingPipes = VisualPortHelper.FindAllSiblingPipesFor(this, _draggedPipeControl);
-                        bool snapped = false;
-                        foreach (var sibling in siblingPipes)
-                        {
-                            var otherVm = sibling.DataContext as PipeWidgetViewModel;
-                            if (otherVm == null) continue;
-
-                            var otherPoints = otherVm.GetAbsoluteGridPoints();
-                            if (otherPoints.Count < 2) continue;
-
-                            var ports = new[] { otherPoints[0], otherPoints[otherPoints.Count - 1] };
-                            foreach (var port in ports)
-                            {
-                                double dx = (dragAbsX - port.X) * cellSize;
-                                double dy = (dragAbsY - port.Y) * cellSize;
-                                double dist = Math.Sqrt(dx * dx + dy * dy);
-
-                                if (dist <= 25.0) // 25px snap radius
-                                {
-                                    dragAbsX = port.X;
-                                    dragAbsY = port.Y;
-                                    snapped = true;
-                                    break;
-                                }
-                            }
-                            if (snapped) break;
-                        }
-
-                        // Valve/Pump snapped ports check if not snapped to sibling pipe (25px snap radius)
-                        bool snappedToEquipment = false;
-                        if (!snapped)
-                        {
-                            foreach (var child in Children)
-                            {
-                                if (child.DataContext is WidgetViewModelBase widgetVm && 
-                                    (string.Equals(widgetVm.Type, "Valve", StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(widgetVm.Type, "Pump", StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(widgetVm.Type, "HeatExchanger", StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(widgetVm.Type, "Reactor", StringComparison.OrdinalIgnoreCase)))
-                                {
-                                    var (p1, p2) = VisualPortHelper.GetVisualPortsInGrid(child, widgetVm, this);
-
-                                    // Check Port 1
-                                    double dx1 = (dragAbsX - p1.X) * cellSize;
-                                    double dy1 = (dragAbsY - p1.Y) * cellSize;
-                                    double dist1 = Math.Sqrt(dx1 * dx1 + dy1 * dy1);
-                                    if (dist1 <= 25.0) // 25px snap radius
-                                    {
-                                        dragAbsX = p1.X;
-                                        dragAbsY = p1.Y;
-                                        snapped = true;
-                                        snappedToEquipment = true;
-                                        break;
-                                    }
-
-                                    // Check Port 2
-                                    double dx2 = (dragAbsX - p2.X) * cellSize;
-                                    double dy2 = (dragAbsY - p2.Y) * cellSize;
-                                    double dist2 = Math.Sqrt(dx2 * dx2 + dy2 * dy2);
-                                    if (dist2 <= 25.0) // 25px snap radius
-                                    {
-                                        dragAbsX = p2.X;
-                                        dragAbsY = p2.Y;
-                                        snapped = true;
-                                        snappedToEquipment = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-
-                        _isSnappedToEquipmentPort = snappedToEquipment;
-                        Point? newSnapTarget = snapped ? new Point(dragAbsX * cellSize + cellSize / 2, dragAbsY * cellSize + cellSize / 2) : null;
-                        if (ActiveSnapTarget != newSnapTarget)
-                        {
-                            ActiveSnapTarget = newSnapTarget;
-                            _selectionOverlay?.InvalidateVisual();
-                        }
-
-                        gridPoints[_draggedPointIndex] = new Point(dragAbsX, dragAbsY);
-
-                        double pipeCol = pipeVm.Col;
-                        double pipeRow = pipeVm.Row;
-
-                        var relativePoints = gridPoints.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                        string newPointsStr = string.Join(";", relativePoints.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-
-                        if (pipeVm.PipePoints != newPointsStr)
-                        {
-                            pipeVm.PipePoints = newPointsStr;
-                        }
-
+                        ActiveSnapTarget = result.Value.SnapTarget;
                         _selectionOverlay?.InvalidateVisual();
                     }
+                    _selectionOverlay?.InvalidateVisual();
                 }
-                e.Handled = true;
                 return;
             }
 
@@ -1409,77 +1022,14 @@ namespace AvaloniaApplication1.Views.Canvas
                 IsCrossingSelection = isCrossing;
 
                 var dashboardVm = GetDashboardViewModel();
-                bool isMultiSelectModifier = e.KeyModifiers.HasFlag(KeyModifiers.Control) || 
-                                             e.KeyModifiers.HasFlag(KeyModifiers.Shift) || 
+                bool isMultiSelectModifier = modifiers.HasFlag(KeyModifiers.Control) ||
+                                             modifiers.HasFlag(KeyModifiers.Shift) ||
                                              (dashboardVm != null && dashboardVm.IsMultiSelectMode);
 
-                foreach (var child in Children)
-                {
-                    if (child.DataContext is WidgetViewModelBase vm)
-                    {
-                        bool isSelectedByBox = false;
-
-                        if (vm is PipeWidgetViewModel pipeVm)
-                        {
-                            var gridPoints = pipeVm.GetAbsoluteGridPoints();
-                            if (gridPoints.Count >= 2)
-                            {
-                                var pxPoints = gridPoints.Select(gp => new Point(gp.X * CellWidth, gp.Y * CellHeight)).ToList();
-
-                                if (isCrossing)
-                                {
-                                    // Crossing: either any point is inside, or any segment intersects box
-                                    isSelectedByBox = pxPoints.Any(p => boxRect.Contains(p));
-                                    if (!isSelectedByBox)
-                                    {
-                                        for (int seg = 0; seg < pxPoints.Count - 1; seg++)
-                                        {
-                                            if (LineIntersectsRect(pxPoints[seg], pxPoints[seg + 1], boxRect))
-                                            {
-                                                isSelectedByBox = true;
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
-                                else
-                                {
-                                    // Window: ALL points must be inside boxRect
-                                    isSelectedByBox = pxPoints.All(p => boxRect.Contains(p));
-                                }
-                            }
-                        }
-                        else
-                        {
-                            var widgetRect = new Rect(
-                                vm.Col * CellWidth,
-                                vm.Row * CellHeight,
-                                Math.Max(1, vm.SizeX) * CellWidth,
-                                Math.Max(1, vm.SizeY) * CellHeight);
-
-                            if (isCrossing)
-                            {
-                                isSelectedByBox = boxRect.Intersects(widgetRect);
-                            }
-                            else
-                            {
-                                isSelectedByBox = boxRect.Contains(widgetRect);
-                            }
-                        }
-
-                        if (isSelectedByBox)
-                        {
-                            vm.IsSelected = true;
-                        }
-                        else if (!isMultiSelectModifier)
-                        {
-                            vm.IsSelected = false;
-                        }
-                    }
-                }
+                _selectionController.ApplyBoxSelection(
+                    boxRect, isCrossing, isMultiSelectModifier, CellWidth, CellHeight);
 
                 _selectionOverlay?.InvalidateVisual();
-                e.Handled = true;
                 return;
             }
 
@@ -1567,135 +1117,20 @@ namespace AvaloniaApplication1.Views.Canvas
                 double deltaCol = newCol - _dragOriginalCol;
                 double deltaRow = newRow - _dragOriginalRow;
 
-                // Ensure none of the moving widgets go out of bounds (< 0)
-                if (_dragOriginalPositions.Count > 0)
-                {
-                    double minOrigCol = _dragOriginalPositions.Values.Min(p => p.Col);
-                    double minOrigRow = _dragOriginalPositions.Values.Min(p => p.Row);
-                    if (minOrigCol + deltaCol < 0) deltaCol = -minOrigCol;
-                    if (minOrigRow + deltaRow < 0) deltaRow = -minOrigRow;
-                }
-
-                // 1. Update connected external pipes for rubber-banding LIVE
-                bool isAltPressed = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+                bool isAltPressed = modifiers.HasFlag(KeyModifiers.Alt);
                 var dashboardVm = GetDashboardViewModel();
                 bool isRubberBandingActive = (dashboardVm?.IsRubberBandingEnabled ?? true) ^ isAltPressed;
-
-                if (_connectedPipePoints.Count > 0)
-                {
-                    if (isRubberBandingActive)
-                    {
-                        foreach (var conn in _connectedPipePoints)
-                        {
-                            if (_dragOriginalConnectedPipes.TryGetValue(conn.PipeVm, out var origPts) &&
-                                conn.PointIndex >= 0 && conn.PointIndex < origPts.Count)
-                            {
-                                var pipePoints = origPts.ToList();
-                                var origPt = origPts[conn.PointIndex];
-                                double targetX = origPt.X + deltaCol;
-                                double targetY = origPt.Y + deltaRow;
-                                
-                                pipePoints[conn.PointIndex] = new Point(targetX, targetY);
-
-                                double pipeCol = conn.PipeVm.Col;
-                                double pipeRow = conn.PipeVm.Row;
-
-                                var relativePoints = pipePoints.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                                string newPointsStr = string.Join(";", relativePoints.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                                
-                                if (conn.PipeVm.PipePoints != newPointsStr)
-                                {
-                                    conn.PipeVm.PipePoints = newPointsStr;
-                                }
-
-                                var pipeChild = FindChildForVm(conn.PipeVm);
-                                if (pipeChild != null)
-                                {
-                                    SetCol(pipeChild, conn.PipeVm.Col);
-                                    SetRow(pipeChild, conn.PipeVm.Row);
-                                    SetSizeX(pipeChild, conn.PipeVm.SizeX);
-                                    SetSizeY(pipeChild, conn.PipeVm.SizeY);
-                                    pipeChild.InvalidateArrange();
-                                    pipeChild.InvalidateVisual();
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Restore connected pipes to original positions if rubber-banding is temporarily inverted/disabled
-                        foreach (var kvp in _dragOriginalConnectedPipes)
-                        {
-                            var origPts = kvp.Value;
-                            double pipeCol = kvp.Key.Col;
-                            double pipeRow = kvp.Key.Row;
-                            var relPts = origPts.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                            string ptsStr = string.Join(";", relPts.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                            if (kvp.Key.PipePoints != ptsStr)
-                            {
-                                kvp.Key.PipePoints = ptsStr;
-                            }
-
-                            var pipeChild = FindChildForVm(kvp.Key);
-                            if (pipeChild != null)
-                            {
-                                SetCol(pipeChild, kvp.Key.Col);
-                                SetRow(pipeChild, kvp.Key.Row);
-                                SetSizeX(pipeChild, kvp.Key.SizeX);
-                                SetSizeY(pipeChild, kvp.Key.SizeY);
-                                pipeChild.InvalidateArrange();
-                                pipeChild.InvalidateVisual();
-                            }
-                        }
-                    }
-                }
-
-                // 2. Move any pipes that were part of the selected group LIVE
-                foreach (var kvp in _dragOriginalPipePoints)
-                {
-                    var pvm = kvp.Key;
-                    var origPoints = kvp.Value;
-                    var shiftedPoints = origPoints.Select(p => new Point(p.X + deltaCol, p.Y + deltaRow)).ToList();
-
-                    if (_dragOriginalPositions.TryGetValue(pvm, out var origPos))
-                    {
-                        double pipeCol = origPos.Col + deltaCol;
-                        double pipeRow = origPos.Row + deltaRow;
-
-                        var relativePoints = shiftedPoints.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                        string newPointsStr = string.Join(";", relativePoints.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                        pvm.PipePoints = newPointsStr;
-                    }
-                }
-
-                // 3. Move all selected widgets LIVE
-                foreach (var kvp in _dragOriginalPositions)
-                {
-                    var vm = kvp.Key;
-                    double targetCol = kvp.Value.Col + deltaCol;
-                    double targetRow = kvp.Value.Row + deltaRow;
-
-                    vm.Col = targetCol;
-                    vm.Row = targetRow;
-
-                    var child = FindChildForVm(vm);
-                    if (child != null)
-                    {
-                        SetCol(child, targetCol);
-                        SetRow(child, targetRow);
-                        child.InvalidateArrange();
-                        child.InvalidateVisual();
-                    }
-                }
+                _dragInteractionController.ApplyGroupMovement(
+                    _dragState, deltaCol, deltaRow, isRubberBandingActive, commit: false);
 
                 // 4. Update Smart Guides and Drag Coordinate Badge
                 UpdateSmartGuidesAndPosition(_dragVm.Col, _dragVm.Row, _dragVm.SizeX, _dragVm.SizeY);
                 DragCurrentBadge = (_dragVm.Col, _dragVm.Row, point);
 
-                if (_dragVm is ValveWidgetViewModel valveVm && _dragOriginalPositions.Count == 1)
+                if (_dragVm is ValveWidgetViewModel valveVm && _dragState.OriginalPositions.Count == 1)
                 {
                     var candidatePipes = Children.Select(c => c.DataContext).OfType<PipeWidgetViewModel>()
-                        .Where(p => !_connectedPipePoints.Any(cp => cp.PipeVm == p));
+                        .Where(p => !_dragState.ConnectedPipePoints.Any(cp => cp.PipeVm == p));
                     var splitCandidate = PipeAutoSplitter.FindSplitCandidate(
                         candidatePipes,
                         valveVm,
@@ -1733,6 +1168,8 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             base.OnPointerReleased(e);
+            // A release can arrive before the render callback: commit the newest coordinates first.
+            FlushPendingPointerMove();
 
             if (_isBoxSelecting)
             {
@@ -1740,7 +1177,7 @@ namespace AvaloniaApplication1.Views.Canvas
                 SelectionBoxRect = null;
                 _selectionOverlay?.InvalidateVisual();
                 var selectedWidgets = GetSelectedWidgets();
-                _selectedVm = selectedWidgets.LastOrDefault();
+                _selectionController.SelectedVm = selectedWidgets.LastOrDefault();
                 if (e.Pointer.Captured == this)
                 {
                     e.Pointer.Capture(null);
@@ -1751,24 +1188,10 @@ namespace AvaloniaApplication1.Views.Canvas
 
             if (_draggedPipeControl != null)
             {
-                var pipeVm = _draggedPipeControl.DataContext as PipeWidgetViewModel;
+                var pipeVm = PipeVertexEditController.CompleteVertexEdit(
+                    _draggedPipeControl, _draggedPointIndex, _isSnappedToEquipmentPort);
                 if (pipeVm != null)
                 {
-                    if (_isSnappedToEquipmentPort)
-                    {
-                        var gridPoints = pipeVm.GetAbsoluteGridPoints();
-                        if (_draggedPointIndex == 0)
-                        {
-                            pipeVm.StartFitting = "Flange";
-                        }
-                        else if (_draggedPointIndex == gridPoints.Count - 1)
-                        {
-                            pipeVm.EndFitting = "Flange";
-                        }
-                    }
-                    pipeVm.IsSuppressingNormalization = false;
-                    pipeVm.NormalizePointsAndSize();
-
                     var child = FindChildForVm(pipeVm);
                     if (child != null)
                     {
@@ -1869,123 +1292,18 @@ namespace AvaloniaApplication1.Views.Canvas
                 double deltaCol = newCol - _dragOriginalCol;
                 double deltaRow = newRow - _dragOriginalRow;
 
-                // Ensure none of the moving widgets go out of bounds (< 0)
-                if (_dragOriginalPositions.Count > 0)
-                {
-                    double minOrigCol = _dragOriginalPositions.Values.Min(p => p.Col);
-                    double minOrigRow = _dragOriginalPositions.Values.Min(p => p.Row);
-                    if (minOrigCol + deltaCol < 0) deltaCol = -minOrigCol;
-                    if (minOrigRow + deltaRow < 0) deltaRow = -minOrigRow;
-                }
-
-                // 1. Update connected external pipes for rubber-banding
                 bool isAltPressed = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
                 var dashboardVm = GetDashboardViewModel();
                 bool isRubberBandingActive = (dashboardVm?.IsRubberBandingEnabled ?? true) ^ isAltPressed;
-
-                if (_connectedPipePoints.Count > 0)
-                {
-                    if (isRubberBandingActive)
-                    {
-                        foreach (var conn in _connectedPipePoints)
-                        {
-                            if (_dragOriginalConnectedPipes.TryGetValue(conn.PipeVm, out var origPts) &&
-                                conn.PointIndex >= 0 && conn.PointIndex < origPts.Count)
-                            {
-                                var pipePoints = origPts.ToList();
-                                var origPt = origPts[conn.PointIndex];
-                                double targetX = origPt.X + deltaCol;
-                                double targetY = origPt.Y + deltaRow;
-                                
-                                pipePoints[conn.PointIndex] = new Point(targetX, targetY);
-
-                                double pipeCol = conn.PipeVm.Col;
-                                double pipeRow = conn.PipeVm.Row;
-
-                                var relativePoints = pipePoints.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                                string newPointsStr = string.Join(";", relativePoints.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                                
-                                if (conn.PipeVm.PipePoints != newPointsStr)
-                                {
-                                    conn.PipeVm.PipePoints = newPointsStr;
-                                }
-
-                                var pipeChild = FindChildForVm(conn.PipeVm);
-                                if (pipeChild != null)
-                                {
-                                    SetCol(pipeChild, conn.PipeVm.Col);
-                                    SetRow(pipeChild, conn.PipeVm.Row);
-                                    SetSizeX(pipeChild, conn.PipeVm.SizeX);
-                                    SetSizeY(pipeChild, conn.PipeVm.SizeY);
-                                    pipeChild.InvalidateMeasure();
-                                    pipeChild.InvalidateArrange();
-                                    pipeChild.InvalidateVisual();
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Restore connected pipes to original positions
-                        foreach (var kvp in _dragOriginalConnectedPipes)
-                        {
-                            var origPts = kvp.Value;
-                            double pipeCol = kvp.Key.Col;
-                            double pipeRow = kvp.Key.Row;
-                            var relPts = origPts.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                            string ptsStr = string.Join(";", relPts.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                            kvp.Key.PipePoints = ptsStr;
-                        }
-                    }
-                }
-
-                // 2. Move any pipes that were part of the selected group
-                foreach (var kvp in _dragOriginalPipePoints)
-                {
-                    var pvm = kvp.Key;
-                    var origPoints = kvp.Value;
-                    var shiftedPoints = origPoints.Select(p => new Point(p.X + deltaCol, p.Y + deltaRow)).ToList();
-
-                    if (_dragOriginalPositions.TryGetValue(pvm, out var origPos))
-                    {
-                        double pipeCol = origPos.Col + deltaCol;
-                        double pipeRow = origPos.Row + deltaRow;
-
-                        var relativePoints = shiftedPoints.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                        string newPointsStr = string.Join(";", relativePoints.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                        pvm.PipePoints = newPointsStr;
-                    }
-                }
-
-                // 3. Move all selected widgets
-                foreach (var kvp in _dragOriginalPositions)
-                {
-                    var vm = kvp.Key;
-                    double targetCol = kvp.Value.Col + deltaCol;
-                    double targetRow = kvp.Value.Row + deltaRow;
-
-                    vm.Col = targetCol;
-                    vm.Row = targetRow;
-                    vm.OriginalConfig.Position.Col = targetCol;
-                    vm.OriginalConfig.Position.Row = targetRow;
-
-                    var child = FindChildForVm(vm);
-                    if (child != null)
-                    {
-                        SetCol(child, targetCol);
-                        SetRow(child, targetRow);
-                        child.InvalidateMeasure();
-                        child.InvalidateArrange();
-                        child.InvalidateVisual();
-                    }
-                }
+                _dragInteractionController.ApplyGroupMovement(
+                    _dragState, deltaCol, deltaRow, isRubberBandingActive, commit: true);
 
                 // 4. Check for Inline Drop & Auto-Split on valve drop
                 bool wasPipeSplit = false;
-                if (_dragVm is ValveWidgetViewModel valveVm && _dragOriginalPositions.Count == 1)
+                if (_dragVm is ValveWidgetViewModel valveVm && _dragState.OriginalPositions.Count == 1)
                 {
                     var candidatePipes = Children.Select(c => c.DataContext).OfType<PipeWidgetViewModel>()
-                        .Where(p => !_connectedPipePoints.Any(cp => cp.PipeVm == p));
+                        .Where(p => !_dragState.ConnectedPipePoints.Any(cp => cp.PipeVm == p));
                     var splitResult = PipeAutoSplitter.TryFindAndSplitPipe(
                         candidatePipes,
                         valveVm,
@@ -2027,8 +1345,8 @@ namespace AvaloniaApplication1.Views.Canvas
                 else if (Math.Abs(deltaCol) > 0.001 || Math.Abs(deltaRow) > 0.001)
                 {
                     string dragTitle = _dragVm != null ? _dragVm.Title : "Элемент";
-                    string title = _dragOriginalPositions.Count > 1 
-                        ? $"Перемещение элементов ({_dragOriginalPositions.Count})" 
+                    string title = _dragState.OriginalPositions.Count > 1
+                        ? $"Перемещение элементов ({_dragState.OriginalPositions.Count})"
                         : $"Перемещение: {dragTitle}";
                     dashboardVm?.RecordStep(title, "Move");
                 }
@@ -2074,6 +1392,8 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
             base.OnPointerCaptureLost(e);
+            // Capture loss cancels an interaction; do not apply its queued coordinates.
+            _hasPendingPointerMove = false;
 
             if (_isBoxSelecting)
             {
@@ -2084,12 +1404,7 @@ namespace AvaloniaApplication1.Views.Canvas
 
             if (_draggedPipeControl != null)
             {
-                var pipeVm = _draggedPipeControl.DataContext as PipeWidgetViewModel;
-                if (pipeVm != null)
-                {
-                    pipeVm.IsSuppressingNormalization = false;
-                    pipeVm.NormalizePointsAndSize();
-                }
+                PipeVertexEditController.CancelVertexEdit(_draggedPipeControl);
                 _draggedPipeControl = null;
                 _draggedPointIndex = -1;
             }
@@ -2100,9 +1415,9 @@ namespace AvaloniaApplication1.Views.Canvas
                 InvalidateMeasure();
                 InvalidateArrange();
             }
-            else if (_isDragging && _dragOriginalPositions.Count > 0)
+            else if (_isDragging && _dragState.OriginalPositions.Count > 0)
             {
-                foreach (var kvp in _dragOriginalPositions)
+                foreach (var kvp in _dragState.OriginalPositions)
                 {
                     kvp.Key.Row = kvp.Value.Row;
                     kvp.Key.Col = kvp.Value.Col;
@@ -2114,24 +1429,21 @@ namespace AvaloniaApplication1.Views.Canvas
                     }
                 }
 
-                foreach (var kvp in _dragOriginalPipePoints)
+                foreach (var kvp in _dragState.OriginalPipePoints)
                 {
                     var pvm = kvp.Key;
-                    if (_dragOriginalPositions.TryGetValue(pvm, out var origPos))
+                    if (_dragState.OriginalPositions.TryGetValue(pvm, out var origPos))
                     {
-                        var relativePoints = kvp.Value.Select(p => new Point(p.X - origPos.Col, p.Y - origPos.Row)).ToList();
-                        pvm.PipePoints = string.Join(";", relativePoints.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
+                        pvm.PipePoints = PipePointsSerializer.Format(kvp.Value, -origPos.Col, -origPos.Row);
                     }
                 }
 
-                foreach (var kvp in _dragOriginalConnectedPipes)
+                foreach (var kvp in _dragState.OriginalConnectedPipes)
                 {
                     var origPts = kvp.Value;
                     double pipeCol = kvp.Key.Col;
                     double pipeRow = kvp.Key.Row;
-                    var relPts = origPts.Select(p => new Point(p.X - pipeCol, p.Y - pipeRow)).ToList();
-                    string ptsStr = string.Join(";", relPts.Select(p => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-                    kvp.Key.PipePoints = ptsStr;
+                    kvp.Key.PipePoints = PipePointsSerializer.Format(origPts, -pipeCol, -pipeRow);
                 }
 
                 ActiveSmartGuides.Clear();
@@ -2148,15 +1460,13 @@ namespace AvaloniaApplication1.Views.Canvas
 
         private void ClearDragState()
         {
+            _hasPendingPointerMove = false;
             _dragChild = null;
             _dragVm = null;
             _isDragging = false;
             _isResizing = false;
-            _connectedPipePoints.Clear();
-            _dragOriginalConnectedPipes.Clear();
+            _dragState.Clear();
             _isSnappedToEquipmentPort = false;
-            _dragOriginalPositions.Clear();
-            _dragOriginalPipePoints.Clear();
             _wasAlreadySelectedOnPressed = false;
             ActiveSmartGuides.Clear();
             DragCurrentBadge = null;
@@ -2379,32 +1689,6 @@ namespace AvaloniaApplication1.Views.Canvas
             }
         }
 
-        private static bool LineIntersectsRect(Point p1, Point p2, Rect rect)
-        {
-            if (rect.Contains(p1) || rect.Contains(p2)) return true;
-
-            Point rTL = new Point(rect.Left, rect.Top);
-            Point rTR = new Point(rect.Right, rect.Top);
-            Point rBL = new Point(rect.Left, rect.Bottom);
-            Point rBR = new Point(rect.Right, rect.Bottom);
-
-            return LineSegmentsIntersect(p1, p2, rTL, rTR) ||
-                   LineSegmentsIntersect(p1, p2, rTR, rBR) ||
-                   LineSegmentsIntersect(p1, p2, rBR, rBL) ||
-                   LineSegmentsIntersect(p1, p2, rBL, rTL);
-        }
-
-        private static bool LineSegmentsIntersect(Point p1, Point p2, Point p3, Point p4)
-        {
-            double d = (p2.X - p1.X) * (p4.Y - p3.Y) - (p2.Y - p1.Y) * (p4.X - p3.X);
-            if (Math.Abs(d) < 1e-9) return false;
-
-            double u = ((p3.X - p1.X) * (p4.Y - p3.Y) - (p3.Y - p1.Y) * (p4.X - p3.X)) / d;
-            double v = ((p3.X - p1.X) * (p2.Y - p1.Y) - (p3.Y - p1.Y) * (p2.X - p1.X)) / d;
-
-            return (u >= 0 && u <= 1) && (v >= 0 && v <= 1);
-        }
-
         public void UpdateSmartGuidesAndPosition(double targetCol, double targetRow, int sizeX, int sizeY)
         {
             ActiveSmartGuides.Clear();
@@ -2422,7 +1706,7 @@ namespace AvaloniaApplication1.Views.Canvas
             foreach (var child in Children)
             {
                 if (child.DataContext is WidgetViewModelBase otherVm && 
-                    !_dragOriginalPositions.ContainsKey(otherVm) && 
+                    !_dragState.OriginalPositions.ContainsKey(otherVm) &&
                     !(otherVm is PipeWidgetViewModel))
                 {
                     double otherLeft = otherVm.Col * CellWidth;
@@ -2526,7 +1810,7 @@ namespace AvaloniaApplication1.Views.Canvas
                     if (otherChild.DataContext is PipeWidgetViewModel pipeVm)
                     {
                         // Skip pipes that are already connected and moving with this widget
-                        if (_connectedPipePoints.Any(c => c.PipeVm == pipeVm)) continue;
+                        if (_dragState.ConnectedPipePoints.Any(c => c.PipeVm == pipeVm)) continue;
 
                         var pts = pipeVm.GetAbsoluteGridPoints();
                         if (pts.Count < 2) continue;

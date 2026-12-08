@@ -12,14 +12,16 @@ namespace AvaloniaApplication1.Services
     {
         private readonly IDataCoreService _dataCore;
         private readonly IConfigurationService _configService;
+        private readonly IApplicationLogger? _logger;
         private readonly List<MockProtocolDriver> _backgroundSimulators = new();
         private CancellationTokenSource? _simCts;
         private readonly CompositeDisposable _simSubscriptions = new();
 
-        public SimulationService(IDataCoreService dataCore, IConfigurationService configService)
+        public SimulationService(IDataCoreService dataCore, IConfigurationService configService, IApplicationLogger? logger = null)
         {
             _dataCore = dataCore;
             _configService = configService;
+            _logger = logger;
         }
 
         public async Task StartSimulationAsync()
@@ -32,7 +34,7 @@ namespace AvaloniaApplication1.Services
             {
                 foreach (var conn in config.Connections)
                 {
-                    var sim = new MockProtocolDriver(conn.Id);
+                    var sim = new MockProtocolDriver(conn.Id, _logger);
                     
                     var sub = sim.TagUpdates.Subscribe(tag => 
                     {
@@ -41,7 +43,7 @@ namespace AvaloniaApplication1.Services
                     _simSubscriptions.Add(sub);
                     _backgroundSimulators.Add(sim);
 
-                    sim.StartAsync(_simCts.Token).FireAndForget(context: "SimulationService.Start");
+                    sim.StartAsync(_simCts.Token).FireAndForget(_logger, context: "SimulationService.Start");
                 }
             }
         }

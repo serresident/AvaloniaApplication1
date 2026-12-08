@@ -13,6 +13,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
     {
         private readonly List<TagDefinition> _currentTags;
         private readonly IHmiClipboardService? _clipboard;
+        private readonly IApplicationLogger? _logger;
 
         public bool IsImportMode { get; }
 
@@ -39,11 +40,13 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
         public TagImportExportViewModel(
             bool isImportMode, 
             IEnumerable<TagDefinition> currentTags, 
-            IHmiClipboardService? clipboard = null)
+            IHmiClipboardService? clipboard = null,
+            IApplicationLogger? logger = null)
         {
             IsImportMode = isImportMode;
             _currentTags = currentTags?.ToList() ?? new List<TagDefinition>();
             _clipboard = clipboard;
+            _logger = logger;
 
             TagsCount = _currentTags.Count;
 
@@ -121,7 +124,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
             var trimmed = ContentText.Trim();
             if (trimmed.StartsWith("[") || trimmed.StartsWith("{"))
             {
-                imported = TagExportImportService.ImportJson(trimmed);
+                imported = TagExportImportService.ImportJson(trimmed, _logger);
             }
             else
             {

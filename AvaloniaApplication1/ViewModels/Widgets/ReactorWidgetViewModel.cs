@@ -7,7 +7,7 @@ using AvaloniaApplication1.Models.Config;
 using AvaloniaApplication1.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ReactiveUI;
+using Avalonia.Threading;
 
 namespace AvaloniaApplication1.ViewModels.Widgets
 {
@@ -50,8 +50,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 DataService.TagUpdates
                     .Where(tag => tag.ConnId == agSource.ConnId && tag.Address == agSource.Address)
                     .Sample(TimeSpan.FromMilliseconds(100))
-                    .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(tag => IsAgitatorRunning = TagValueConverter.ToBool(tag.Value))
+                    .Subscribe(tag => Dispatcher.UIThread.Post(() =>
+                        IsAgitatorRunning = TagValueConverter.ToBool(tag.Value)))
                     .DisposeWith(Disposables);
             }
 
@@ -68,8 +68,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 DataService.TagUpdates
                     .Where(tag => tag.ConnId == tempSource.ConnId && tag.Address == tempSource.Address)
                     .Sample(TimeSpan.FromMilliseconds(100))
-                    .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(tag => Temperature = TagValueConverter.ToDouble(tag.Value))
+                    .Subscribe(tag => Dispatcher.UIThread.Post(() =>
+                        Temperature = TagValueConverter.ToDouble(tag.Value)))
                     .DisposeWith(Disposables);
             }
 

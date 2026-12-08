@@ -10,7 +10,6 @@ using AvaloniaApplication1.Models.Common;
 using AvaloniaApplication1.Models.Config;
 using AvaloniaApplication1.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
-using ReactiveUI;
 
 namespace AvaloniaApplication1.ViewModels.Widgets
 {

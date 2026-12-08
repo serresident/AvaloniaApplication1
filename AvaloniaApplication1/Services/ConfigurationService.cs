@@ -10,7 +10,13 @@ namespace AvaloniaApplication1.Services
 {
     public class ConfigurationService : IConfigurationService
     {
+        private readonly IApplicationLogger? _logger;
         private string _configFilePath = "config.json";
+
+        public ConfigurationService(IApplicationLogger? logger = null)
+        {
+            _logger = logger;
+        }
         public string CurrentFilePath
         {
             get => _configFilePath;
@@ -51,8 +57,8 @@ namespace AvaloniaApplication1.Services
 
                         if (ConfigMigrationService.NeedsMigration(config))
                         {
-                            Console.WriteLine($"[ConfigurationService] Migrating {CurrentFilePath} to Schema v2...");
-                            config = ConfigMigrationService.Migrate(config, CurrentFilePath);
+                            _logger?.Information("ConfigurationService", $"Migrating {CurrentFilePath} to Schema v2.");
+                            config = ConfigMigrationService.Migrate(config, CurrentFilePath, _logger);
                             await SaveConfigurationAsync(config, CurrentFilePath);
                         }
 
@@ -61,8 +67,7 @@ namespace AvaloniaApplication1.Services
                 }
                 catch (Exception ex)
                 {
-                    // For now, write to console. In a real app, log this error.
-                    Console.WriteLine($"Failed to load configuration from {CurrentFilePath}: {ex.Message}");
+                    _logger?.Error("ConfigurationService", $"Failed to load configuration from {CurrentFilePath}.", ex);
                 }
             }
 
@@ -93,7 +98,7 @@ namespace AvaloniaApplication1.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Failed to save configuration to {targetPath}: {ex.Message}");
+                _logger?.Error("ConfigurationService", $"Failed to save configuration to {targetPath}.", ex);
             }
         }
 
@@ -106,13 +111,13 @@ namespace AvaloniaApplication1.Services
                 var config = await JsonSerializer.DeserializeAsync<HmiConfiguration>(stream, _jsonOptions);
                 if (config != null && ConfigMigrationService.NeedsMigration(config))
                 {
-                    config = ConfigMigrationService.Migrate(config, null);
+                    config = ConfigMigrationService.Migrate(config, null, _logger);
                 }
                 return config ?? new HmiConfiguration { SchemaVersion = ConfigMigrationService.CurrentSchemaVersion };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Failed to load default configuration from assets: {ex.Message}");
+                _logger?.Error("ConfigurationService", "Failed to load default configuration from assets.", ex);
                 return new HmiConfiguration();
             }
         }

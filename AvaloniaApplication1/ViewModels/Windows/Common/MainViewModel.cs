@@ -33,6 +33,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         private readonly IWidgetFactory _widgetFactory;
         private readonly IHmiClipboardService? _hmiClipboardService;
         private readonly IThemeService? _themeService;
+        private readonly IApplicationLogger? _logger;
         private HmiConfiguration? _currentConfig;
 
         public IProjectContextService ProjectContext { get; }
@@ -111,7 +112,8 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             IDialogService dialogService,
             IWidgetFactory widgetFactory,
             IHmiClipboardService? hmiClipboardService = null,
-            IThemeService? themeService = null)
+            IThemeService? themeService = null,
+            IApplicationLogger? logger = null)
         {
             _configurationService = configurationService;
             _dataCoreService = dataCoreService;
@@ -120,6 +122,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _widgetFactory = widgetFactory;
             _hmiClipboardService = hmiClipboardService;
             _themeService = themeService;
+            _logger = logger;
             ProjectContext = projectContext;
 
             if (_themeService != null)
@@ -160,7 +163,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _clockTimer.Start();
 
             // Load configuration
-            LoadConfigAsync().FireAndForget(context: "MainViewModel.ctor");
+            LoadConfigAsync().FireAndForget(_logger, context: "MainViewModel.ctor");
         }
 
         private void UpdateConnectionStatus()
@@ -422,7 +425,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         public ChildWindowViewModel? OpenChildWindow(string title, object content)
         {
             if (content == null) return null;
-            Console.WriteLine($"[MainVM] OpenChildWindow called. title={title}, _currentConfig={_currentConfig != null}, content type={content.GetType().Name}");
+            _logger?.Information("MainViewModel", $"OpenChildWindow: title={title}, hasConfig={_currentConfig != null}, content={content.GetType().Name}");
             if (_currentConfig == null) return null;
 
             object windowContent = content;
@@ -541,7 +544,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 _widgetFactory);
 
             // Start background polling for Modbus/MQTT drivers
-            _dataCoreService.StartAsync().FireAndForget(context: "MainViewModel.LoadConfig");
+            _dataCoreService.StartAsync().FireAndForget(_logger, context: "MainViewModel.LoadConfig");
 
             Dashboard = IsMimicActive ? _mimicDashboard : _mainDashboard;
         }

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Avalonia;
+using AvaloniaApplication1.Services.Piping;
 
 namespace AvaloniaApplication1.Services
 {
@@ -246,8 +246,7 @@ namespace AvaloniaApplication1.Services
 
         public static string PointsToPipeString(IEnumerable<Point> points)
         {
-            return string.Join(" ", points.Select(p => 
-                $"{p.X.ToString("F1", CultureInfo.InvariantCulture)},{p.Y.ToString("F1", CultureInfo.InvariantCulture)}"));
+            return PipePointsSerializer.Format(points, separator: " ", format: "F1");
         }
 
         private sealed class Node

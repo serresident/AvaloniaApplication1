@@ -27,7 +27,7 @@ namespace AvaloniaApplication1.Services
             return JsonSerializer.Serialize(list, JsonOpts);
         }
 
-        public static List<TagDefinition> ImportJson(string json)
+        public static List<TagDefinition> ImportJson(string json, IApplicationLogger? logger = null)
         {
             if (string.IsNullOrWhiteSpace(json))
                 return new List<TagDefinition>();
@@ -50,7 +50,7 @@ namespace AvaloniaApplication1.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[TagExportImportService] JSON parse error: {ex.Message}");
+                logger?.Warning("TagExportImportService", "JSON parse error.", ex);
             }
 
             return new List<TagDefinition>();

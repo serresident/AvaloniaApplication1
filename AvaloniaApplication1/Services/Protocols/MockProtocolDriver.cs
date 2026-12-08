@@ -13,6 +13,7 @@ namespace AvaloniaApplication1.Services.Protocols
         private readonly Subject<TagData> _tagUpdates = new();
         private readonly Random _random = new();
         private readonly SimulationEngine _simulationEngine = new();
+        private readonly IApplicationLogger? _logger;
         private ModbusServerManager? _modbusServerManager;
 
         public IObservable<TagData> TagUpdates => _tagUpdates;
@@ -21,9 +22,10 @@ namespace AvaloniaApplication1.Services.Protocols
         private float _zasActualPower = 150.0f;
         private float _zasSetpointPower = 200.0f;
         
-        public MockProtocolDriver(string connectionId)
+        public MockProtocolDriver(string connectionId, IApplicationLogger? logger = null)
         {
             ConnectionId = connectionId;
+            _logger = logger;
         }
 
         public Task StartAsync(CancellationToken cancellationToken)
@@ -32,19 +34,19 @@ namespace AvaloniaApplication1.Services.Protocols
             EmitInitialStates();
 
             // 2. Start internal Modbus Server if needed by SimulationEngine
-            _modbusServerManager = new ModbusServerManager();
+            _modbusServerManager = new ModbusServerManager(_logger);
             try
             {
                 _modbusServerManager.Start(502, 1);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"MockProtocolDriver caught ModbusServerManager Start error: {ex.Message}");
+                _logger?.Warning("MockProtocolDriver", $"ModbusServerManager start error: {ex.Message}", ex);
                 // Port might be in use, ignore for pure mock
             }
 
             // 3. Start background mock loop
-            Task.Run(() => MockLoop(cancellationToken), cancellationToken).FireAndForget(context: "MockProtocolDriver");
+            Task.Run(() => MockLoop(cancellationToken), cancellationToken).FireAndForget(_logger, context: "MockProtocolDriver");
 
             return Task.CompletedTask;
         }

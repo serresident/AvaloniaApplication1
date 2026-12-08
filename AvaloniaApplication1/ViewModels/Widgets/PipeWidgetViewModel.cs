@@ -1,10 +1,9 @@
 using AvaloniaApplication1.ViewModels.Core;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using AvaloniaApplication1.Models.Config;
 using AvaloniaApplication1.Services;
+using AvaloniaApplication1.Services.Piping;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Avalonia.Threading;
 using Avalonia;
@@ -151,21 +150,32 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             UpdateState();
         }
 
+        private List<Point>? _cachedAbsolutePoints;
+        private string? _cachedPointsText;
+        private double _cachedCol;
+        private double _cachedRow;
+
         public List<Point> GetAbsoluteGridPoints()
         {
-            var list = new List<Point>();
-            if (string.IsNullOrEmpty(PipePoints)) return list;
-            
-            var segments = PipePoints.Split(new[] { ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            foreach (var seg in segments)
+            if (_cachedAbsolutePoints != null &&
+                string.Equals(_cachedPointsText, PipePoints, StringComparison.Ordinal) &&
+                _cachedCol == Col && _cachedRow == Row)
             {
-                var parts = seg.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length == 2 && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double x) && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double y))
-                {
-                    list.Add(new Point(Col + x, Row + y));
-                }
+                // Callers edit the returned vertices while dragging. Never expose the cache itself.
+                return new List<Point>(_cachedAbsolutePoints);
             }
-            return list;
+
+            var relativePoints = PipePointsSerializer.Parse(PipePoints);
+            _cachedAbsolutePoints = new List<Point>(relativePoints.Count);
+            foreach (var point in relativePoints)
+            {
+                _cachedAbsolutePoints.Add(new Point(Col + point.X, Row + point.Y));
+            }
+
+            _cachedPointsText = PipePoints;
+            _cachedCol = Col;
+            _cachedRow = Row;
+            return new List<Point>(_cachedAbsolutePoints);
         }
 
         public void UpdateNetworkState(bool state)
@@ -227,18 +237,24 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             _isNormalizing = true;
             try
             {
-                double minX = points.Min(p => p.X);
-                double maxX = points.Max(p => p.X);
-                double minY = points.Min(p => p.Y);
-                double maxY = points.Max(p => p.Y);
+                double minX = points[0].X;
+                double maxX = points[0].X;
+                double minY = points[0].Y;
+                double maxY = points[0].Y;
+                for (int i = 1; i < points.Count; i++)
+                {
+                    minX = Math.Min(minX, points[i].X);
+                    maxX = Math.Max(maxX, points[i].X);
+                    minY = Math.Min(minY, points[i].Y);
+                    maxY = Math.Max(maxY, points[i].Y);
+                }
 
                 int newCol = (int)Math.Floor(minX);
                 int newRow = (int)Math.Floor(minY);
                 int newSizeX = Math.Max(1, (int)Math.Ceiling(maxX - newCol));
                 int newSizeY = Math.Max(1, (int)Math.Ceiling(maxY - newRow));
 
-                var relativePoints = points.Select(p => new Point(p.X - newCol, p.Y - newRow)).ToList();
-                string newPipePoints = string.Join(";", relativePoints.Select(p => string.Format(CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
+                string newPipePoints = PipePointsSerializer.Format(points, -newCol, -newRow);
 
                 if (Col != newCol) { Col = newCol; OriginalConfig.Position.Col = newCol; }
                 if (Row != newRow) { Row = newRow; OriginalConfig.Position.Row = newRow; }

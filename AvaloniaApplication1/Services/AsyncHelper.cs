@@ -10,6 +10,7 @@ namespace AvaloniaApplication1.Services
         /// </summary>
         internal static void FireAndForget(
             this Task task,
+            IApplicationLogger? logger = null,
             Action<Exception>? onError = null,
             string context = "")
         {
@@ -19,7 +20,8 @@ namespace AvaloniaApplication1.Services
                 {
                     var ex = t.Exception.InnerException ?? t.Exception;
                     var msg = $"[FireAndForget]{(string.IsNullOrEmpty(context) ? "" : $"[{context}]")} {ex.Message}";
-                    Console.WriteLine(msg);
+                    if (logger != null) logger.Error("FireAndForget", string.IsNullOrEmpty(context) ? ex.Message : $"{context}: {ex.Message}", ex);
+                    else System.Diagnostics.Debug.WriteLine(msg);
                     onError?.Invoke(ex);
                 }
             }, TaskContinuationOptions.OnlyOnFaulted);

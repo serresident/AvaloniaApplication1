@@ -1,0 +1,46 @@
+{
+  "//": "Resolved MCP server configs for Kimi plugin import (create_plugin.py --from-mcp-json). Generated 2026-12-07. Paths are machine-specific.",
+  "mcpServers": {
+    "avalonia-docs": {
+      "type": "http",
+      "url": "https://docs-mcp.avaloniaui.net/mcp"
+    },
+    "binlog-mcp": {
+      "command": "dotnet",
+      "args": [
+        "C:\\Users\\adm\\.nuget\\packages\\microsoft.aitools.binlogmcp\\3.0.5\\tools\\net10.0\\any\\Microsoft.AITools.BinlogMcp.dll"
+      ],
+      "env": {
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+        "DOTNET_NOLOGO": "1"
+      }
+    },
+    "sharplens": {
+      "command": "dotnet",
+      "args": [
+        "C:\\Users\\adm\\.nuget\\packages\\sharplensmcp\\1.6.4\\tools\\net8.0\\any\\SharpLensMcp.dll"
+      ],
+      "env": {
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+        "DOTNET_NOLOGO": "1"
+      }
+    },
+    "scada-bridge": {
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "G:\\Мой диск\\1 for ai\\avalonia\\avalonia _continue concept\\AvaloniaApplication1\\scripts\\scada_mcp.ps1"
+      ]
+    },
+    "xamlmcp": {
+      "command": "dotnet",
+      "args": [
+        "C:\\Users\\adm\\projects\\XamlMcp\\src\\XamlMcp.Server\\bin\\Release\\net10.0\\XamlMcp.Server.dll",
+        "serve"
+      ]
+    }
+  }
+}

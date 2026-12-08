@@ -33,6 +33,7 @@ namespace AvaloniaApplication1.Services
         private readonly IHmiClipboardService? _hmiClipboardService;
         private readonly IConfigurationService? _configurationService;
         private readonly IThemeService? _themeService;
+        private readonly IApplicationLogger? _logger;
 
         public DialogService(
             IDataCoreService dataCoreService, 
@@ -41,7 +42,8 @@ namespace AvaloniaApplication1.Services
             ISimulationService? simulationService = null,
             IHmiClipboardService? hmiClipboardService = null,
             IConfigurationService? configurationService = null,
-            IThemeService? themeService = null)
+            IThemeService? themeService = null,
+            IApplicationLogger? logger = null)
         {
             _dataCoreService = dataCoreService;
             _projectContext = projectContext;
@@ -50,6 +52,7 @@ namespace AvaloniaApplication1.Services
             _hmiClipboardService = hmiClipboardService;
             _configurationService = configurationService;
             _themeService = themeService;
+            _logger = logger;
         }
 
         public IChildWindowService? ChildWindowService { get; set; }
@@ -227,7 +230,7 @@ namespace AvaloniaApplication1.Services
 
         public async Task ShowTagManagerAsync(HmiConfiguration config)
         {
-            var vm = new TagManagerViewModel(config, _dataCoreService.TagManager, this, _configurationService, _hmiClipboardService);
+            var vm = new TagManagerViewModel(config, _dataCoreService.TagManager, this, _configurationService, _hmiClipboardService, _logger);
 
             if (MainWindow != null)
             {
@@ -299,7 +302,7 @@ namespace AvaloniaApplication1.Services
         {
             if (MainWindow == null) return null;
 
-            var vm = new TagImportExportViewModel(isImportMode, currentTags, clipboard ?? _hmiClipboardService);
+            var vm = new TagImportExportViewModel(isImportMode, currentTags, clipboard ?? _hmiClipboardService, _logger);
             var window = new TagImportExportWindow
             {
                 DataContext = vm

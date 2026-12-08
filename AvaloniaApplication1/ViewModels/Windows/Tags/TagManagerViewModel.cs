@@ -28,6 +28,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
         private readonly IDialogService _dialogService;
         private readonly IConfigurationService? _configurationService;
         private readonly IHmiClipboardService? _clipboard;
+        private readonly IApplicationLogger? _logger;
         private readonly CompositeDisposable _disposables = new();
 
         private readonly ConcurrentDictionary<string, TagItemViewModel> _tagMap = new(StringComparer.OrdinalIgnoreCase);
@@ -193,13 +194,15 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
             ITagManagerService tagManager,
             IDialogService dialogService,
             IConfigurationService? configurationService = null,
-            IHmiClipboardService? clipboard = null)
+            IHmiClipboardService? clipboard = null,
+            IApplicationLogger? logger = null)
         {
             _config = config;
             _tagManager = tagManager;
             _dialogService = dialogService;
             _configurationService = configurationService;
             _clipboard = clipboard;
+            _logger = logger;
 
             InitializeConnectionFilters();
             LoadTags();
@@ -538,11 +541,11 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
                 try
                 {
                     await _configurationService.SaveConfigurationAsync(_config);
-                    Console.WriteLine($"[TagManager] Synchronized and saved {_config.Tags.Count} tags to project configuration.");
+                    _logger?.Information("TagManager", $"Synchronized and saved {_config.Tags.Count} tags to project configuration.");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[TagManager] Config save failed: {ex.Message}");
+                    _logger?.Error("TagManager", "Config save failed.", ex);
                 }
             }
         }

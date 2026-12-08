@@ -231,6 +231,8 @@ namespace AvaloniaApplication1.Controls.Equipment
         private static readonly SolidColorBrush FeedbackBarBgBrushLight = new SolidColorBrush(Color.FromRgb(220, 222, 226));
         private static readonly Pen FeedbackBarBgPenDark = new Pen(new SolidColorBrush(Color.FromRgb(80, 80, 80)), 1);
         private static readonly Pen FeedbackBarBgPenLight = new Pen(new SolidColorBrush(Color.FromRgb(160, 160, 160)), 1);
+        private static readonly SolidColorBrush ActuatorLineBrush = new SolidColorBrush(Color.FromRgb(60, 60, 60));
+        private static readonly Typeface LabelTypeface = new Typeface("Inter", FontStyle.Normal, FontWeight.Bold);
 
         public ValveControl()
         {
@@ -259,6 +261,191 @@ namespace AvaloniaApplication1.Controls.Equipment
                 _cachedActuatorBrush = new SolidColorBrush(color);
             }
             return _cachedActuatorBrush;
+        }
+
+        private StreamGeometry? _leftBodyGeometry;
+        private StreamGeometry? _rightBodyGeometry;
+        private StreamGeometry? _centerTriangleGeometry;
+        private StreamGeometry? _domeGeometry;
+        private double _geometryWidth;
+        private double _geometryHeight;
+        private double _geometryFlowSize;
+        private double _geometryCrossSize;
+
+        private Pen? _stemPen;
+        private double _stemPenThickness;
+        private Pen? _platePen;
+        private double _platePenThickness;
+        private Pen? _wheelPen;
+        private double _wheelPenThickness;
+        private Color _wheelPenColor;
+
+        private FormattedText? _actuatorText;
+        private string? _actuatorTextValue;
+        private double _actuatorTextSize;
+        private FormattedText? _feedbackText;
+        private double _feedbackTextValue;
+        private double _feedbackTextSize;
+
+        private SolidColorBrush? _feedbackFillBrush;
+        private Color _feedbackFillColor;
+
+        private string? _activeColorSource;
+        private Color _parsedActiveColor;
+        private string? _inactiveColorSource;
+        private Color _parsedInactiveColor;
+
+        private void EnsureGeometry(double width, double height, double flowSize, double crossSize)
+        {
+            if (_leftBodyGeometry != null &&
+                _geometryWidth == width &&
+                _geometryHeight == height &&
+                _geometryFlowSize == flowSize &&
+                _geometryCrossSize == crossSize)
+            {
+                return;
+            }
+
+            _geometryWidth = width;
+            _geometryHeight = height;
+            _geometryFlowSize = flowSize;
+            _geometryCrossSize = crossSize;
+
+            double cx = width / 2;
+            double cy = height / 2;
+            double left = cx - flowSize / 2;
+            double right = cx + flowSize / 2;
+            double top = cy - crossSize / 2;
+            double bottom = cy + crossSize / 2;
+
+            _leftBodyGeometry = new StreamGeometry();
+            using (var ctx = _leftBodyGeometry.Open())
+            {
+                ctx.BeginFigure(new Point(left, top), true);
+                ctx.LineTo(new Point(cx, cy));
+                ctx.LineTo(new Point(left, bottom));
+                ctx.EndFigure(true);
+            }
+
+            _rightBodyGeometry = new StreamGeometry();
+            using (var ctx = _rightBodyGeometry.Open())
+            {
+                ctx.BeginFigure(new Point(right, top), true);
+                ctx.LineTo(new Point(cx, cy));
+                ctx.LineTo(new Point(right, bottom));
+                ctx.EndFigure(true);
+            }
+
+            double triSize = Math.Max(6.0, flowSize * 0.2);
+            _centerTriangleGeometry = new StreamGeometry();
+            using (var ctx = _centerTriangleGeometry.Open())
+            {
+                ctx.BeginFigure(new Point(cx - triSize / 2, cy - triSize / 3), true);
+                ctx.LineTo(new Point(cx + triSize / 2, cy - triSize / 3));
+                ctx.LineTo(new Point(cx, cy + triSize * 2 / 3));
+                ctx.EndFigure(true);
+            }
+
+            double stemTop = cy - flowSize * 0.5;
+            double headSize = Math.Max(10, flowSize * 0.35);
+            double domeW = headSize * 1.3;
+            double domeH = headSize * 0.6;
+            _domeGeometry = new StreamGeometry();
+            using (var ctx = _domeGeometry.Open())
+            {
+                ctx.BeginFigure(new Point(cx - domeW / 2, stemTop), true);
+                ctx.ArcTo(new Point(cx + domeW / 2, stemTop), new Size(domeW / 2, domeH), 0, false, SweepDirection.Clockwise, true);
+                ctx.EndFigure(true);
+            }
+        }
+
+        private static Pen GetActuatorLinePen(ref Pen? cachedPen, ref double cachedThickness, double thickness)
+        {
+            if (cachedPen == null || cachedThickness != thickness)
+            {
+                cachedPen = new Pen(ActuatorLineBrush, thickness);
+                cachedThickness = thickness;
+            }
+            return cachedPen;
+        }
+
+        private Pen GetWheelPen(Color color, double thickness)
+        {
+            if (_wheelPen == null || _wheelPenColor != color || _wheelPenThickness != thickness)
+            {
+                _wheelPen = new Pen(GetActuatorBrush(color), thickness);
+                _wheelPenColor = color;
+                _wheelPenThickness = thickness;
+            }
+            return _wheelPen;
+        }
+
+        private FormattedText GetActuatorText(string letter, double headSize)
+        {
+            double fontSize = headSize * 0.75;
+            if (_actuatorText == null || _actuatorTextValue != letter || _actuatorTextSize != fontSize)
+            {
+                _actuatorText = new FormattedText(
+                    letter,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight,
+                    LabelTypeface,
+                    fontSize,
+                    Brushes.Black);
+                _actuatorTextValue = letter;
+                _actuatorTextSize = fontSize;
+            }
+            return _actuatorText;
+        }
+
+        private FormattedText GetFeedbackText(double feedback, double barHeight)
+        {
+            double fontSize = barHeight * 0.8;
+            if (_feedbackText == null || !_feedbackTextValue.Equals(feedback) || _feedbackTextSize != fontSize)
+            {
+                _feedbackText = new FormattedText(
+                    $"{feedback:F0}%",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight,
+                    LabelTypeface,
+                    fontSize,
+                    Brushes.White);
+                _feedbackTextValue = feedback;
+                _feedbackTextSize = fontSize;
+            }
+            return _feedbackText;
+        }
+
+        private IBrush GetFeedbackFillBrush(Color color)
+        {
+            if (_feedbackFillBrush == null || _feedbackFillColor != color)
+            {
+                _feedbackFillBrush = new SolidColorBrush(color);
+                _feedbackFillColor = color;
+            }
+            return _feedbackFillBrush;
+        }
+
+        private Color GetActiveColor()
+        {
+            string source = ActiveColor;
+            if (_activeColorSource != source)
+            {
+                _parsedActiveColor = ParseHexColor(source);
+                _activeColorSource = source;
+            }
+            return _parsedActiveColor;
+        }
+
+        private Color GetInactiveColor()
+        {
+            string source = InactiveColor;
+            if (_inactiveColorSource != source)
+            {
+                _parsedInactiveColor = ParseHexColor(source);
+                _inactiveColorSource = source;
+            }
+            return _parsedInactiveColor;
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -312,9 +499,11 @@ namespace AvaloniaApplication1.Controls.Equipment
             double cx = w / 2;
             double cy = h / 2;
 
-            // Parse configured colors
-            Color activeCol = ParseHexColor(ActiveColor);
-            Color inactiveCol = ParseHexColor(InactiveColor);
+            EnsureGeometry(w, h, flowSize, crossSize);
+
+            // Parse configured colors only when their source strings change.
+            Color activeCol = GetActiveColor();
+            Color inactiveCol = GetInactiveColor();
             
             // Standard HMI dark/light grey for butterflies
             Color greyCol = StandardGreyColor; 
@@ -374,18 +563,7 @@ namespace AvaloniaApplication1.Controls.Equipment
             // 5. Draw Red Triangle in center if cutoff valve is CLOSED (and not moving, not in sensor fault)
             if (!string.Equals(ValveType, "Regulating", StringComparison.OrdinalIgnoreCase) && !IsOpen && !IsMoving && !IsSensorFault)
             {
-                double triSize = Math.Max(6.0, flowSize * 0.2);
-                var triGeom = new StreamGeometry();
-                using (var ctx = triGeom.Open())
-                {
-                    ctx.BeginFigure(new Point(cx - triSize / 2, cy - triSize / 3), true);
-                    ctx.LineTo(new Point(cx + triSize / 2, cy - triSize / 3));
-                    ctx.LineTo(new Point(cx, cy + triSize * 2 / 3));
-                    ctx.EndFigure(true);
-                }
-                var triBrush = Brushes.Red;
-                var triPen = CenterTrianglePen;
-                context.DrawGeometry(triBrush, triPen, triGeom);
+                context.DrawGeometry(Brushes.Red, CenterTrianglePen, _centerTriangleGeometry!);
             }
 
             // Pop rotation
@@ -417,41 +595,13 @@ namespace AvaloniaApplication1.Controls.Equipment
 
         private void DrawValveBody(DrawingContext context, double cx, double cy, double w, double h, Color bodyColor)
         {
-            double left = cx - w / 2;
-            double right = cx + w / 2;
-            double top = cy - h / 2;
-            double bottom = cy + h / 2;
-
-            // Left triangle
-            var leftGeom = new StreamGeometry();
-            using (var ctx = leftGeom.Open())
-            {
-                ctx.BeginFigure(new Point(left, top), true);
-                ctx.LineTo(new Point(cx, cy));
-                ctx.LineTo(new Point(left, bottom));
-                ctx.EndFigure(true);
-            }
-
-            // Right triangle
-            var rightGeom = new StreamGeometry();
-            using (var ctx = rightGeom.Open())
-            {
-                ctx.BeginFigure(new Point(right, top), true);
-                ctx.LineTo(new Point(cx, cy));
-                ctx.LineTo(new Point(right, bottom));
-                ctx.EndFigure(true);
-            }
-
-            // Brush & Pen
             var fillBrush = GetBodyBrush(bodyColor);
-            var borderPen = ValveBorderPen;
-
-            context.DrawGeometry(fillBrush, borderPen, leftGeom);
-            context.DrawGeometry(fillBrush, borderPen, rightGeom);
+            context.DrawGeometry(fillBrush, ValveBorderPen, _leftBodyGeometry!);
+            context.DrawGeometry(fillBrush, ValveBorderPen, _rightBodyGeometry!);
 
             // Center joint circle
             double jointRadius = Math.Max(2.5, w * 0.08);
-            context.DrawEllipse(Brushes.LightGray, borderPen, new Point(cx, cy), jointRadius, jointRadius);
+            context.DrawEllipse(Brushes.LightGray, ValveBorderPen, new Point(cx, cy), jointRadius, jointRadius);
         }
 
         private void DrawActuator(DrawingContext context, double cx, double cy, double flowSize, double crossSize, Color actuatorColor)
@@ -460,7 +610,7 @@ namespace AvaloniaApplication1.Controls.Equipment
                 return;
 
             double stemThickness = Math.Max(1.5, flowSize * 0.05);
-            var stemPen = new Pen(new SolidColorBrush(Color.FromRgb(60, 60, 60)), stemThickness);
+            var stemPen = GetActuatorLinePen(ref _stemPen, ref _stemPenThickness, stemThickness);
 
             // Stem goes up (towards top border)
             double stemTop = cy - flowSize * 0.5; // end of stem
@@ -485,13 +635,7 @@ namespace AvaloniaApplication1.Controls.Equipment
 
                 // Draw letter inside (P for Regulating, S for CutOff)
                 string letter = string.Equals(ValveType, "Regulating", StringComparison.OrdinalIgnoreCase) ? "P" : "S";
-                var text = new FormattedText(
-                    letter,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    FlowDirection.LeftToRight,
-                    new Typeface("Inter", FontStyle.Normal, FontWeight.Bold),
-                    headSize * 0.75,
-                    Brushes.Black);
+                var text = GetActuatorText(letter, headSize);
 
                 double textCx = cx;
                 double textCy = stemTop - rectH / 2;
@@ -520,21 +664,11 @@ namespace AvaloniaApplication1.Controls.Equipment
                 double plateThickness = Math.Max(1.5, flowSize * 0.04);
 
                 // Draw flat horizontal plate at stemTop
-                var platePen = new Pen(new SolidColorBrush(Color.FromRgb(60, 60, 60)), plateThickness);
+                var platePen = GetActuatorLinePen(ref _platePen, ref _platePenThickness, plateThickness);
                 context.DrawLine(platePen, new Point(cx - domeW / 2, stemTop), new Point(cx + domeW / 2, stemTop));
 
-                // Draw dome (semicircle) on top of the plate
-                var domeGeom = new StreamGeometry();
-                using (var ctx = domeGeom.Open())
-                {
-                    ctx.BeginFigure(new Point(cx - domeW / 2, stemTop), true);
-                    ctx.ArcTo(new Point(cx + domeW / 2, stemTop), new Size(domeW / 2, domeH), 0, false, SweepDirection.Clockwise, true);
-                    ctx.EndFigure(true);
-                }
-
                 var domeBrush = GetActuatorBrush(actuatorColor);
-                var domePen = new Pen(new SolidColorBrush(Color.FromRgb(40, 40, 40)), 1.0);
-                context.DrawGeometry(domeBrush, domePen, domeGeom);
+                context.DrawGeometry(domeBrush, BoxOutlinePen, _domeGeometry!);
             }
             else if (string.Equals(ActuatorType, "Manual", StringComparison.OrdinalIgnoreCase))
             {
@@ -542,7 +676,7 @@ namespace AvaloniaApplication1.Controls.Equipment
                 double wheelW = headSize * 1.1;
                 double plateThickness = Math.Max(2.0, flowSize * 0.05);
 
-                var wheelPen = new Pen(new SolidColorBrush(actuatorColor), plateThickness);
+                var wheelPen = GetWheelPen(actuatorColor, plateThickness);
                 context.DrawLine(wheelPen, new Point(cx - wheelW / 2, stemTop), new Point(cx + wheelW / 2, stemTop));
                 context.DrawLine(wheelPen, new Point(cx - wheelW / 2, stemTop - 2), new Point(cx - wheelW / 2, stemTop + 2));
                 context.DrawLine(wheelPen, new Point(cx + wheelW / 2, stemTop - 2), new Point(cx + wheelW / 2, stemTop + 2));
@@ -588,19 +722,13 @@ namespace AvaloniaApplication1.Controls.Equipment
             if (fillW > 0.5)
             {
                 Color fillColor = InterpolateColor(inactiveCol, activeCol, feedback / 100.0);
-                var fillBrush = new SolidColorBrush(fillColor);
+                var fillBrush = GetFeedbackFillBrush(fillColor);
                 var fillRect = new Rect(barX + 1, barY + 1, fillW - 2, barH - 2);
                 context.DrawRectangle(fillBrush, null, fillRect, 1, 1);
             }
 
             // Text label
-            var formattedText = new FormattedText(
-                $"{feedback:F0}%",
-                System.Globalization.CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight,
-                new Typeface("Inter", FontStyle.Normal, FontWeight.Bold),
-                barH * 0.8,
-                Brushes.White);
+            var formattedText = GetFeedbackText(feedback, barH);
 
             double textX = barX + (barW - formattedText.Width) / 2;
             double textY = barY + (barH - formattedText.Height) / 2;

@@ -7,3 +7,19 @@
 !/.agents/skills/
 !/.agents/rules/
 
+
+# Memory diagnostics
+artifacts/dumps/
+*.gcdump
+*.dmp
+
+# Generated UI validation artifacts
+artifacts/ui_preview.png
+artifacts/ui_tree.json
+artifacts/logs/
+
+# Local nested workspace copy
+/avanHMI/
+
+# Session transcripts may contain sensitive data
+docs/chat_history/transcript_full.jsonl

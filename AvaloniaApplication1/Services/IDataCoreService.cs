@@ -28,7 +28,7 @@ namespace AvaloniaApplication1.Services
         TagSnapshot GetTagSnapshot(string tagId);
         TagSnapshot GetTagSnapshot(string connId, string address);
 
-        void ForceOverride(string tagId, object value);
+        void ForceOverride(string tagId, object value, bool writeToPlc = true);
         void ClearOverride(string tagId);
     }
 }

@@ -21,7 +21,7 @@ namespace AvaloniaApplication1.Services
             return config.SchemaVersion < CurrentSchemaVersion || config.Tags == null || (config.Tags.Count == 0 && HasAnyDataSources(config));
         }
 
-        public static HmiConfiguration Migrate(HmiConfiguration config, string? sourceFilePath = null)
+        public static HmiConfiguration Migrate(HmiConfiguration config, string? sourceFilePath = null, IApplicationLogger? logger = null)
         {
             if (config == null) return new HmiConfiguration { SchemaVersion = CurrentSchemaVersion };
 
@@ -33,11 +33,11 @@ namespace AvaloniaApplication1.Services
                     var dir = Path.GetDirectoryName(sourceFilePath) ?? string.Empty;
                     var backupPath = Path.Combine(dir, "config.v1.backup.json");
                     File.Copy(sourceFilePath, backupPath, overwrite: true);
-                    Console.WriteLine($"[ConfigMigration] Schema v1 backup successfully created at: {backupPath}");
+                    logger?.Information("ConfigMigration", $"Schema v1 backup successfully created at: {backupPath}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[ConfigMigration] Warning: Could not create config backup: {ex.Message}");
+                    logger?.Warning("ConfigMigration", "Could not create config backup.", ex);
                 }
             }
 
@@ -143,7 +143,7 @@ namespace AvaloniaApplication1.Services
             }
 
             config.SchemaVersion = CurrentSchemaVersion;
-            Console.WriteLine($"[ConfigMigration] Migration to Schema v2 completed: {config.Tags.Count} tags registered in centralized dictionary.");
+            logger?.Information("ConfigMigration", $"Migration to Schema v2 completed: {config.Tags.Count} tags registered in centralized dictionary.");
             return config;
         }
 

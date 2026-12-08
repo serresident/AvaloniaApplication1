@@ -149,17 +149,54 @@ namespace AvaloniaApplication1.Controls.Piping
         private static readonly IBrush MarkerBrush = Brushes.White;
         private static readonly Pen MarkerPen = new Pen(Brushes.DodgerBlue, 2);
 
-        private SolidColorBrush? _cachedBaseBrush;
-        private Color _cachedBaseColor;
+        private RenderModel? _renderModel;
+        private string? _renderPoints;
+        private double _renderCellSize;
+        private double _renderThickness;
+        private Color _renderBaseColor;
+        private string? _renderStartFitting;
+        private string? _renderEndFitting;
+        private bool _renderShowFlanges;
 
-        private IBrush GetBaseBrush(Color color)
+        private readonly struct SegmentRenderData
         {
-            if (_cachedBaseBrush == null || _cachedBaseColor != color)
+            public SegmentRenderData(StreamGeometry geometry, IBrush brush)
             {
-                _cachedBaseColor = color;
-                _cachedBaseBrush = new SolidColorBrush(color);
+                Geometry = geometry;
+                Brush = brush;
             }
-            return _cachedBaseBrush;
+
+            public StreamGeometry Geometry { get; }
+            public IBrush Brush { get; }
+        }
+
+        private sealed class RenderModel
+        {
+            public RenderModel(
+                List<Point> pixelPoints,
+                List<SegmentRenderData> segments,
+                IBrush baseBrush,
+                StreamGeometry? startFlange,
+                StreamGeometry? endFlange,
+                bool hasStartElbow,
+                bool hasEndElbow)
+            {
+                PixelPoints = pixelPoints;
+                Segments = segments;
+                BaseBrush = baseBrush;
+                StartFlange = startFlange;
+                EndFlange = endFlange;
+                HasStartElbow = hasStartElbow;
+                HasEndElbow = hasEndElbow;
+            }
+
+            public List<Point> PixelPoints { get; }
+            public List<SegmentRenderData> Segments { get; }
+            public IBrush BaseBrush { get; }
+            public StreamGeometry? StartFlange { get; }
+            public StreamGeometry? EndFlange { get; }
+            public bool HasStartElbow { get; }
+            public bool HasEndElbow { get; }
         }
 
         private static ContextMenu? _activeMenu;
@@ -199,159 +236,43 @@ namespace AvaloniaApplication1.Controls.Piping
         {
             base.Render(context);
 
-            if (string.IsNullOrEmpty(Points)) return;
+            var model = GetRenderModel();
+            var pixelPoints = model.PixelPoints;
+            if (pixelPoints.Count < 2) return;
 
-            var gridPoints = ParsePoints(Points);
-            if (gridPoints.Count < 2) return;
-
-            double cellSize = CellSize;
-            var pixelPoints = new List<Point>();
-            foreach (var gp in gridPoints)
+            foreach (var segment in model.Segments)
             {
-                pixelPoints.Add(new Point(gp.X * cellSize + cellSize / 2, gp.Y * cellSize + cellSize / 2));
+                context.DrawGeometry(segment.Brush, null, segment.Geometry);
             }
 
             double thickness = Thickness;
-            
-            // Determine base color
-            Color baseColor = InactiveColor;
-            if (IsFilled)
+            if (model.HasStartElbow)
             {
-                baseColor = ActiveColor;
+                context.DrawEllipse(model.BaseBrush, null, pixelPoints[0], thickness / 2, thickness / 2);
             }
-            else if (PipeColor is SolidColorBrush scb)
+            if (model.HasEndElbow)
             {
-                baseColor = scb.Color;
+                context.DrawEllipse(model.BaseBrush, null, pixelPoints[pixelPoints.Count - 1], thickness / 2, thickness / 2);
             }
 
-            // Calculations for start and end fittings
-            Point startPoint = pixelPoints[0];
-            Point nextPoint = pixelPoints[1];
-            double startAngle = GetSegmentAngle(startPoint, nextPoint);
-
-            double startElbowDir = 0;
-            bool hasStartElbow = false;
-            if (StartFitting == "Elbow90") { startElbowDir = startAngle - Math.PI / 2; hasStartElbow = true; }
-            else if (StartFitting == "ElbowMinus90") { startElbowDir = startAngle + Math.PI / 2; hasStartElbow = true; }
-            else if (StartFitting == "Elbow45") { startElbowDir = startAngle - 3 * Math.PI / 4; hasStartElbow = true; }
-            else if (StartFitting == "ElbowMinus45") { startElbowDir = startAngle + 3 * Math.PI / 4; hasStartElbow = true; }
-
-            Point endPoint = pixelPoints[pixelPoints.Count - 1];
-            Point prevPoint = pixelPoints[pixelPoints.Count - 2];
-            double endAngle = GetSegmentAngle(prevPoint, endPoint);
-
-            double endElbowDir = 0;
-            bool hasEndElbow = false;
-            if (EndFitting == "Elbow90") { endElbowDir = endAngle + Math.PI / 2; hasEndElbow = true; }
-            else if (EndFitting == "ElbowMinus90") { endElbowDir = endAngle - Math.PI / 2; hasEndElbow = true; }
-            else if (EndFitting == "Elbow45") { endElbowDir = endAngle + Math.PI / 4; hasEndElbow = true; }
-            else if (EndFitting == "ElbowMinus45") { endElbowDir = endAngle - Math.PI / 4; hasEndElbow = true; }
-
-            // Flange dimensions
-            double flangeThickness = Math.Clamp(thickness * 0.4, 2.0, 8.0);
-            bool hasStartFlange = (StartFitting == "Flange" && ShowFlanges && pixelPoints.Count >= 2);
-            bool hasEndFlange = (EndFitting == "Flange" && ShowFlanges && pixelPoints.Count >= 2);
-
-            // Compute actual start and end positions for 3D segments (offsetting behind the flange plates)
-            Point seg0Start = pixelPoints[0];
-            if (hasStartFlange)
-            {
-                double dx = pixelPoints[1].X - pixelPoints[0].X;
-                double dy = pixelPoints[1].Y - pixelPoints[0].Y;
-                double dist = Math.Sqrt(dx * dx + dy * dy);
-                if (dist > flangeThickness)
-                {
-                    seg0Start = new Point(pixelPoints[0].X + (dx / dist) * flangeThickness,
-                                          pixelPoints[0].Y + (dy / dist) * flangeThickness);
-                }
-            }
-
-            Point segLastEnd = pixelPoints[pixelPoints.Count - 1];
-            if (hasEndFlange)
-            {
-                int last = pixelPoints.Count - 1;
-                double dx = pixelPoints[last].X - pixelPoints[last - 1].X;
-                double dy = pixelPoints[last].Y - pixelPoints[last - 1].Y;
-                double dist = Math.Sqrt(dx * dx + dy * dy);
-                if (dist > flangeThickness)
-                {
-                    segLastEnd = new Point(pixelPoints[last].X - (dx / dist) * flangeThickness,
-                                           pixelPoints[last].Y - (dy / dist) * flangeThickness);
-                }
-            }
-
-            // 1. Draw 3D segments
-            for (int i = 0; i < pixelPoints.Count - 1; i++)
-            {
-                Point p1 = (i == 0) ? seg0Start : pixelPoints[i];
-                Point p2 = (i == pixelPoints.Count - 2) ? segLastEnd : pixelPoints[i + 1];
-                Draw3DSegment(context, p1, p2, baseColor, thickness);
-            }
-
-            // 2. Draw Elbow extensions
-            var baseBrush = GetBaseBrush(baseColor);
-            if (hasStartElbow)
-            {
-                double elbowLength = thickness * 1.2;
-                Point pElbow = startPoint + new Point(Math.Cos(startElbowDir) * elbowLength, Math.Sin(startElbowDir) * elbowLength);
-                Draw3DSegment(context, startPoint, pElbow, baseColor, thickness);
-                context.DrawEllipse(baseBrush, null, startPoint, thickness / 2, thickness / 2);
-            }
-            if (hasEndElbow)
-            {
-                double elbowLength = thickness * 1.2;
-                Point pElbow = endPoint + new Point(Math.Cos(endElbowDir) * elbowLength, Math.Sin(endElbowDir) * elbowLength);
-                Draw3DSegment(context, endPoint, pElbow, baseColor, thickness);
-                context.DrawEllipse(baseBrush, null, endPoint, thickness / 2, thickness / 2);
-            }
-
-            // 3. Draw joint plates, elbows, and flanges
             bool isLight = Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light;
             var flangeBorderPen = isLight ? FlangeBorderPenLight : FlangeBorderPenDark;
-
             for (int i = 0; i < pixelPoints.Count; i++)
             {
-                Point p = pixelPoints[i];
-
-                if (i == 0) // Start
+                if (i == 0 && model.StartFlange != null)
                 {
-                    if (hasStartFlange)
-                    {
-                        double dx = pixelPoints[1].X - pixelPoints[0].X;
-                        double dy = pixelPoints[1].Y - pixelPoints[0].Y;
-                        double dist = Math.Sqrt(dx * dx + dy * dy);
-                        double ux = dist > 0.001 ? dx / dist : 1.0;
-                        double uy = dist > 0.001 ? dy / dist : 0.0;
-
-                        // Outer face is exactly at p, center of plate is offset backwards by half-thickness
-                        Point flangeCenter = new Point(p.X + ux * (flangeThickness / 2.0),
-                                                       p.Y + uy * (flangeThickness / 2.0));
-                        DrawFlangePlate(context, flangeCenter, startAngle, FlangeBrush, flangeBorderPen, thickness);
-                    }
+                    context.DrawGeometry(FlangeBrush, flangeBorderPen, model.StartFlange);
                 }
-                else if (i == pixelPoints.Count - 1) // End
+                else if (i == pixelPoints.Count - 1 && model.EndFlange != null)
                 {
-                    if (hasEndFlange)
-                    {
-                        double dx = pixelPoints[i].X - pixelPoints[i - 1].X;
-                        double dy = pixelPoints[i].Y - pixelPoints[i - 1].Y;
-                        double dist = Math.Sqrt(dx * dx + dy * dy);
-                        double ux = dist > 0.001 ? dx / dist : 1.0;
-                        double uy = dist > 0.001 ? dy / dist : 0.0;
-
-                        // Outer face is exactly at p, center of plate is offset backwards by half-thickness
-                        Point flangeCenter = new Point(p.X - ux * (flangeThickness / 2.0),
-                                                       p.Y - uy * (flangeThickness / 2.0));
-                        DrawFlangePlate(context, flangeCenter, endAngle, FlangeBrush, flangeBorderPen, thickness);
-                    }
+                    context.DrawGeometry(FlangeBrush, flangeBorderPen, model.EndFlange);
                 }
-                else // Mid corner
+                else if (i > 0 && i < pixelPoints.Count - 1)
                 {
-                    context.DrawEllipse(baseBrush, null, p, thickness / 2, thickness / 2);
+                    context.DrawEllipse(model.BaseBrush, null, pixelPoints[i], thickness / 2, thickness / 2);
                 }
             }
 
-            // 4. Markers in Design Mode
             if (IsDesignMode && IsEditingVertices)
             {
                 for (int i = 0; i < pixelPoints.Count; i++)
@@ -361,16 +282,179 @@ namespace AvaloniaApplication1.Controls.Piping
             }
         }
 
-        private void Draw3DSegment(DrawingContext context, Point p1, Point p2, Color baseColor, double thickness)
+        private RenderModel GetRenderModel()
+        {
+            string points = Points;
+            double cellSize = CellSize;
+            double thickness = Thickness;
+            string startFitting = StartFitting;
+            string endFitting = EndFitting;
+            bool showFlanges = ShowFlanges;
+            Color baseColor = IsFilled
+                ? ActiveColor
+                : PipeColor is SolidColorBrush solidBrush ? solidBrush.Color : InactiveColor;
+
+            if (_renderModel != null &&
+                _renderPoints == points &&
+                _renderCellSize == cellSize &&
+                _renderThickness == thickness &&
+                _renderBaseColor == baseColor &&
+                _renderStartFitting == startFitting &&
+                _renderEndFitting == endFitting &&
+                _renderShowFlanges == showFlanges)
+            {
+                return _renderModel;
+            }
+
+            _renderPoints = points;
+            _renderCellSize = cellSize;
+            _renderThickness = thickness;
+            _renderBaseColor = baseColor;
+            _renderStartFitting = startFitting;
+            _renderEndFitting = endFitting;
+            _renderShowFlanges = showFlanges;
+            _renderModel = BuildRenderModel(points, cellSize, thickness, startFitting, endFitting, showFlanges, baseColor);
+            return _renderModel;
+        }
+
+        private static RenderModel BuildRenderModel(
+            string points,
+            double cellSize,
+            double thickness,
+            string startFitting,
+            string endFitting,
+            bool showFlanges,
+            Color baseColor)
+        {
+            var gridPoints = ParsePoints(points);
+            var pixelPoints = new List<Point>(gridPoints.Count);
+            foreach (var point in gridPoints)
+            {
+                pixelPoints.Add(new Point(point.X * cellSize + cellSize / 2, point.Y * cellSize + cellSize / 2));
+            }
+
+            var segments = new List<SegmentRenderData>(Math.Max(0, pixelPoints.Count + 1));
+            var baseBrush = new SolidColorBrush(baseColor);
+            if (pixelPoints.Count < 2)
+            {
+                return new RenderModel(pixelPoints, segments, baseBrush, null, null, false, false);
+            }
+
+            Point startPoint = pixelPoints[0];
+            double startAngle = GetSegmentAngle(startPoint, pixelPoints[1]);
+            Point endPoint = pixelPoints[pixelPoints.Count - 1];
+            double endAngle = GetSegmentAngle(pixelPoints[pixelPoints.Count - 2], endPoint);
+
+            double startElbowDir = 0;
+            bool hasStartElbow = true;
+            if (startFitting == "Elbow90") startElbowDir = startAngle - Math.PI / 2;
+            else if (startFitting == "ElbowMinus90") startElbowDir = startAngle + Math.PI / 2;
+            else if (startFitting == "Elbow45") startElbowDir = startAngle - 3 * Math.PI / 4;
+            else if (startFitting == "ElbowMinus45") startElbowDir = startAngle + 3 * Math.PI / 4;
+            else hasStartElbow = false;
+
+            double endElbowDir = 0;
+            bool hasEndElbow = true;
+            if (endFitting == "Elbow90") endElbowDir = endAngle + Math.PI / 2;
+            else if (endFitting == "ElbowMinus90") endElbowDir = endAngle - Math.PI / 2;
+            else if (endFitting == "Elbow45") endElbowDir = endAngle + Math.PI / 4;
+            else if (endFitting == "ElbowMinus45") endElbowDir = endAngle - Math.PI / 4;
+            else hasEndElbow = false;
+
+            double flangeThickness = Math.Clamp(thickness * 0.4, 2.0, 8.0);
+            bool hasStartFlange = startFitting == "Flange" && showFlanges;
+            bool hasEndFlange = endFitting == "Flange" && showFlanges;
+
+            Point seg0Start = pixelPoints[0];
+            if (hasStartFlange)
+            {
+                double dx = pixelPoints[1].X - pixelPoints[0].X;
+                double dy = pixelPoints[1].Y - pixelPoints[0].Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                if (dist > flangeThickness)
+                {
+                    seg0Start = new Point(pixelPoints[0].X + dx / dist * flangeThickness,
+                                          pixelPoints[0].Y + dy / dist * flangeThickness);
+                }
+            }
+
+            int last = pixelPoints.Count - 1;
+            Point segLastEnd = pixelPoints[last];
+            if (hasEndFlange)
+            {
+                double dx = pixelPoints[last].X - pixelPoints[last - 1].X;
+                double dy = pixelPoints[last].Y - pixelPoints[last - 1].Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                if (dist > flangeThickness)
+                {
+                    segLastEnd = new Point(pixelPoints[last].X - dx / dist * flangeThickness,
+                                           pixelPoints[last].Y - dy / dist * flangeThickness);
+                }
+            }
+
+            for (int i = 0; i < pixelPoints.Count - 1; i++)
+            {
+                Point p1 = i == 0 ? seg0Start : pixelPoints[i];
+                Point p2 = i == pixelPoints.Count - 2 ? segLastEnd : pixelPoints[i + 1];
+                AddSegment(segments, p1, p2, baseColor, thickness);
+            }
+
+            double elbowLength = thickness * 1.2;
+            if (hasStartElbow)
+            {
+                Point elbow = startPoint + new Point(Math.Cos(startElbowDir) * elbowLength, Math.Sin(startElbowDir) * elbowLength);
+                AddSegment(segments, startPoint, elbow, baseColor, thickness);
+            }
+            if (hasEndElbow)
+            {
+                Point elbow = endPoint + new Point(Math.Cos(endElbowDir) * elbowLength, Math.Sin(endElbowDir) * elbowLength);
+                AddSegment(segments, endPoint, elbow, baseColor, thickness);
+            }
+
+            StreamGeometry? startFlange = null;
+            if (hasStartFlange)
+            {
+                double dx = pixelPoints[1].X - pixelPoints[0].X;
+                double dy = pixelPoints[1].Y - pixelPoints[0].Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                double ux = dist > 0.001 ? dx / dist : 1.0;
+                double uy = dist > 0.001 ? dy / dist : 0.0;
+                var center = new Point(startPoint.X + ux * flangeThickness / 2.0,
+                                       startPoint.Y + uy * flangeThickness / 2.0);
+                startFlange = CreateFlangePlate(center, startAngle, thickness);
+            }
+
+            StreamGeometry? endFlange = null;
+            if (hasEndFlange)
+            {
+                double dx = endPoint.X - pixelPoints[last - 1].X;
+                double dy = endPoint.Y - pixelPoints[last - 1].Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                double ux = dist > 0.001 ? dx / dist : 1.0;
+                double uy = dist > 0.001 ? dy / dist : 0.0;
+                var center = new Point(endPoint.X - ux * flangeThickness / 2.0,
+                                       endPoint.Y - uy * flangeThickness / 2.0);
+                endFlange = CreateFlangePlate(center, endAngle, thickness);
+            }
+
+            return new RenderModel(pixelPoints, segments, baseBrush, startFlange, endFlange, hasStartElbow, hasEndElbow);
+        }
+
+        private static void AddSegment(List<SegmentRenderData> segments, Point p1, Point p2, Color baseColor, double thickness)
+        {
+            var segment = Create3DSegment(p1, p2, baseColor, thickness);
+            if (segment.HasValue) segments.Add(segment.Value);
+        }
+
+        private static SegmentRenderData? Create3DSegment(Point p1, Point p2, Color baseColor, double thickness)
         {
             double dx = p2.X - p1.X;
             double dy = p2.Y - p1.Y;
             double dist = Math.Sqrt(dx * dx + dy * dy);
-            if (dist < 0.1) return;
+            if (dist < 0.1) return null;
 
             double nx = -dy / dist;
             double ny = dx / dist;
-
             var a1 = new Point(p1.X + nx * thickness / 2, p1.Y + ny * thickness / 2);
             var a2 = new Point(p2.X + nx * thickness / 2, p2.Y + ny * thickness / 2);
             var b2 = new Point(p2.X - nx * thickness / 2, p2.Y - ny * thickness / 2);
@@ -388,39 +472,34 @@ namespace AvaloniaApplication1.Controls.Piping
 
             var brush = new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(p1.X + nx * thickness / 2, p1.Y + ny * thickness / 2, RelativeUnit.Absolute),
-                EndPoint = new RelativePoint(p1.X - nx * thickness / 2, p1.Y - ny * thickness / 2, RelativeUnit.Absolute),
+                StartPoint = new RelativePoint(a1.X, a1.Y, RelativeUnit.Absolute),
+                EndPoint = new RelativePoint(b1.X, b1.Y, RelativeUnit.Absolute),
                 GradientStops = new GradientStops
                 {
-                    new GradientStop(DarkenColor(baseColor, 0.65), 0.0),   // Тень
-                    new GradientStop(LightenColor(baseColor, 0.75), 0.25), // Блик
-                    new GradientStop(baseColor, 0.55),                    // Базовый цвет
-                    new GradientStop(DarkenColor(baseColor, 0.35), 1.0)   // Полутень
+                    new GradientStop(DarkenColor(baseColor, 0.65), 0.0),
+                    new GradientStop(LightenColor(baseColor, 0.75), 0.25),
+                    new GradientStop(baseColor, 0.55),
+                    new GradientStop(DarkenColor(baseColor, 0.35), 1.0)
                 }
             };
-
-            context.DrawGeometry(brush, null, geometry);
+            return new SegmentRenderData(geometry, brush);
         }
 
-        private void DrawFlangePlate(DrawingContext context, Point center, double segmentAngleRad, IBrush brush, Pen borderPen, double thickness)
+        private static StreamGeometry CreateFlangePlate(Point center, double segmentAngleRad, double thickness)
         {
             double w = Math.Clamp(thickness * 0.4, 2.0, 8.0);
             double h = thickness * 2.2;
-
             double cos = Math.Cos(segmentAngleRad);
             double sin = Math.Sin(segmentAngleRad);
-
-            // Vector along pipe axis: (cos, sin)
-            // Vector transverse to pipe axis: (-sin, cos)
             double ux = cos;
             double uy = sin;
             double px = -sin;
             double py = cos;
 
-            var p1 = new Point(center.X - (w / 2) * ux - (h / 2) * px, center.Y - (w / 2) * uy - (h / 2) * py);
-            var p2 = new Point(center.X + (w / 2) * ux - (h / 2) * px, center.Y + (w / 2) * uy - (h / 2) * py);
-            var p3 = new Point(center.X + (w / 2) * ux + (h / 2) * px, center.Y + (w / 2) * uy + (h / 2) * py);
-            var p4 = new Point(center.X - (w / 2) * ux + (h / 2) * px, center.Y - (w / 2) * uy + (h / 2) * py);
+            var p1 = new Point(center.X - w / 2 * ux - h / 2 * px, center.Y - w / 2 * uy - h / 2 * py);
+            var p2 = new Point(center.X + w / 2 * ux - h / 2 * px, center.Y + w / 2 * uy - h / 2 * py);
+            var p3 = new Point(center.X + w / 2 * ux + h / 2 * px, center.Y + w / 2 * uy + h / 2 * py);
+            var p4 = new Point(center.X - w / 2 * ux + h / 2 * px, center.Y - w / 2 * uy + h / 2 * py);
 
             var geometry = new StreamGeometry();
             using (var ctx = geometry.Open())
@@ -431,16 +510,15 @@ namespace AvaloniaApplication1.Controls.Piping
                 ctx.LineTo(p4);
                 ctx.EndFigure(true);
             }
-
-            context.DrawGeometry(brush, borderPen, geometry);
+            return geometry;
         }
 
-        private double GetSegmentAngle(Point p1, Point p2)
+        private static double GetSegmentAngle(Point p1, Point p2)
         {
             return Math.Atan2(p2.Y - p1.Y, p2.X - p1.X);
         }
 
-        private Color LightenColor(Color color, double factor)
+        private static Color LightenColor(Color color, double factor)
         {
             return Color.FromRgb(
                 (byte)Math.Min(255, color.R + (255 - color.R) * factor),
@@ -449,7 +527,7 @@ namespace AvaloniaApplication1.Controls.Piping
             );
         }
 
-        private Color DarkenColor(Color color, double factor)
+        private static Color DarkenColor(Color color, double factor)
         {
             return Color.FromRgb(
                 (byte)(color.R * (1 - factor)),
@@ -460,33 +538,25 @@ namespace AvaloniaApplication1.Controls.Piping
 
         public bool HitTest(Point point)
         {
-            if (string.IsNullOrEmpty(Points)) return false;
+            var pixelPoints = GetRenderModel().PixelPoints;
+            double tolerance = IsDesignMode ? 10.0 : Thickness / 2.0 + 2.0;
 
-            var gridPoints = ParsePoints(Points);
-            double cellSize = CellSize;
-            double thickness = Thickness;
-            double tolerance = IsDesignMode ? 10.0 : (thickness / 2.0 + 2.0);
-
-            for (int i = 0; i < gridPoints.Count; i++)
+            for (int i = 0; i < pixelPoints.Count; i++)
             {
-                var p = new Point(gridPoints[i].X * cellSize + cellSize / 2, gridPoints[i].Y * cellSize + cellSize / 2);
-                if (Math.Sqrt(Math.Pow(point.X - p.X, 2) + Math.Pow(point.Y - p.Y, 2)) <= tolerance)
-                    return true;
+                var p = pixelPoints[i];
+                double dx = point.X - p.X;
+                double dy = point.Y - p.Y;
+                if (Math.Sqrt(dx * dx + dy * dy) <= tolerance) return true;
             }
 
-            for (int i = 0; i < gridPoints.Count - 1; i++)
+            for (int i = 0; i < pixelPoints.Count - 1; i++)
             {
-                var p1 = new Point(gridPoints[i].X * cellSize + cellSize / 2, gridPoints[i].Y * cellSize + cellSize / 2);
-                var p2 = new Point(gridPoints[i + 1].X * cellSize + cellSize / 2, gridPoints[i + 1].Y * cellSize + cellSize / 2);
-
-                if (IsPointNearSegment(point, p1, p2, tolerance))
-                    return true;
+                if (IsPointNearSegment(point, pixelPoints[i], pixelPoints[i + 1], tolerance)) return true;
             }
-
             return false;
         }
 
-        private bool IsPointNearSegment(Point p, Point s1, Point s2, double maxDistance)
+        private static bool IsPointNearSegment(Point p, Point s1, Point s2, double maxDistance)
         {
             double l2 = Math.Pow(s1.X - s2.X, 2) + Math.Pow(s1.Y - s2.Y, 2);
             if (l2 == 0) return Math.Sqrt(Math.Pow(p.X - s1.X, 2) + Math.Pow(p.Y - s1.Y, 2)) <= maxDistance;
@@ -687,7 +757,7 @@ namespace AvaloniaApplication1.Controls.Piping
             }
         }
 
-        private List<Point> ParsePoints(string pointsStr)
+        private static List<Point> ParsePoints(string pointsStr)
         {
             var list = new List<Point>();
             var segments = pointsStr.Split(new[] { ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);

@@ -16,15 +16,17 @@ namespace AvaloniaApplication1.Services.Protocols
     {
         public string ConnectionId { get; }
         private readonly ConnectionConfig _config;
+        private readonly IApplicationLogger? _logger;
         private readonly IEnumerable<string> _topicsToSubscribe;
         private readonly Subject<TagData> _tagUpdates = new();
         private IMqttClient? _mqttClient;
 
         public IObservable<TagData> TagUpdates => _tagUpdates;
 
-        public MqttProtocolDriver(ConnectionConfig config, IEnumerable<string> topicsToSubscribe)
+        public MqttProtocolDriver(ConnectionConfig config, IEnumerable<string> topicsToSubscribe, IApplicationLogger? logger = null)
         {
             _config = config;
+            _logger = logger;
             ConnectionId = config.Id;
             _topicsToSubscribe = topicsToSubscribe.Distinct().ToList();
         }
@@ -69,25 +71,25 @@ namespace AvaloniaApplication1.Services.Protocols
                     {
                         if (!_mqttClient.IsConnected)
                         {
-                            Console.WriteLine($"MQTT connecting to {_config.Host}:{_config.Port}...");
+                            _logger?.Information("MQTT", $"Connecting to {_config.Host}:{_config.Port}.");
                             await _mqttClient.ConnectAsync(options, cancellationToken);
-                            Console.WriteLine("MQTT connected!");
+                            _logger?.Information("MQTT", $"Connected to {_config.Host}:{_config.Port}.");
 
                             foreach (var topic in _topicsToSubscribe)
                             {
                                 await _mqttClient.SubscribeAsync(topic);
-                                Console.WriteLine($"MQTT Subscribed to: {topic}");
+                                _logger?.Information("MQTT", $"Subscribed to: {topic}");
                             }
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"MQTT connection failed: {ex.Message}");
+                        _logger?.Warning("MQTT", $"Connection failed: {ex.Message}", ex);
                     }
 
                     await Task.Delay(5000, cancellationToken);
                 }
-            }, cancellationToken).FireAndForget(context: "MqttProtocolDriver");
+            }, cancellationToken).FireAndForget(_logger, context: "MqttProtocolDriver");
 
             return Task.CompletedTask;
         }

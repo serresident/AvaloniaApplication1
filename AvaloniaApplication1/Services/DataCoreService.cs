@@ -18,13 +18,14 @@ namespace AvaloniaApplication1.Services
         private readonly IConfigurationService _configService;
         private readonly IProtocolDriverFactory _driverFactory;
         private readonly ITagManagerService _tagManager;
+        private readonly IApplicationLogger? _logger;
         private readonly ConcurrentDictionary<string, IProtocolDriver> _drivers = new();
         private readonly ConcurrentDictionary<string, object> _currentValuesCache = new();
         
         public ITagManagerService TagManager => _tagManager;
 
         // The unified event aggregator stream for raw tag data
-        private readonly Subject<TagData> _unifiedTagStream = new();
+        private readonly ISubject<TagData> _unifiedTagStream = Subject.Synchronize(new Subject<TagData>());
         public IObservable<TagData> TagUpdates => _unifiedTagStream;
 
         // High-level snapshot updates from TagManager (with Quality & Overridden flags)
@@ -36,11 +37,13 @@ namespace AvaloniaApplication1.Services
         public DataCoreService(
             IConfigurationService configService, 
             IProtocolDriverFactory driverFactory,
-            ITagManagerService? tagManager = null)
+            ITagManagerService? tagManager = null,
+            IApplicationLogger? logger = null)
         {
             _configService = configService;
             _driverFactory = driverFactory;
-            _tagManager = tagManager ?? new TagManagerService();
+            _logger = logger;
+            _tagManager = tagManager ?? new TagManagerService(logger: logger);
         }
 
         public async Task StartAsync()
@@ -84,7 +87,7 @@ namespace AvaloniaApplication1.Services
 
                     if (driver == null)
                     {
-                        Console.WriteLine($"Unknown or unsupported connection type {conn.Type} for {conn.Id}");
+                        _logger?.Warning("DataCoreService", $"Unknown or unsupported connection type {conn.Type} for {conn.Id}");
                         continue;
                     }
 
@@ -96,12 +99,12 @@ namespace AvaloniaApplication1.Services
                         .DisposeWith(_disposables);
 
                     // Background start
-                    driver.StartAsync(_cts.Token).FireAndForget(context: $"Driver.{conn.Id}");
+                    driver.StartAsync(_cts.Token).FireAndForget(_logger, context: $"Driver.{conn.Id}");
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"DataCoreService Start Failed: {ex.Message}");
+                _logger?.Error("DataCoreService", "Start failed.", ex);
             }
         }
 
@@ -144,7 +147,7 @@ namespace AvaloniaApplication1.Services
             {
                 // Fire and forget Command Bus
                 Task.Run(() => driver.WriteAsync(address, value, CancellationToken.None))
-                    .FireAndForget(context: $"WriteCommand.{connId}");
+                    .FireAndForget(_logger, context: $"WriteCommand.{connId}");
             }
         }
 
@@ -164,11 +167,13 @@ namespace AvaloniaApplication1.Services
             return _tagManager.GetSnapshotByAddress(connId, address);
         }
 
-        public void ForceOverride(string tagId, object value)
+        public void ForceOverride(string tagId, object value, bool writeToPlc = true)
         {
+            var tag = _tagManager.GetTagDefinition(tagId)
+                ?? throw new ArgumentException($"Tag '{tagId}' is not registered.", nameof(tagId));
+
             _tagManager.ForceOverride(tagId, value);
-            var tag = _tagManager.GetTagDefinition(tagId);
-            if (tag != null && !string.IsNullOrEmpty(tag.ConnId) && !string.IsNullOrEmpty(tag.Address))
+            if (writeToPlc && !string.IsNullOrEmpty(tag.ConnId) && !string.IsNullOrEmpty(tag.Address))
             {
                 WriteCommand(tag.ConnId, tag.Address, value);
             }
@@ -190,14 +195,14 @@ namespace AvaloniaApplication1.Services
             _drivers.Clear();
             _currentValuesCache.Clear();
             _tagManager.Dispose();
-            _unifiedTagStream.Dispose();
+            (_unifiedTagStream as IDisposable)?.Dispose();
         }
 
         public async ValueTask DisposeAsync()
         {
             await StopAsync();
             _tagManager.Dispose();
-            _unifiedTagStream.Dispose();
+            (_unifiedTagStream as IDisposable)?.Dispose();
         }
 
         private IEnumerable<DataSourceConfig> ExtractAllTags(HmiConfiguration config)

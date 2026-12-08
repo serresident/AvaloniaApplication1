@@ -6,7 +6,7 @@ using System.Reactive.Linq;
 using AvaloniaApplication1.Models.Config;
 using AvaloniaApplication1.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
-using ReactiveUI;
+using Avalonia.Threading;
 
 namespace AvaloniaApplication1.ViewModels.Widgets
 {
@@ -45,12 +45,11 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 DataService.TagUpdates
                     .Where(tag => tag.ConnId == secSource.ConnId && tag.Address == secSource.Address)
                     .Sample(TimeSpan.FromMilliseconds(100))
-                    .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(tag =>
+                    .Subscribe(tag => Dispatcher.UIThread.Post(() =>
                     {
                         SecondaryTemp = TagValueConverter.ToDouble(tag.Value);
                         UpdateDisplay();
-                    })
+                    }))
                     .DisposeWith(Disposables);
             }
 

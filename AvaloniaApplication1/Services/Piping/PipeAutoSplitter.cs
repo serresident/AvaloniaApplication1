@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Avalonia;
 using AvaloniaApplication1.Models.Config;
@@ -326,11 +325,7 @@ namespace AvaloniaApplication1.Services.Piping
             int sizeX = Math.Max(1, (int)Math.Ceiling(maxX - col));
             int sizeY = Math.Max(1, (int)Math.Ceiling(maxY - row));
 
-            var relPoints = absPoints.Select(p => new Point(p.X - col, p.Y - row)).ToList();
-            string pointsStr = string.Join(";", relPoints.Select(p => 
-                string.Format(CultureInfo.InvariantCulture, "{0:0.##},{1:0.##}", p.X, p.Y)));
-
-            pipeCfg.PipePoints = pointsStr;
+            pipeCfg.PipePoints = PipePointsSerializer.Format(absPoints, -col, -row);
             pipeCfg.Position = new WidgetPosition
             {
                 Col = col,

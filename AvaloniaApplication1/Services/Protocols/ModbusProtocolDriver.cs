@@ -25,6 +25,7 @@ namespace AvaloniaApplication1.Services.Protocols
     {
         public string ConnectionId { get; }
         private readonly ConnectionConfig _config;
+        private readonly IApplicationLogger? _logger;
         private readonly List<DataSourceConfig> _tagsToPoll;
         private readonly List<ModbusPollBlock> _coalescedBlocks = new();
         private readonly Subject<TagData> _tagUpdates = new();
@@ -36,9 +37,10 @@ namespace AvaloniaApplication1.Services.Protocols
 
         public IObservable<TagData> TagUpdates => _tagUpdates;
 
-        public ModbusProtocolDriver(ConnectionConfig config, IEnumerable<DataSourceConfig> tagsToPoll)
+        public ModbusProtocolDriver(ConnectionConfig config, IEnumerable<DataSourceConfig> tagsToPoll, IApplicationLogger? logger = null)
         {
             _config = config;
+            _logger = logger;
             ConnectionId = config.Id;
 
             // Deduplicate by address
@@ -55,7 +57,7 @@ namespace AvaloniaApplication1.Services.Protocols
         {
             _driverCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             Task.Run(() => PersistentCommunicationLoopAsync(_driverCts.Token), _driverCts.Token)
-                .FireAndForget(context: $"ModbusDriver.{ConnectionId}");
+                .FireAndForget(_logger, context: $"ModbusDriver.{ConnectionId}");
             return Task.CompletedTask;
         }
 
@@ -117,7 +119,7 @@ namespace AvaloniaApplication1.Services.Protocols
                     master.Transport.ReadTimeout = 1500;
                     master.Transport.WriteTimeout = 1500;
 
-                    Console.WriteLine($"[Modbus] Persistent master connected to {ConnectionId} ({_config.Host}:{_config.Port})");
+                    _logger?.Information("Modbus", $"Persistent master connected to {ConnectionId} ({_config.Host}:{_config.Port})");
 
                     while (!ct.IsCancellationRequested && tcpClient.Connected)
                     {
@@ -158,7 +160,7 @@ namespace AvaloniaApplication1.Services.Protocols
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[Modbus] Connection/Comm failure on {ConnectionId}: {ex.Message}");
+                    _logger?.Warning("Modbus", $"Connection/Comm failure on {ConnectionId}: {ex.Message}", ex);
                     
                     // Mark all polled tags with CommFailure
                     foreach (var tag in _tagsToPoll)
@@ -314,7 +316,7 @@ namespace AvaloniaApplication1.Services.Protocols
             }
             catch (SlaveException sex)
             {
-                Console.WriteLine($"[Modbus] Slave Exception FC={block.FunctionCode} start={block.StartOffset} count={block.RegCount} Code={sex.SlaveExceptionCode}");
+                _logger?.Warning("Modbus", $"Slave Exception FC={block.FunctionCode} start={block.StartOffset} count={block.RegCount} Code={sex.SlaveExceptionCode}");
                 foreach (var tag in block.Tags)
                 {
                     _tagUpdates.OnNext(new TagData(ConnectionId, tag.Tag.Address, null!, TagQuality.Bad, DateTime.UtcNow));
@@ -323,7 +325,7 @@ namespace AvaloniaApplication1.Services.Protocols
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[Modbus] Read comm error FC={block.FunctionCode} start={block.StartOffset} count={block.RegCount}: {ex.Message}");
+                _logger?.Warning("Modbus", $"Read comm error FC={block.FunctionCode} start={block.StartOffset} count={block.RegCount}: {ex.Message}", ex);
                 foreach (var tag in block.Tags)
                 {
                     _tagUpdates.OnNext(new TagData(ConnectionId, tag.Tag.Address, null!, TagQuality.CommFailure, DateTime.UtcNow));
@@ -444,7 +446,7 @@ namespace AvaloniaApplication1.Services.Protocols
                 }
             }
 
-            Console.WriteLine($"[Modbus] Driver '{ConnectionId}' coalesced {_tagsToPoll.Count} tags into {_coalescedBlocks.Count} bulk PDU blocks.");
+            _logger?.Information("Modbus", $"Driver '{ConnectionId}' coalesced {_tagsToPoll.Count} tags into {_coalescedBlocks.Count} bulk PDU blocks.");
         }
 
         public IReadOnlyList<ModbusPollBlock> CoalescedBlocks => _coalescedBlocks.AsReadOnly();
