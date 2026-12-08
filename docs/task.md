@@ -1,3 +1,13 @@
+# Tasks: Code Review Fixes Integration & GitHub Delivery (08.12.2026)
+
+- [x] Сохранить исправления код-ревью в коммите `60ed1a9`
+- [x] Интегрировать восемь коммитов `origin/main` до `387d1c4`, разрешить все конфликты и сохранить новые SCADA-функции
+- [x] Подтвердить Debug-сборку без ошибок и предупреждений, `UIValidation` — **36/36 PASSED**
+- [x] Подтвердить Release-сборку без ошибок и предупреждений, `UIValidation` — **35/35 PASSED**
+- [x] Выполнить headless-рендер `MimicView`, визуальную проверку и живой запуск со штатным закрытием приложения
+- [x] Завершить интеграцию merge-коммитом `9d7f878ece9ff0fddb0294d3be96ece87483d854`
+- [x] Отправить итоговый `main` в GitHub и подтвердить синхронизацию с `origin/main`
+
 # Tasks: Production Pump Vertical Slice, 3-Theme System & TagPicker Integration (Сессия 52)
 
 - [x] Добавить сканирование вторичных тегов `PumpConfig` (`ModeSource`, `FeedbackSource`, `SetpointSource`, `FrequencyFeedbackSource`, `CurrentFeedbackSource`, `StatusWordSource`) в `DataCoreService.ExtractAllTags` и тест в `UIValidation`
