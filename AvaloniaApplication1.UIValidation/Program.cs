@@ -57,7 +57,7 @@ public static partial class Program
             .UseSkia()
             .WithInterFont();
 
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var targetView = args.Length > 0 ? args[0] : (Environment.GetEnvironmentVariable("UI_TARGET_VIEW") ?? "MainWindow");
         Console.WriteLine($"[UIValidation] Starting headless render for target view: {targetView}");
@@ -66,16 +66,14 @@ public static partial class Program
         Directory.CreateDirectory(outDir);
         var preview = new Preview(outDir, targetView, args);
         preview.Clear();
+        if (!preview.Fast) await TestProjectFilesAsync();
 
         EnsureAppIconGenerated();
 
         using var session = HeadlessUnitTestSession.StartNew(typeof(Program));
-        using var finishedEvent = new ManualResetEventSlim(false);
-        Exception? backgroundError = null;
-
-        session.Dispatch(() =>
+        try
         {
-            try
+            await session.Dispatch(() =>
             {
             var applicationLogger = new FileApplicationLogger();
             var configService = new ConfigurationService(applicationLogger);
@@ -588,35 +586,20 @@ public static partial class Program
             if (!preview.Fast)
                 RunAutomatedValidations(mainVm, sp);
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
+            }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
+            Environment.Exit(0);
+        }
+        catch (TimeoutException)
+        {
+            Console.Error.WriteLine("[UIValidation] TIMEOUT: Headless session exceeded 60 seconds.");
+            Environment.Exit(2);
         }
         catch (Exception ex)
         {
-            backgroundError = ex;
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"[UIValidation] VALIDATION ERROR: {ex}");
-            Console.ResetColor();
+            Console.Error.WriteLine($"[UIValidation] VALIDATION ERROR: {ex}");
+            Environment.Exit(1);
         }
-        finally
-        {
-            finishedEvent.Set();
-        }
-    }, CancellationToken.None);
-
-    if (!finishedEvent.Wait(TimeSpan.FromSeconds(60)))
-    {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine("[UIValidation] TIMEOUT: Headless session did not finish within 60 seconds.");
-        Console.ResetColor();
-        Environment.Exit(2);
     }
-
-    if (backgroundError != null)
-    {
-        Environment.Exit(1);
-    }
-
-    Environment.Exit(0);
-}
 
     private static void RunAutomatedValidations(MainViewModel mainVm, IServiceProvider sp)
     {
@@ -660,8 +643,9 @@ public static partial class Program
         RunTest35(mainVm, sp);
         RunTest36(mainVm, sp);
         RunTest37(mainVm, sp);
+        TestSettingsSaveFailure();
 #if DEBUG
-        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (37/37) PASSED SUCCESSFULLY!");
+        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (39/39) PASSED SUCCESSFULLY!");
 #else
         Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (36/36) PASSED SUCCESSFULLY!");
 #endif

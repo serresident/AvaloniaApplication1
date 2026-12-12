@@ -29,76 +29,97 @@ namespace AvaloniaApplication1.Services
             PropertyNameCaseInsensitive = true
         };
 
+        private readonly System.Threading.SemaphoreSlim _io = new(1, 1);
+
         public async Task<HmiConfiguration> LoadConfigurationAsync(string? filePath = null)
         {
-            if (!string.IsNullOrWhiteSpace(filePath))
+            await _io.WaitAsync();
+            var path = string.IsNullOrWhiteSpace(filePath) ? CurrentFilePath : filePath;
+            try
             {
-                CurrentFilePath = filePath;
-            }
-
-            if (File.Exists(CurrentFilePath))
-            {
+                HmiConfiguration config;
                 try
                 {
-                    HmiConfiguration? config = null;
-                    using (var stream = File.OpenRead(CurrentFilePath))
-                    {
-                        config = await JsonSerializer.DeserializeAsync<HmiConfiguration>(stream, _jsonOptions);
-                    }
-
-                    if (config != null)
-                    {
-                        if (config.Mimic == null || config.Mimic.Widgets == null || config.Mimic.Widgets.Count == 0 || config.Mimic.CellSize == 20)
-                        {
-                            var def = await GetDefaultConfigurationAsync();
-                            config.Mimic = def.Mimic;
-                            await SaveConfigurationAsync(config, CurrentFilePath);
-                        }
-
-                        if (ConfigMigrationService.NeedsMigration(config))
-                        {
-                            _logger?.Information("ConfigurationService", $"Migrating {CurrentFilePath} to Schema v2.");
-                            config = ConfigMigrationService.Migrate(config, CurrentFilePath, _logger);
-                            await SaveConfigurationAsync(config, CurrentFilePath);
-                        }
-
-                        return config;
-                    }
+                    await using var input = File.OpenRead(path);
+                    config = await JsonSerializer.DeserializeAsync<HmiConfiguration>(input, _jsonOptions)
+                        ?? throw new JsonException("Empty project.");
                 }
-                catch (Exception ex)
+                catch (FileNotFoundException) when (string.IsNullOrWhiteSpace(filePath))
                 {
-                    _logger?.Error("ConfigurationService", $"Failed to load configuration from {CurrentFilePath}.", ex);
+                    config = await GetDefaultConfigurationAsync();
+                    await WriteProjectAsync(config, path, createOnly: true);
+                    return config;
                 }
-            }
 
-            // Fallback to default if file doesn't exist or is invalid
-            var defaultConfig = await GetDefaultConfigurationAsync();
-            await SaveConfigurationAsync(defaultConfig, CurrentFilePath);
-            return defaultConfig;
+                if (ConfigMigrationService.NeedsMigration(config))
+                {
+                    config = ConfigMigrationService.Migrate(config, path, _logger);
+                    await WriteProjectAsync(config, path);
+                }
+                CurrentFilePath = path;
+                return config;
+            }
+            catch (Exception ex)
+            {
+                _logger?.Error("ConfigurationService", $"Failed to load {path}.", ex);
+                throw;
+            }
+            finally
+            {
+                _io.Release();
+            }
         }
 
         public async Task SaveConfigurationAsync(HmiConfiguration config, string? filePath = null)
         {
-            var targetPath = !string.IsNullOrWhiteSpace(filePath) ? filePath : CurrentFilePath;
-            if (!string.IsNullOrWhiteSpace(filePath))
-            {
-                CurrentFilePath = filePath;
-            }
-
+            await _io.WaitAsync();
+            var path = string.IsNullOrWhiteSpace(filePath) ? CurrentFilePath : filePath;
             try
             {
-                var dir = Path.GetDirectoryName(targetPath);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-
-                using var stream = File.Create(targetPath);
-                await JsonSerializer.SerializeAsync(stream, config, _jsonOptions);
+                await WriteProjectAsync(config, path);
+                CurrentFilePath = path;
             }
             catch (Exception ex)
             {
-                _logger?.Error("ConfigurationService", $"Failed to save configuration to {targetPath}.", ex);
+                _logger?.Error("ConfigurationService", $"Failed to save {path}.", ex);
+                throw;
+            }
+            finally
+            {
+                _io.Release();
+            }
+        }
+
+        private async Task WriteProjectAsync(HmiConfiguration config, string path, bool createOnly = false)
+        {
+            ArgumentNullException.ThrowIfNull(config);
+            var target = Path.GetFullPath(path);
+            var directory = Path.GetDirectoryName(target) ?? throw new IOException("Invalid project path.");
+            Directory.CreateDirectory(directory);
+            var temp = Path.Combine(directory, $".hmi-{Guid.NewGuid():N}.tmp");
+            bool pending = false;
+            try
+            {
+                await using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write,
+                    FileShare.None, 65536, FileOptions.Asynchronous))
+                {
+                    pending = true;
+                    await JsonSerializer.SerializeAsync(output, config, _jsonOptions);
+                    await output.FlushAsync();
+                }
+                if (!createOnly && File.Exists(target))
+                    File.Replace(temp, target, null);
+                else
+                    File.Move(temp, target);
+                pending = false;
+            }
+            finally
+            {
+                if (pending)
+                {
+                    try { File.Delete(temp); }
+                    catch (Exception ex) { _logger?.Warning("ConfigurationService", $"Cannot clean up {temp}.", ex); }
+                }
             }
         }
 

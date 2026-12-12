@@ -330,7 +330,12 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 IsSimulationRunning = false;
             }
 
-            await LoadConfigAsync(demoPath);
+            try { await LoadConfigAsync(demoPath); }
+            catch (Exception ex)
+            {
+                ShowToast($"Ошибка загрузки проекта: {ex.Message}");
+                return;
+            }
 
             await _simulationService.StartSimulationAsync();
             IsSimulationRunning = true;
@@ -529,10 +534,9 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         {
             int version = Interlocked.Increment(ref _loadVersion);
 
-            // Stop current telemetry drivers
-            await _dataCoreService.StopAsync();
-
             var loadedConfig = await _configurationService.LoadConfigurationAsync(filePath);
+            if (version != _loadVersion) return;
+            await _dataCoreService.StopAsync();
 
             if (version != _loadVersion)
             {

@@ -545,6 +545,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
                 }
                 catch (Exception ex)
                 {
+                    StatusSummaryText = $"Ошибка сохранения тегов: {ex.Message}";
                     _logger?.Error("TagManager", "Config save failed.", ex);
                 }
             }

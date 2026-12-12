@@ -142,7 +142,15 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _config.Security.RequirePasswordForDesignMode = RequirePassword;
             _config.Security.DesignModePassword = DesignPassword;
 
-            await _configService.SaveConfigurationAsync(_config);
+            try
+            {
+                await _configService.SaveConfigurationAsync(_config);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Ошибка сохранения: {ex.Message}";
+                return;
+            }
             StatusMessage = "Настройки успешно сохранены!";
             await Task.Delay(1500);
             _closeAction?.Invoke();
