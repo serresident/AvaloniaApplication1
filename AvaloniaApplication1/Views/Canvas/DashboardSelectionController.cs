@@ -89,11 +89,19 @@ namespace AvaloniaApplication1.Views.Canvas
             bool isCrossing,
             bool preserveExistingSelection,
             double cellWidth,
-            double cellHeight)
+            double cellHeight,
+            SceneIndex? index = null)
         {
+            var candidates = index == null ? null : new HashSet<WidgetViewModelBase>(index.Query(boxRect.Inflate(1)));
             foreach (var child in _getChildren())
             {
                 if (child.DataContext is not WidgetViewModelBase vm) continue;
+
+                if (candidates != null && !candidates.Contains(vm))
+                {
+                    if (!preserveExistingSelection && vm.IsSelected) vm.IsSelected = false;
+                    continue;
+                }
 
                 bool isSelected = vm is PipeWidgetViewModel pipeVm
                     ? IsPipeSelected(pipeVm, boxRect, isCrossing, cellWidth, cellHeight)
@@ -125,8 +133,8 @@ namespace AvaloniaApplication1.Views.Canvas
             var widgetRect = new Rect(
                 vm.Col * cellWidth,
                 vm.Row * cellHeight,
-                Math.Max(1, vm.SizeX) * cellWidth,
-                Math.Max(1, vm.SizeY) * cellHeight);
+                Math.Max(1, vm.PixelWidth ?? vm.SizeX * cellWidth),
+                Math.Max(1, vm.PixelHeight ?? vm.SizeY * cellHeight));
             return isCrossing ? boxRect.Intersects(widgetRect) : boxRect.Contains(widgetRect);
         }
 

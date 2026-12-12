@@ -1035,7 +1035,8 @@ namespace AvaloniaApplication1.Views.Canvas
                                              (dashboardVm != null && dashboardVm.IsMultiSelectMode);
 
                 _selectionController.ApplyBoxSelection(
-                    boxRect, isCrossing, isMultiSelectModifier, CellWidth, CellHeight);
+                    boxRect, isCrossing, isMultiSelectModifier, CellWidth, CellHeight,
+                    this.FindAncestorOfType<SceneItemsControl>()?.Index);
 
                 _selectionOverlay?.InvalidateVisual();
                 return;

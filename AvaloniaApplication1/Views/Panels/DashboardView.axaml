@@ -49,7 +49,7 @@
                  </LayoutTransformControl.LayoutTransform>
                  <Grid>
                      <canvasOverlays:GridOverlay x:Name="DashboardGridOverlay" Margin="10" IsHitTestVisible="False" />
-                     <ItemsControl ItemsSource="{Binding Widgets}" x:Name="WidgetsItemsControl">
+                     <canvas:SceneItemsControl x:Name="WidgetsItemsControl">
                      <ItemsControl.Styles>
                          <Style Selector="ContentPresenter" x:DataType="vmCore:WidgetViewModelBase">
                              <Setter Property="canvas:DashboardPanel.Col" Value="{Binding Col, Mode=TwoWay}" />
@@ -616,7 +616,7 @@
                           </Grid>
                       </DataTemplate>
                    </ItemsControl.DataTemplates>
-              </ItemsControl>
+              </canvas:SceneItemsControl>
               <canvasOverlays:SelectionOverlay x:Name="DashboardSelectionOverlay" Margin="10" IsHitTestVisible="False" ClipToBounds="False" />
           </Grid>
              </LayoutTransformControl>

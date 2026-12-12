@@ -588,13 +588,14 @@ public static partial class Program
             {
                 RunAutomatedValidations(mainVm, sp);
                 edited = TestDashboardGestures(sp);
+                TestViewport(sp);
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
             if (edited != null)
             {
                 await VerifySavedSceneAsync(edited);
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (40/40) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (41/41) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

@@ -34,6 +34,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
 
         public IProjectContextService ProjectContext { get; }
         
+        internal event System.Action? SceneChanged;
         public ObservableCollection<WidgetViewModelBase> Widgets { get; } = new();
 
         [ObservableProperty]
@@ -119,6 +120,11 @@ namespace AvaloniaApplication1.ViewModels.Panels
             _historyService.HistoryChanged += (s, ev) => UpdateHistoryState();
             HistoryPanel = new HistoryPanelViewModel(_historyService, this);
 
+            Widgets.CollectionChanged += (_, _) => SceneChanged?.Invoke();
+            PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(CellWidth) or nameof(CellHeight)) SceneChanged?.Invoke();
+            };
             LoadWidgets(dashboardConfig);
             ResolvePipeConnections();
 
@@ -758,6 +764,8 @@ namespace AvaloniaApplication1.ViewModels.Panels
 
         private void OnWidgetPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
+            if (e.PropertyName is "Col" or "Row" or "SizeX" or "SizeY" or "PixelWidth" or "PixelHeight" or "PipePoints" or "Thickness")
+                SceneChanged?.Invoke();
             if (_isReconciling) return;
 
             if (e.PropertyName == nameof(WidgetViewModelBase.Col) || 
