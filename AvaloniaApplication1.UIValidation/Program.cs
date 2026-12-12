@@ -64,6 +64,8 @@ public static partial class Program
 
         var outDir = Path.Combine(Directory.GetCurrentDirectory(), "artifacts");
         Directory.CreateDirectory(outDir);
+        var preview = new Preview(outDir, targetView, args);
+        preview.Clear();
 
         EnsureAppIconGenerated();
 
@@ -523,6 +525,8 @@ public static partial class Program
             }
             else
             {
+                if (!string.Equals(targetView, "MainWindow", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException($"Unknown view: {targetView}");
                 window = new MainWindow
                 {
                     DataContext = mainVm,
@@ -565,36 +569,19 @@ public static partial class Program
                     throw new Exception($"Kolonna startup mismatch: mimic={mainVm.IsMimicActive}, window={window.Width}x{window.Height}");
             }
 
-            var frame = window.CaptureRenderedFrame();
-            if (frame != null)
+            using var frame = window.CaptureRenderedFrame()
+                ?? throw new InvalidOperationException("No frame captured.");
+            var root = preview.Select(window);
+            if (!preview.Fast || args.Contains("--tree"))
             {
-                var imgPath = Path.Combine(outDir, "ui_preview.png");
-                try
-                {
-                    if (File.Exists(imgPath))
-                    {
-                        try { File.Delete(imgPath); } catch { }
-                    }
-                    frame.Save(imgPath);
-                    Console.WriteLine($"[UIValidation] Screenshot saved: {imgPath} ({new FileInfo(imgPath).Length} bytes)");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[UIValidation] Notice: Could not overwrite {imgPath} ({ex.Message}).");
-                }
-            }
-            else
-            {
-                Console.WriteLine("[UIValidation] WARNING: Could not capture rendered frame.");
+                var json = JsonSerializer.Serialize(DumpVisualTree(root),
+                    new JsonSerializerOptions { WriteIndented = true, MaxDepth = 128 });
+                File.WriteAllText(Path.Combine(outDir, "ui_tree.json"), json);
             }
 
-            var tree = DumpVisualTree(window);
-            var jsonPath = Path.Combine(outDir, "ui_tree.json");
-            var json = JsonSerializer.Serialize(tree, new JsonSerializerOptions { WriteIndented = true, MaxDepth = 128 });
-            File.WriteAllText(jsonPath, json);
-            Console.WriteLine($"[UIValidation] Visual tree dump saved: {jsonPath} ({new FileInfo(jsonPath).Length} bytes)");
-
-            RunAutomatedValidations(mainVm, sp);
+            preview.Save(frame, window, root);
+            if (!preview.Fast)
+                RunAutomatedValidations(mainVm, sp);
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
         }
         catch (Exception ex)

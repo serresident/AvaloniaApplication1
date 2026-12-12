@@ -24,3 +24,8 @@ artifacts/reference/
 
 # Session transcripts may contain sensitive data
 docs/chat_history/transcript_full.jsonl
+
+artifacts/ui_history/
+artifacts/ui_summary.txt
+artifacts/ui_before.png
+artifacts/ui_diff.png
