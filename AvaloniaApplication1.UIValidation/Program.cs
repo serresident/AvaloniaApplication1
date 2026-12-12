@@ -173,7 +173,11 @@ public static partial class Program
             }
 
             Window window;
-            if (string.Equals(targetView, "MainWindowDesign", StringComparison.OrdinalIgnoreCase))
+            bool studio = targetView.Equals("ComponentStudio", StringComparison.OrdinalIgnoreCase)
+                || targetView.StartsWith("ComponentStudio.", StringComparison.OrdinalIgnoreCase);
+            if (studio)
+                window = ComponentStudio.Create(targetView);
+            else if (string.Equals(targetView, "MainWindowDesign", StringComparison.OrdinalIgnoreCase))
             {
                 mainVm.ProjectContext.IsDesignMode = true;
                 mainVm.ShowMimicCommand.Execute(null);
@@ -569,6 +573,7 @@ public static partial class Program
                     throw new Exception($"Kolonna startup mismatch: mimic={mainVm.IsMimicActive}, window={window.Width}x{window.Height}");
             }
 
+            if (studio) ComponentStudio.Validate(window, targetView);
             using var frame = window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException("No frame captured.");
             var root = preview.Select(window);
