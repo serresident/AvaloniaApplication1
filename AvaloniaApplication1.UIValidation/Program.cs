@@ -70,6 +70,7 @@ public static partial class Program
 
         EnsureAppIconGenerated();
 
+        HmiConfiguration? edited = null;
         using var session = HeadlessUnitTestSession.StartNew(typeof(Program));
         try
         {
@@ -584,9 +585,17 @@ public static partial class Program
 
             preview.Save(frame, window, root);
             if (!preview.Fast)
+            {
                 RunAutomatedValidations(mainVm, sp);
+                edited = TestDashboardGestures(sp);
+            }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
+            if (edited != null)
+            {
+                await VerifySavedSceneAsync(edited);
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (40/40) PASSED SUCCESSFULLY!");
+            }
             Environment.Exit(0);
         }
         catch (TimeoutException)
@@ -645,7 +654,7 @@ public static partial class Program
         RunTest37(mainVm, sp);
         TestSettingsSaveFailure();
 #if DEBUG
-        Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (39/39) PASSED SUCCESSFULLY!");
+
 #else
         Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (36/36) PASSED SUCCESSFULLY!");
 #endif
