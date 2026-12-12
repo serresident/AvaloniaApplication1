@@ -32,6 +32,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
         private bool _isReconciling;
         public bool IsReconciling => _isReconciling;
 
+        public DrawingStudio Studio { get; }
         public IProjectContextService ProjectContext { get; }
         
         internal event System.Action? SceneChanged;
@@ -109,6 +110,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
             _config = config;
             _dashboardConfig = dashboardConfig;
             ProjectContext = projectContext;
+            Studio = new DrawingStudio(this, config, widgetFactory);
 
             CellWidth = dashboardConfig.CellSize <= 0 ? 40 : dashboardConfig.CellSize;
             CellHeight = dashboardConfig.CellSize <= 0 ? 40 : dashboardConfig.CellSize;
@@ -726,6 +728,12 @@ namespace AvaloniaApplication1.ViewModels.Panels
         [RelayCommand]
         private async Task EditWidgetAsync(WidgetViewModelBase? widget)
         {
+            if (widget is GraphicViewModel)
+            {
+                Studio.IsOpen = true;
+                Studio.Open(widget);
+                return;
+            }
             if (widget == null || _dialogService == null) return;
 
             var result = await _dialogService.ShowWidgetEditorAsync(widget.OriginalConfig, _config.Connections);
@@ -764,7 +772,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
 
         private void OnWidgetPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName is "Col" or "Row" or "SizeX" or "SizeY" or "PixelWidth" or "PixelHeight" or "PipePoints" or "Thickness")
+            if (e.PropertyName is "Col" or "Row" or "SizeX" or "SizeY" or "PixelWidth" or "PixelHeight" or "PipePoints" or "Thickness" or "Layers")
                 SceneChanged?.Invoke();
             if (_isReconciling) return;
 

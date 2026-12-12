@@ -82,6 +82,9 @@ public static partial class Program
         {
             await new ConfigurationService().SaveConfigurationAsync(scene, file);
             var loaded = await new ConfigurationService().LoadConfigurationAsync(file);
+            if (loaded.Symbols.Single().Parts.Count != 2 || loaded.Mimic.Widgets.OfType<GraphicConfig>().Count() != 7 ||
+                loaded.Symbols[0].Parts[0].TagId != "level")
+                throw new Exception("Graphic library or tag bindings not preserved.");
             var item = loaded.Dashboard.Widgets.Single();
             if (item is not PumpConfig || item.Id != scene.Dashboard.Widgets.Single().Id ||
                 item.Position is not { Col: 7, Row: 6, SizeX: 6, SizeY: 5 })

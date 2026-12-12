@@ -115,6 +115,14 @@ namespace AvaloniaApplication1.Views.Canvas.Overlays
             if (_panel == null || !_panel.IsDesignMode) return;
 
             // 1. Render CAD Rubber-band Selection Box (Window = Blue / Crossing = Green Dash)
+            var drawing = _panel.Drawing;
+            if (drawing.IsPath && drawing.Vertices.Count > 0)
+            {
+                var points = drawing.Vertices;
+                for (int i = 1; i < points.Count; i++)
+                    context.DrawLine(SelectionBorderPen, points[i - 1], points[i]);
+                if (drawing.Cursor is { } cursor) context.DrawLine(SelectionBorderPen, points[^1], cursor);
+            }
             if (_panel.SelectionBoxRect.HasValue)
             {
                 var box = _panel.SelectionBoxRect.Value;

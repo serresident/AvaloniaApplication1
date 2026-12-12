@@ -13,6 +13,7 @@ namespace AvaloniaApplication1.Views.Canvas;
 public sealed class SceneItemsControl : ItemsControl
 {
     protected override Type StyleKeyOverride => typeof(ItemsControl);
+    private const int VirtualizationThreshold = 128;
     private DashboardViewModel? _scene;
     private SceneIndex? _index;
     internal SceneIndex? Index => _scene == null ? null : _index ??= new SceneIndex(_scene);
@@ -66,7 +67,7 @@ public sealed class SceneItemsControl : ItemsControl
     private void InvalidateIndex()
     {
         _index = null;
-        if (ItemsSource == _visible || _scene?.Widgets.Count is 127 or 128) Schedule();
+        if (ItemsSource == _visible || _scene is { Widgets.Count: >= VirtualizationThreshold, ProjectContext.IsDesignMode: false }) Schedule();
     }
 
     private void Schedule()
@@ -78,7 +79,7 @@ public sealed class SceneItemsControl : ItemsControl
 
     private void Refresh()
     {
-        if (_scene == null || _scene.ProjectContext.IsDesignMode || _scene.Widgets.Count < 128)
+        if (_scene == null || _scene.ProjectContext.IsDesignMode || _scene.Widgets.Count < VirtualizationThreshold)
         {
             MinWidth = MinHeight = 0;
             ItemsSource = _scene?.Widgets;

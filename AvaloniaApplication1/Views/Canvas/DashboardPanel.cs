@@ -233,6 +233,7 @@ namespace AvaloniaApplication1.Views.Canvas
                 panel.InvalidateVisual();
                 if (!panel.IsDesignMode)
                 {
+                    panel.Drawing.Cancel();
                     panel.SelectedVm = null;
                     panel.CloseActiveWidgetMenu();
                 }
@@ -372,8 +373,10 @@ namespace AvaloniaApplication1.Views.Canvas
             }
         }
 
+        internal DrawingGesture Drawing { get; }
         public DashboardPanel()
         {
+            Drawing = new DrawingGesture(this, () => _selectionOverlay?.InvalidateVisual());
             _selectionController = new DashboardSelectionController(() => Children, InvalidateSelection);
             _dragInteractionController = new DragInteractionController(FindChildForVm);
             Focusable = true;
@@ -386,6 +389,20 @@ namespace AvaloniaApplication1.Views.Canvas
 
             Children.CollectionChanged += (s, e) =>
             {
+                if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+                {
+                    foreach (var old in _boundChildVms.Keys.ToArray())
+                    {
+                        old.DataContextChanged -= Child_DataContextChanged;
+                        UnsubscribeChildVm(old);
+                    }
+                    foreach (var current in Children)
+                    {
+                        current.DataContextChanged -= Child_DataContextChanged;
+                        current.DataContextChanged += Child_DataContextChanged;
+                        SubscribeChildVm(current);
+                    }
+                }
                 if (e.OldItems != null)
                 {
                     foreach (Control child in e.OldItems)
@@ -482,6 +499,7 @@ namespace AvaloniaApplication1.Views.Canvas
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            Drawing.Cancel();
             base.OnDetachedFromVisualTree(e);
             ActualThemeVariantChanged -= OnActualThemeVariantChanged;
         }
@@ -536,6 +554,9 @@ namespace AvaloniaApplication1.Views.Canvas
 
         private void HandleDesignPointerPressed(PointerPressedEventArgs e)
         {
+            var studio = GetDashboardViewModel()?.Studio;
+            if (studio == null || studio.Tool == "Select") Drawing.Cancel();
+            if (Drawing.Press(studio, e)) return;
             PipeControl.CloseActiveMenu();
             CloseActiveWidgetMenu();
 
@@ -973,6 +994,8 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnPointerMoved(PointerEventArgs e)
         {
             base.OnPointerMoved(e);
+            if (Drawing.Vertices.Count > 0 && GetDashboardViewModel()?.Studio.Tool == "Select") Drawing.Cancel();
+            if (Drawing.Move(e.GetPosition(this))) { e.Handled = true; return; }
             QueuePointerMove(e.GetPosition(this), e.KeyModifiers);
             e.Handled = (_draggedPipeControl != null && _draggedPointIndex != -1) || _isBoxSelecting;
         }
@@ -1171,6 +1194,7 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             base.OnPointerReleased(e);
+            if (Drawing.Release(GetDashboardViewModel()?.Studio, e)) return;
             // A release can arrive before the render callback: commit the newest coordinates first.
             FlushPendingPointerMove();
 
@@ -1407,6 +1431,7 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
             base.OnPointerCaptureLost(e);
+            Drawing.CaptureLost();
             // Capture loss cancels an interaction; do not apply its queued coordinates.
             _hasPendingPointerMove = false;
 
@@ -1557,6 +1582,13 @@ namespace AvaloniaApplication1.Views.Canvas
         protected override void OnKeyDown(Avalonia.Input.KeyEventArgs e)
         {
             base.OnKeyDown(e);
+            if (e.Key == Key.Escape && IsDesignMode)
+            {
+                Drawing.Cancel();
+                GetDashboardViewModel()?.Studio.Choose("Select");
+                e.Handled = true;
+                return;
+            }
 
             if (!IsDesignMode) return;
 

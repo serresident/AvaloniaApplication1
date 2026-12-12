@@ -213,6 +213,27 @@ public static partial class Program
                     Height = isKolonna ? mainVm.WindowHeight : 768
                 };
             }
+            else if (targetView is "DrawingStudio" or "DrawingStudioLight" or "DrawingDynamics")
+            {
+                var scene = new HmiConfiguration();
+                scene.Dashboard.CellSize = 32;
+                if (targetView == "DrawingStudioLight") sp.GetRequiredService<IThemeService>().SetTheme("Light");
+                scene.Dashboard.Widgets.AddRange(DrawingSamples.Create(targetView == "DrawingStudioLight"));
+                var context = new ProjectContextService { IsDesignMode = true };
+                var core = sp.GetRequiredService<IDataCoreService>();
+                var factory = new WidgetFactory(core, context, sp.GetRequiredService<IAlarmNotificationService>());
+                var editor = new DashboardViewModel(scene.Dashboard, core, context, scene, null, factory);
+                editor.Studio.IsOpen = true;
+                editor.Widgets.Last().IsSelected = true;
+                editor.Studio.Inspect();
+                if (targetView == "DrawingDynamics")
+                {
+                    editor.Studio.LayerIndex = 1;
+                    editor.Studio.Action = GraphicAction.Rotation;
+                    editor.Studio.PreviewPercent = 45;
+                }
+                window = new Window { Width = 1280, Height = 880, Content = new DashboardView { DataContext = editor } };
+            }
             else if (string.Equals(targetView, "DashboardView", StringComparison.OrdinalIgnoreCase))
             {
                 mainVm.ProjectContext.IsDesignMode = true;
@@ -572,6 +593,14 @@ public static partial class Program
                     throw new Exception($"Kolonna startup mismatch: mimic={mainVm.IsMimicActive}, window={window.Width}x{window.Height}");
             }
 
+            if (targetView == "DrawingDynamics")
+            {
+                var properties = window.GetVisualDescendants().OfType<DrawingStudioView>().Single();
+                var scroll = properties.GetVisualDescendants().OfType<ScrollViewer>().First();
+                scroll.Offset = new Vector(0, scroll.Extent.Height);
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
+            }
             if (studio) ComponentStudio.Validate(window, targetView);
             using var frame = window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException("No frame captured.");
@@ -589,13 +618,14 @@ public static partial class Program
                 RunAutomatedValidations(mainVm, sp);
                 edited = TestDashboardGestures(sp);
                 TestViewport(sp);
+                TestDrawingStudio(sp, edited);
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
             if (edited != null)
             {
                 await VerifySavedSceneAsync(edited);
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (41/41) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (42/42) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

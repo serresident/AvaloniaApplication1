@@ -25,6 +25,7 @@ namespace AvaloniaApplication1.Models.Config
 
             WidgetConfig? config = typeName switch
             {
+                "Graphic" => doc.RootElement.Deserialize<GraphicConfig>(deserializeOptions),
                 "ValueDisplay" => JsonSerializer.Deserialize<ValueDisplayConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "PilotLight" => JsonSerializer.Deserialize<PilotLightConfig>(doc.RootElement.GetRawText(), deserializeOptions),
                 "StatePanel" => JsonSerializer.Deserialize<StatePanelConfig>(doc.RootElement.GetRawText(), deserializeOptions),

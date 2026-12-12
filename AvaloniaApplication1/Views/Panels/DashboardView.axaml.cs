@@ -85,6 +85,7 @@ namespace AvaloniaApplication1.Views.Panels
 
         private void OnKeyDown(object? sender, KeyEventArgs e)
         {
+            if (e.Source is Avalonia.Visual source && source.FindAncestorOfType<DrawingStudioView>() != null) return;
             if (e.Key == Key.Space && IsDesignModeActive())
             {
                 _isSpacePressed = true;

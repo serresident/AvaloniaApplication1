@@ -7,6 +7,7 @@ namespace AvaloniaApplication1.Models.Config
 {
     public class HmiConfiguration
     {
+        public List<GraphicConfig> Symbols { get; set; } = new();
         public int SchemaVersion { get; set; } = 1;
         public string Theme { get; set; } = "Dark";
         public ProjectConfig Project { get; set; } = new();

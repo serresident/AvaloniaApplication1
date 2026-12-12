@@ -41,7 +41,10 @@
          </Style>
      </UserControl.Styles>
 
-     <Grid>
+     <Grid ColumnDefinitions="*,Auto">
+         <Grid Grid.Column="1" IsVisible="{Binding ProjectContext.IsDesignMode}">
+             <panels:DrawingStudioView IsVisible="{Binding IsOpen}" DataContext="{Binding Studio}" />
+         </Grid>
          <ScrollViewer Name="DashboardScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
              <LayoutTransformControl Name="ZoomControl">
                  <LayoutTransformControl.LayoutTransform>
@@ -595,6 +598,9 @@
                            </canvasOverlays:WidgetChrome>
                        </DataTemplate>
 
+                      <DataTemplate DataType="{x:Type vmWidgets:GraphicViewModel}" x:DataType="vmWidgets:GraphicViewModel">
+                          <canvas:GraphicSurface Layers="{Binding Layers}" />
+                      </DataTemplate>
                       <!-- Fallback WidgetViewModelBase -->
                       <DataTemplate DataType="{x:Type vmCore:WidgetViewModelBase}">
                           <Grid ClipToBounds="False">
@@ -629,11 +635,13 @@
                 Background="{DynamicResource ThemeToolbarBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                 CornerRadius="8" BoxShadow="0 4 12 0 #90000000" ZIndex="1000">
             <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ToggleButton Content="Графика" IsChecked="{Binding Studio.IsOpen, Mode=TwoWay}"
+                              Margin="0,2,10,2" VerticalAlignment="Center" />
                 <!-- Zoom Controls -->
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,2,6,2">
                     <TextBlock Text="Масштаб:" Foreground="Gray" VerticalAlignment="Center" FontSize="12" />
                     <Slider Minimum="0.5" Maximum="3.0" Value="{Binding ZoomScale, Mode=TwoWay}" Width="100" Height="24" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding ZoomScale, StringFormat=\{0:P0\}}" Foreground="White" Width="40" TextAlignment="Right" VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Text="{Binding ZoomScale, StringFormat=\{0:P0\}}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center" FontSize="12" />
                     <Button Content="100%" Command="{Binding ResetZoomCommand}" FontSize="11" Padding="6,3" Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" VerticalAlignment="Center">
                         <Button.Styles>
                             <Style Selector="Button:pointerover">
