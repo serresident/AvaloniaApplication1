@@ -70,6 +70,7 @@ public static partial class Program
 
         EnsureAppIconGenerated();
 
+        var lifecycle=ProjectCatalog.Template("Acceptance",true);
         HmiConfiguration? edited = null;
         using var session = HeadlessUnitTestSession.StartNew(typeof(Program));
         try
@@ -771,6 +772,7 @@ public static partial class Program
                     throw new Exception("Zoom anchor changed");
                 TestLayers(sp);
                 TestBatch(sp);
+                RunLifecycleScreen(sp,lifecycle);
                 TestSvg(null);
                 if (targetView.StartsWith("MainWindowDesign") && mainVm.Dashboard is { } screen)
                 {
@@ -804,7 +806,8 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (56/56) PASSED SUCCESSFULLY!");
+                await FinishLifecycleAsync(lifecycle);
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (57/57) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }
