@@ -604,6 +604,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         public void Dispose()
         {
+            _systemTools.Dispose();
             SendModelCommand.Cancel();
             _toastTimer?.Stop();
             _clockTimer?.Stop();

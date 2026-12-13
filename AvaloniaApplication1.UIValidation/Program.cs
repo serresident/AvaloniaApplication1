@@ -677,6 +677,7 @@ public static partial class Program
                 window.Closed+=(_,_) => valve.Dispose();
                 if (targetView.EndsWith("Gray")) sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
             }
+            if (targetView.Contains("SystemTools")) mainVm.ShowSystemToolsCommand.Execute(null);
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
