@@ -130,6 +130,9 @@ namespace AvaloniaApplication1.Views.Windows.Common
             void UpdateKeys()
             {
                 if (DataContext is not MainViewModel main) return;
+                WindowDecorations = main.ProjectContext.IsDesignMode
+                    ? Avalonia.Controls.WindowDecorations.Full
+                    : Avalonia.Controls.WindowDecorations.BorderOnly;
                 foreach (var key in editorKeys)
                 {
                     if (!main.ProjectContext.IsDesignMode) KeyBindings.Remove(key);
