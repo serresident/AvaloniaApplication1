@@ -684,6 +684,22 @@ public static partial class Program
                     throw new Exception($"Kolonna startup mismatch: mimic={mainVm.IsMimicActive}, window={window.Width}x{window.Height}");
             }
 
+            if (targetView.Contains("FitMap"))
+            {
+                var screen = mainVm.Dashboard!;
+                var positions = screen.Widgets.Select(w => (w.Col,w.Row,w.SizeX,w.SizeY)).ToArray();
+                var view = window.GetVisualDescendants().OfType<DashboardView>().First();
+                var fit = view.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Вписать");
+                fit.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Dispatcher.UIThread.RunJobs();
+                view.FindControl<Avalonia.Controls.Primitives.ToggleButton>("MapButton")!.IsChecked = true;
+                view.FindControl<Avalonia.Controls.Primitives.ToggleButton>("RulerButton")!.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
+                if (!positions.SequenceEqual(screen.Widgets.Select(w => (w.Col,w.Row,w.SizeX,w.SizeY))) ||
+                    view.FindControl<Avalonia.Controls.Canvas>("MiniMap")!.Children.Count < 2)
+                    throw new Exception("Fit or map geometry failed");
+            }
             if (targetView == "DrawingDynamics")
             {
                 var properties = window.GetVisualDescendants().OfType<DrawingStudioView>().Single();
@@ -727,6 +743,11 @@ public static partial class Program
                 TestCommandFeedback();
                 TestTrendQuality();
                 LayoutAudit.Test();
+                var cursor = new Point(80,110);
+                var offset = new Vector(40,10);
+                var zoomed = DashboardView.ZoomAt(cursor,offset,1,1.5);
+                if ((zoomed + (Vector)cursor) / 1.5 != (offset + (Vector)cursor))
+                    throw new Exception("Zoom anchor changed");
                 TestLayers(sp);
                 TestBatch(sp);
                 if (targetView.StartsWith("MainWindowDesign") && mainVm.Dashboard is { } screen)
@@ -761,7 +782,7 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (54/54) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (55/55) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

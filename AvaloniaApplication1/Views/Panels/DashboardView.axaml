@@ -687,12 +687,17 @@
                 Background="{DynamicResource ThemeToolbarBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                 CornerRadius="8" BoxShadow="0 4 12 0 #90000000" ZIndex="1000">
             <WrapPanel x:Name="BottomGroups" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Вписать" Click="FitView" ToolTip.Tip="Вписать схему в окно"/>
+                <ToggleButton x:Name="MapButton" Content="Карта" IsCheckedChanged="ToggleMap"/>
+                <ToggleButton x:Name="RulerButton" Content="Линейки" IsCheckedChanged="ToggleRulers"/>
+                <ToggleButton x:Name="MeasureButton" Content="Измерить" ToolTip.Tip="Протяните отрезок по схеме"/>
+                <ToggleButton x:Name="VertexButton" Content="Узлы" ToolTip.Tip="Перетащите вершину выделенной линии или многоугольника"/>
                 <ToggleButton Content="Графика" IsChecked="{Binding Studio.IsOpen, Mode=TwoWay}"
                               Margin="0,2,10,2" VerticalAlignment="Center" />
                 <!-- Zoom Controls -->
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,2,6,2">
                     <TextBlock Text="Масштаб:" Foreground="Gray" VerticalAlignment="Center" FontSize="12" />
-                    <Slider Minimum="0.5" Maximum="3.0" Value="{Binding ZoomScale, Mode=TwoWay}" Width="100" VerticalAlignment="Center" />
+                    <Slider Minimum="0.01" Maximum="3.0" Value="{Binding ZoomScale, Mode=TwoWay}" Width="100" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding ZoomScale, StringFormat=\{0:P0\}}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center" FontSize="12" />
                     <Button Content="100%" Command="{Binding ResetZoomCommand}" FontSize="11" Padding="6,3" Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" VerticalAlignment="Center">
                         <Button.Styles>
@@ -916,6 +921,13 @@
              </Button.Styles>
          </Button>
 
+        <Canvas Name="GuideSurface" ClipToBounds="True" IsHitTestVisible="False" ZIndex="900"
+                IsVisible="{Binding ProjectContext.IsDesignMode}"/>
+        <Border Name="MapFrame" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" Padding="4" Margin="12" ZIndex="950">
+          <Canvas Name="MiniMap" Width="164" Height="100" ClipToBounds="True" Background="Transparent" PointerPressed="MapPressed"/>
+        </Border>
         <!-- History Side Drawer Panel (Time-Travel Engine) -->
         <panels:HistorySidePanel DataContext="{Binding HistoryPanel}"
                                  HorizontalAlignment="Right"

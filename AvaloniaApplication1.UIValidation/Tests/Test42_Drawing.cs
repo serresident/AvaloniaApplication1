@@ -144,6 +144,21 @@ public static partial class Program
                 Drag(p, p);
             if (vm.Widgets.Count != 4 || ((GraphicConfig)vm.Widgets.Last().OriginalConfig).Parts[0].Points.Count != 3)
                 throw new Exception($"Polygon double-click did not commit three vertices: {vm.Widgets.Count} objects.");
+            Layout();
+            var polygon = (GraphicViewModel)vm.Widgets.Last();
+            var surface = window.GetVisualDescendants().OfType<GraphicSurface>().First(x => x.DataContext == polygon);
+            var shape = surface.Children.First();
+            var initialPoint = polygon.Layers[0].Part.Points[0];
+            var handle = shape.TranslatePoint(new Point(initialPoint.X * shape.Bounds.Width,
+                initialPoint.Y * shape.Bounds.Height), window)!.Value;
+            var vertexTool = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>()
+                .Single(x => x.Name == "VertexButton");
+            vertexTool.IsChecked = true;
+            Drag(handle, handle + new Point(16,16));
+            vertexTool.IsChecked = false;
+            if (polygon.Layers[0].Part.Points[0] == initialPoint) throw new Exception("Vertex drag failed");
+            vm.Undo();
+            if (polygon.Layers[0].Part.Points[0] != initialPoint) throw new Exception("Vertex undo failed");
             studio.Choose("Polyline");
             Drag(new Point(300,355), new Point(300,355));
             window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);

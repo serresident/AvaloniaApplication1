@@ -15,8 +15,8 @@ namespace AvaloniaApplication1.Views.Canvas.Overlays
         private DashboardPanel? _panel;
 
         // Static cached pens and brushes for Zero-Allocation in Render() and theme adaptation
-        private static readonly IPen DarkGridPen = new Pen(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), 1, new DashStyle(new double[] { 4, 4 }, 0));
-        private static readonly IPen LightGridPen = new Pen(new SolidColorBrush(Color.FromArgb(40, 0, 0, 0)), 1, new DashStyle(new double[] { 4, 4 }, 0));
+        private static readonly IPen DarkGridPen = new Pen(new SolidColorBrush(Color.FromArgb(22, 255, 255, 255)), 1, new DashStyle(new double[] { 4, 4 }, 0));
+        private static readonly IPen LightGridPen = new Pen(new SolidColorBrush(Color.FromArgb(22, 0, 0, 0)), 1, new DashStyle(new double[] { 4, 4 }, 0));
         private static readonly IBrush HighlightBrush = new SolidColorBrush(Color.FromArgb(60, 0, 122, 204));
         private static readonly IPen HighlightBorderPen = new Pen(new SolidColorBrush(Color.FromArgb(180, 0, 122, 204)), 2);
 

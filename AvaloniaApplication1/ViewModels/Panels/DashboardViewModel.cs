@@ -90,7 +90,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
 
         public void AdjustZoom(double delta)
         {
-            ZoomScale = Math.Clamp(ZoomScale + delta, 0.2, 3.0);
+            ZoomScale = Math.Clamp(ZoomScale + delta, 0.01, 3.0);
             _dashboardConfig.ZoomScale = ZoomScale;
             OnGridOrScaleChanged?.Invoke(CellWidth, ZoomScale);
         }

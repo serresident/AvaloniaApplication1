@@ -48,6 +48,7 @@ namespace AvaloniaApplication1.Views.Panels
             AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
             AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
             AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+            PointerCaptureLost += (_, _) => CancelTool();
             AddHandler(PointerPressedEvent, OnBubblePointerPressed, RoutingStrategies.Bubble);
             AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
             AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
@@ -120,6 +121,7 @@ namespace AvaloniaApplication1.Views.Panels
 
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
+            if (BeginTool(e)) return;
             PipeControl.CloseActiveMenu();
 
             if (IsDesignModeActive() && _isSpacePressed && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
@@ -163,6 +165,7 @@ namespace AvaloniaApplication1.Views.Panels
 
         private void OnPointerMoved(object? sender, PointerEventArgs e)
         {
+            if (MoveTool(e)) return;
             if (_isPanning)
             {
                 var pointerPoint = e.GetCurrentPoint(this);
@@ -206,6 +209,7 @@ namespace AvaloniaApplication1.Views.Panels
 
         private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
         {
+            if (EndTool(e)) return;
             if (_isPanning)
             {
                 _isPanning = false;
@@ -325,6 +329,8 @@ namespace AvaloniaApplication1.Views.Panels
                 window.Deactivated += Window_Deactivated;
             }
             LinkOverlays();
+            if (this.FindControl<ScrollViewer>("DashboardScrollViewer") is { } viewer)
+                viewer.ScrollChanged += ViewportChanged;
         }
 
         public void LinkOverlays()
@@ -349,6 +355,8 @@ namespace AvaloniaApplication1.Views.Panels
 
         protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
         {
+            if (this.FindControl<ScrollViewer>("DashboardScrollViewer") is { } viewer)
+                viewer.ScrollChanged -= ViewportChanged;
             BindLayerNavigation(null);
             base.OnDetachedFromVisualTree(e);
             var window = Avalonia.Controls.TopLevel.GetTopLevel(this) as Window;
@@ -384,7 +392,14 @@ namespace AvaloniaApplication1.Views.Panels
                 if (DataContext is DashboardViewModel viewModel && viewModel.ProjectContext.IsDesignMode)
                 {
                     double delta = e.Delta.Y > 0 ? 0.1 : -0.1;
+                    var scroll = this.FindControl<ScrollViewer>("DashboardScrollViewer")!;
+                    var cursor = e.GetPosition(scroll);
+                    var old = viewModel.ZoomScale;
+                    var offset = scroll.Offset;
                     viewModel.AdjustZoom(delta);
+                    scroll.UpdateLayout();
+                    scroll.Offset = ZoomAt(cursor, offset, old, viewModel.ZoomScale);
+                    RefreshMap();
                     e.Handled = true;
                 }
             }
