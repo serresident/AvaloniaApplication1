@@ -176,6 +176,12 @@ public static partial class Program
                 || targetView.StartsWith("ComponentStudio.", StringComparison.OrdinalIgnoreCase);
             if (studio)
                 window = ComponentStudio.Create(targetView);
+            else if (targetView.StartsWith("SavePrompt"))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
+                    targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
+                window = new SavePromptWindow { DataContext = "Реактор 511.json" };
+            }
             else if (targetView.StartsWith("AlarmJournal"))
             {
                 sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
@@ -680,6 +686,8 @@ public static partial class Program
                 TestAlarmWindow(mainVm);
                 TestCommandFeedback();
                 TestTrendQuality();
+                var changeTest = TestProjectChanges();
+                if (!changeTest.IsCompletedSuccessfully) throw changeTest.Exception?.GetBaseException() ?? new Exception("Project test pending");
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
@@ -687,7 +695,7 @@ public static partial class Program
             {
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (48/48) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (49/49) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

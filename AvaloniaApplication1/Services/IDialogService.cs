@@ -4,6 +4,8 @@ using AvaloniaApplication1.Models.Config;
 
 namespace AvaloniaApplication1.Services
 {
+    public enum SaveDecision { Cancel, Discard, Save, SaveAs }
+
     public interface IDialogService
     {
         Task<string?> ShowNumpadAsync(string title, string initialValue, double? x = null, double? y = null);
@@ -27,6 +29,7 @@ namespace AvaloniaApplication1.Services
         Task ShowSettingsAsync(HmiConfiguration config, IConfigurationService configService);
 
         // Confirmation & Operator Safety Overrides
+        Task<SaveDecision> AskSaveAsync(string project);
         Task<bool> ShowConfirmAsync(string title, string message);
 
         // Project File dialogs

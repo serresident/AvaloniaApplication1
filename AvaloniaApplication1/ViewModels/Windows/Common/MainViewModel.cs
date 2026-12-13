@@ -167,6 +167,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             {
                 CurrentTimeText = DateTime.Now.ToString("HH:mm:ss");
                 CurrentDateText = DateTime.Now.ToString("dd.MM.yyyy");
+                CheckChanges();
                 UpdateConnectionStatus();
                 UpdateWindowTitle();
             };
@@ -215,7 +216,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         {
             var modeText = ProjectContext.IsDesignMode ? "✏️ Наладка" : "🔒 Исполнение";
             var simText = IsSimulationRunning ? "🟡 Симуляция" : ConnectionStatusText;
-            WindowTitle = $"[{CurrentProjectName}] — HMI SCADA | {simText} | {modeText} | {CurrentTimeText}";
+            WindowTitle = $"[{ProjectCaption}] — HMI SCADA | {simText} | {modeText} | {CurrentTimeText}";
         }
 
         private CalculatorViewModel? _cachedCalculatorVm;
@@ -332,13 +333,9 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 return;
             }
 
-            if (IsSimulationRunning)
-            {
-                await _simulationService.StopSimulationAsync();
-                IsSimulationRunning = false;
-            }
-
-            try { await LoadConfigAsync(demoPath); }
+            if (!await CanLeaveProjectAsync()) return;
+            if (IsSimulationRunning) await ToggleSimulationAsync();
+            try { await LoadCoreAsync(demoPath); }
             catch (Exception ex)
             {
                 ShowToast($"Ошибка загрузки проекта: {ex.Message}");
@@ -391,7 +388,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         private async Task OpenProjectAsync()
         {
             var filePath = await _dialogService.ShowOpenProjectDialogAsync();
-            if (string.IsNullOrWhiteSpace(filePath)) return;
+            if (string.IsNullOrWhiteSpace(filePath) || !await CanLeaveProjectAsync()) return;
 
             try
             {
@@ -400,7 +397,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     await ToggleSimulationAsync();
                 }
 
-                await LoadConfigAsync(filePath);
+                await LoadCoreAsync(filePath);
                 ShowToast($"Загружен проект: {Path.GetFileName(filePath)}");
             }
             catch (Exception ex)
@@ -410,60 +407,10 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         }
 
         [RelayCommand]
-        private async Task SaveConfigAsync()
-        {
-            if (_currentConfig != null)
-            {
-                try
-                {
-                    if (_themeService != null)
-                    {
-                        _currentConfig.Theme = _themeService.CurrentTheme;
-                        if (_currentConfig.Project != null)
-                        {
-                            _currentConfig.Project.Theme = _themeService.CurrentTheme;
-                        }
-                    }
-                    await _configurationService.SaveConfigurationAsync(_currentConfig);
-                    ShowToast($"Проект сохранен: {CurrentProjectName}");
-                }
-                catch (Exception ex)
-                {
-                    ShowToast($"Ошибка сохранения: {ex.Message}");
-                }
-            }
-        }
+        private Task SaveConfigAsync() => SaveProjectAsync(false);
 
         [RelayCommand]
-        private async Task SaveConfigAsAsync()
-        {
-            if (_currentConfig == null) return;
-
-            var currentFileName = Path.GetFileName(_configurationService.CurrentFilePath);
-            var filePath = await _dialogService.ShowSaveProjectAsDialogAsync(currentFileName);
-            if (string.IsNullOrWhiteSpace(filePath)) return;
-
-            try
-            {
-                if (_themeService != null)
-                {
-                    _currentConfig.Theme = _themeService.CurrentTheme;
-                    if (_currentConfig.Project != null)
-                    {
-                        _currentConfig.Project.Theme = _themeService.CurrentTheme;
-                    }
-                }
-                await _configurationService.SaveConfigurationAsync(_currentConfig, filePath);
-                _alarms?.SaveAs(filePath);
-                CurrentProjectName = Path.GetFileName(filePath);
-                WindowTitle = $"Avalonia HMI Dashboard - [{CurrentProjectName}]";
-                ShowToast($"Проект сохранен как: {CurrentProjectName}");
-            }
-            catch (Exception ex)
-            {
-                ShowToast($"Ошибка сохранения: {ex.Message}");
-            }
-        }
+        private Task SaveConfigAsAsync() => SaveProjectAsync(true);
 
         [RelayCommand]
         private async Task OpenConnectionManagerAsync()
@@ -541,6 +488,11 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         public async Task LoadConfigAsync(string? filePath = null)
         {
+            if (await CanLeaveProjectAsync()) await LoadCoreAsync(filePath);
+        }
+
+        private async Task LoadCoreAsync(string? filePath)
+        {
             int version = Interlocked.Increment(ref _loadVersion);
 
             var loadedConfig = await _configurationService.LoadConfigurationAsync(filePath);
@@ -576,7 +528,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             }
 
             CurrentProjectName = Path.GetFileName(_configurationService.CurrentFilePath);
-            WindowTitle = $"Avalonia HMI Dashboard - [{CurrentProjectName}]";
+            WindowTitle = $"Avalonia HMI Dashboard - [{ProjectCaption}]";
 
             if (_currentConfig.Mimic == null)
             {
@@ -613,6 +565,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _dataCoreService.StartAsync().FireAndForget(_logger, context: "MainViewModel.LoadConfig");
 
             Dashboard = IsMimicActive ? _mimicDashboard : _mainDashboard;
+            MarkSaved(Snapshot());
         }
 
         public void Dispose()

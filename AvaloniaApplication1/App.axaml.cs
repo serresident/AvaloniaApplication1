@@ -64,6 +64,12 @@ namespace AvaloniaApplication1
             e.Cancel = true;
             if (_shutdownStarted) return;
             _shutdownStarted = true;
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow owner }
+                && !await owner.ApproveCloseAsync())
+            {
+                _shutdownStarted = false;
+                return;
+            }
             var logger = _serviceProvider?.GetService<IApplicationLogger>();
             logger?.Information("App", "Shutdown started.");
 

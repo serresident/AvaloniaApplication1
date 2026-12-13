@@ -109,6 +109,8 @@ public class MockTestDialogService : IDialogService
     public bool ConfirmResult { get; set; } = true;
     public bool ShowConfirmCalled { get; set; }
 
+    public SaveDecision Decision { get; set; }
+    public Task<SaveDecision> AskSaveAsync(string project) => Task.FromResult(Decision);
     public Task<bool> ShowConfirmAsync(string title, string message)
     {
         ShowConfirmCalled = true;
@@ -148,7 +150,9 @@ public class InMemoryConfigService : IConfigurationService
     public InMemoryConfigService(HmiConfiguration config) => _config = config;
     public string CurrentFilePath { get; set; } = string.Empty;
     public Task<HmiConfiguration> LoadConfigurationAsync(string? filePath = null) => Task.FromResult(_config);
-    public Task SaveConfigurationAsync(HmiConfiguration config, string? filePath = null) => Task.CompletedTask;
+    public bool FailWrite { get; set; }
+    public Task SaveConfigurationAsync(HmiConfiguration config, string? filePath = null) =>
+        FailWrite ? Task.FromException(new IOException("test")) : Task.CompletedTask;
 }
 
 public class CapturingDriverFactory : AvaloniaApplication1.Services.Protocols.IProtocolDriverFactory

@@ -365,6 +365,12 @@ namespace AvaloniaApplication1.Services
             return false;
         }
 
+        public async Task<SaveDecision> AskSaveAsync(string project)
+        {
+            if (MainWindow is not { } owner) return SaveDecision.Cancel;
+            return await new SavePromptWindow { DataContext = project }.ShowDialog<SaveDecision>(owner);
+        }
+
         public async Task<bool> ShowConfirmAsync(string title, string message)
         {
             var tcs = new TaskCompletionSource<bool>();

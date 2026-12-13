@@ -53,6 +53,23 @@ namespace AvaloniaApplication1.Views.Windows.Common
         private ChildWindowViewModel? _resizedWindowVm;
         private Control? _resizeHandle;
 
+        private bool _closeApproved;
+        public async System.Threading.Tasks.Task<bool> ApproveCloseAsync()
+        {
+            if (_closeApproved || DataContext is not MainViewModel vm) return true;
+            _closeApproved = await vm.CanLeaveProjectAsync();
+            return _closeApproved;
+        }
+
+        protected override async void OnClosing(WindowClosingEventArgs e)
+        {
+            base.OnClosing(e);
+            if (e.Cancel || _closeApproved || DataContext is not MainViewModel vm || !vm.CheckChanges()) return;
+            e.Cancel = true;
+            if (!await ApproveCloseAsync()) return;
+            Avalonia.Threading.Dispatcher.UIThread.Post(Close);
+        }
+
         public MainWindow()
         {
             InitializeComponent();
