@@ -726,6 +726,17 @@ public static partial class Program
                 TestCommandFeedback();
                 TestTrendQuality();
                 LayoutAudit.Test();
+                if (targetView.StartsWith("MainWindowDesign") && mainVm.Dashboard is { } screen)
+                {
+                    var menu = window.GetVisualDescendants().OfType<Menu>().First();
+                    var commands = menu.Items.OfType<MenuItem>().SelectMany(m => m.Items.OfType<MenuItem>()).ToArray();
+                    if (!commands.Any(m => m.Command == screen.ToggleInspectorCommand) ||
+                        !commands.Any(m => m.Command == screen.UndoCommand))
+                        throw new Exception("Editor menu commands not bound");
+                    screen.ToggleCanvasToolsCommand.Execute(null);
+                    if (screen.ShowDesignerTools) throw new Exception("Canvas tools still visible");
+                    screen.ToggleCanvasToolsCommand.Execute(null);
+                }
                 if (targetView.StartsWith("MainWindowDesign"))
                 {
                     foreach (var panel in window.GetVisualDescendants().OfType<Panel>()

@@ -30,6 +30,18 @@ namespace AvaloniaApplication1.Views.Panels
         public DashboardView()
         {
             InitializeComponent();
+            PointerMoved += (_, e) =>
+            {
+                if (DataContext is not DashboardViewModel { ProjectContext.IsDesignMode: true } vm ||
+                    this.FindControl<Control>("DashboardGridOverlay") is not { } overlay) return;
+                var pos = e.GetPosition(overlay);
+                vm.PointerCoordinates = new Avalonia.Rect(overlay.Bounds.Size).Contains(pos)
+                    ? $"X {pos.X:0}    Y {pos.Y:0}" : "X —    Y —";
+            };
+            PointerExited += (_, _) =>
+            {
+                if (DataContext is DashboardViewModel vm) vm.PointerCoordinates = "X —    Y —";
+            };
             Focusable = true;
             AddHandler(PointerWheelChangedEvent, OnPointerWheelChanged, RoutingStrategies.Tunnel);
             AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);

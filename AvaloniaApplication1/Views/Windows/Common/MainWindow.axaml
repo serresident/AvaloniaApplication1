@@ -49,6 +49,9 @@
         <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveConfigCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveConfigAsCommand}" />
+        <KeyBinding Gesture="Ctrl+I" Command="{Binding Dashboard.ToggleInspectorCommand}"/>
+        <KeyBinding Gesture="Ctrl+H" Command="{Binding Dashboard.ToggleHistoryPanelCommand}"/>
+        <KeyBinding Gesture="Ctrl+0" Command="{Binding Dashboard.ResetZoomCommand}"/>
         <KeyBinding Gesture="Ctrl+T" Command="{Binding OpenTagManagerCommand}" />
         <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
         <KeyBinding Gesture="Ctrl+Z" Command="{Binding Dashboard.UndoCommand}" />
@@ -101,6 +104,29 @@
         <Border Grid.Row="1" Padding="8,3" Background="{DynamicResource ThemeToolbarBrush}"
                 IsVisible="{Binding ProjectContext.IsDesignMode}">
             <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
+                <Menu VerticalAlignment="Center" Background="Transparent">
+                    <MenuItem Header="_Файл">
+                        <MenuItem Header="Открыть…" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O"/>
+                        <MenuItem Header="Сохранить" Command="{Binding SaveConfigCommand}" InputGesture="Ctrl+S"/>
+                        <MenuItem Header="Сохранить как…" Command="{Binding SaveConfigAsCommand}" InputGesture="Ctrl+Shift+S"/>
+                    </MenuItem>
+                    <MenuItem Header="_Правка">
+                        <MenuItem Header="Отменить" Command="{Binding Dashboard.UndoCommand}" IsEnabled="{Binding Dashboard.CanUndo}" InputGesture="Ctrl+Z"/>
+                        <MenuItem Header="Повторить" Command="{Binding Dashboard.RedoCommand}" IsEnabled="{Binding Dashboard.CanRedo}" InputGesture="Ctrl+Y"/>
+                        <MenuItem Header="История" Command="{Binding Dashboard.ToggleHistoryPanelCommand}" InputGesture="Ctrl+H"/>
+                    </MenuItem>
+                    <MenuItem Header="_Вид">
+                        <MenuItem Header="Свойства и графика" Command="{Binding Dashboard.ToggleInspectorCommand}" InputGesture="Ctrl+I"/>
+                        <MenuItem Header="Инструменты холста" Command="{Binding Dashboard.ToggleCanvasToolsCommand}"/>
+                        <MenuItem Header="Масштаб 100%" Command="{Binding Dashboard.ResetZoomCommand}" InputGesture="Ctrl+0"/>
+                        <MenuItem Header="Сменить тему" Command="{Binding ToggleThemeCommand}"/>
+                    </MenuItem>
+                    <MenuItem Header="_Проект">
+                        <MenuItem Header="Теги" Command="{Binding OpenTagManagerCommand}" InputGesture="Ctrl+T"/>
+                        <MenuItem Header="Подключения" Command="{Binding OpenConnectionManagerCommand}"/>
+                        <MenuItem Header="Настройки" Command="{Binding OpenSettingsCommand}"/>
+                    </MenuItem>
+                </Menu>
                 <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,10,1">
                     <Button AutomationProperties.Name="Открыть…" Command="{Binding OpenProjectCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -114,11 +140,6 @@
                             <TextBlock VerticalAlignment="Center" Text="Сохранить"/>
                         </StackPanel>
                     </Button>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,10,1">
-                    <Button Content="Теги" Command="{Binding OpenTagManagerCommand}"/>
-                    <Button Content="Связи" Command="{Binding OpenConnectionManagerCommand}"/>
-                    <Button Content="Настройки" Command="{Binding OpenSettingsCommand}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,10,1">
                     <Button AutomationProperties.Name="Отменить" Command="{Binding Dashboard.UndoCommand}" IsEnabled="{Binding Dashboard.CanUndo}" ToolTip.Tip="Ctrl+Z">
@@ -160,6 +181,15 @@
                 </Button>
                 <TextBlock Grid.Column="1" Text="{Binding OperatorName, StringFormat='Оператор · {0}'}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="Архив измерений · не подключён" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+        <Border Grid.Row="3" Background="{DynamicResource ThemeHeaderBrush}" Padding="12,4" IsVisible="{Binding ProjectContext.IsDesignMode}">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
+                <TextBlock Text="Редактор" FontWeight="SemiBold"/>
+                <TextBlock Grid.Column="1" Text="{Binding Dashboard.PointerCoordinates}" MinWidth="120"/>
+                <TextBlock Grid.Column="2" Text="{Binding Dashboard.SelectedWidgetsCount, StringFormat='Выбрано · {0}'}"/>
+                <TextBlock Grid.Column="3" Text="{Binding Dashboard.SelectedWidgetsSummary}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="4" Text="{Binding Dashboard.ZoomScale, StringFormat='Масштаб · {0:P0}'}"/>
             </Grid>
         </Border>
         <!-- Row 2: Main Workspace Canvas & Child Windows -->

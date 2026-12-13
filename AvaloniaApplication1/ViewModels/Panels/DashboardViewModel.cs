@@ -72,6 +72,16 @@ namespace AvaloniaApplication1.ViewModels.Panels
         public bool CanUndo => _historyService.CanUndo;
         public bool CanRedo => _historyService.CanRedo;
 
+        [ObservableProperty] private string _pointerCoordinates = "X —    Y —";
+        public bool ShowDesignerTools => ProjectContext.IsDesignMode && ShowCanvasTools;
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowDesignerTools))] private bool _showCanvasTools = true;
+
+        [RelayCommand]
+        private void ToggleCanvasTools() => ShowCanvasTools = !ShowCanvasTools;
+
+        [RelayCommand]
+        private void ToggleInspector() => Studio.IsOpen = !Studio.IsOpen;
+
         public bool HasMultiSelection => SelectedWidgetsCount > 1;
         public bool CanGroup => SelectedWidgetsCount > 1;
         public bool CanUngroup => Widgets.Any(w => w.IsSelected && !string.IsNullOrEmpty(w.GroupId));
@@ -110,6 +120,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
             _config = config;
             _dashboardConfig = dashboardConfig;
             ProjectContext = projectContext;
+            ProjectContext.PropertyChanged += OnEditorModeChanged;
             Studio = new DrawingStudio(this, config, widgetFactory);
 
             CellWidth = dashboardConfig.CellSize <= 0 ? 40 : dashboardConfig.CellSize;
@@ -1177,8 +1188,15 @@ namespace AvaloniaApplication1.ViewModels.Panels
             return (vmA, vmB);
         }
 
+        private void OnEditorModeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(ProjectContext.IsDesignMode))
+                OnPropertyChanged(nameof(ShowDesignerTools));
+        }
+
         public void Dispose()
         {
+            ProjectContext.PropertyChanged -= OnEditorModeChanged;
             _historyService.Dispose();
             foreach (var widget in Widgets)
             {

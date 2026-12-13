@@ -639,7 +639,7 @@
          </ScrollViewer>
 
         <!-- Floating Unified Control Toolbar (Visible only in Design Mode) -->
-        <Border IsVisible="{Binding ProjectContext.IsDesignMode}"
+        <Border IsVisible="{Binding ShowDesignerTools}"
                 HorizontalAlignment="Left" VerticalAlignment="Bottom"
                 Margin="10,0,86,10" Padding="6,2"
                 Background="{DynamicResource ThemeToolbarBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
