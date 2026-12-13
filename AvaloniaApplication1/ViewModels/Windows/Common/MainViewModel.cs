@@ -454,6 +454,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     }
                 }
                 await _configurationService.SaveConfigurationAsync(_currentConfig, filePath);
+                _alarms?.SaveAs(filePath);
                 CurrentProjectName = Path.GetFileName(filePath);
                 WindowTitle = $"Avalonia HMI Dashboard - [{CurrentProjectName}]";
                 ShowToast($"Проект сохранен как: {CurrentProjectName}");
@@ -557,7 +558,8 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 cw.Dispose();
             ActiveChildWindows.Clear();
 
-            _alarms?.Reset();
+            if (_alarms != null) await _alarms.OpenProjectAsync(_configurationService.CurrentFilePath);
+            if (version != _loadVersion) return;
             ConnectionStatusText = "Проверка связи";
             ActiveAlarmsText = default(AlarmSummary).Text;
             HasActiveAlarms = false;

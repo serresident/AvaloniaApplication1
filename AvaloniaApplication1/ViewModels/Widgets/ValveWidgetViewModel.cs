@@ -403,7 +403,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         {
             if (!HasFeedbackSource && !HasClosedFeedbackSource)
             {
-                AlarmService?.Resolve(AlarmKey);
+                AlarmService?.Detach(AlarmKey);
                 IsAlarmActive = false;
                 IsAlarmFlashing = false;
                 ShowStaticAlarmIcon = false;
@@ -434,14 +434,16 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
             if (!IsAlarmActive || AlarmDisabled)
             {
-                AlarmService?.Resolve(AlarmKey);
+                if (IsAlarmActive) AlarmService?.Detach(AlarmKey);
+                else AlarmService?.Resolve(AlarmKey);
                 return;
             }
 
             string ctrlStr = IsRegulating ? $"{Setpoint:F0}%" : (Setpoint > 0 ? "ОТКРЫТ" : "ЗАКРЫТ");
             string fbStr = IsRegulating ? $"{Feedback:F0}%" : DisplayValue;
             AlarmService?.Raise(AlarmKey, $"Ошибка рассогласования [{Title}]",
-                $"управление = {ctrlStr}, обратная связь = {fbStr}");
+                $"управление = {ctrlStr}, обратная связь = {fbStr}", Id,
+                IsSensorFault ? AlarmPriority.High : AlarmPriority.Normal);
         }
 
         private ChildWindowViewModel? _controlWindow;
@@ -563,7 +565,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public override void Dispose()
         {
             _alarmTimer.Stop();
-            AlarmService?.Resolve(AlarmKey);
+            AlarmService?.Detach(AlarmKey);
             base.Dispose();
         }
     }

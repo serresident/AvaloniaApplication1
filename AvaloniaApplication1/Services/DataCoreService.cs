@@ -197,7 +197,8 @@ namespace AvaloniaApplication1.Services
             {
                 _logger?.Error("DataCoreService", $"WriteCommand failed for {connId}:{address}.", ex);
                 if (_drivers.TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
-                    _alarmService?.Raise(alarmKey, "Ошибка записи команды", $"Не удалось записать {value} в {connId}:{address}: {ex.Message}");
+                    _alarmService?.Raise(alarmKey, "Ошибка записи команды", $"Не удалось записать {value} в {connId}:{address}: {ex.Message}",
+                        connection: connId, address: address);
             }
         }
 

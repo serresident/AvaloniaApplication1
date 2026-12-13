@@ -136,6 +136,9 @@ namespace AvaloniaApplication1
             services.AddSingleton<SimulationService>();
             services.AddSingleton<ISimulationService>(sp => sp.GetRequiredService<SimulationService>());
             
+            services.AddSingleton(sp => new AlarmHistoryStore(System.IO.Path.Combine(
+                System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+                "AvaloniaApplication1", "Alarms"), sp.GetService<IApplicationLogger>()));
             services.AddSingleton<AlarmNotificationService>();
             services.AddSingleton<IAlarmNotificationService>(sp => sp.GetRequiredService<AlarmNotificationService>());
             

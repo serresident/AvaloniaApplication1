@@ -3,6 +3,7 @@ using AvaloniaApplication1.ViewModels.Windows.Common;
 using AvaloniaApplication1.ViewModels.Panels;
 using AvaloniaApplication1.Views.Panels;
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,6 +15,30 @@ namespace AvaloniaApplication1.Views.Windows.Common
 {
     public partial class MainWindow : Window
     {
+        private async void OpenAlarmJournal(object? sender, RoutedEventArgs args)
+        {
+            if (DataContext is not MainViewModel main || main.CreateJournal() is not { } vm) return;
+            var window = new AlarmJournalWindow { DataContext = vm };
+            window.Navigate = entry =>
+            {
+                var target = main.LocateAlarm(entry);
+                if (target == null) return false;
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    foreach (var view in this.GetVisualDescendants().OfType<DashboardView>())
+                    {
+                        if (view.DataContext is not DashboardViewModel screen || !screen.Widgets.Contains(target)
+                            || view.FindControl<ScrollViewer>("DashboardScrollViewer") is not { } scroll) continue;
+                        scroll.Offset = new Vector(
+                            (target.Col + target.SizeX / 2.0) * screen.CellWidth * screen.ZoomScale - scroll.Viewport.Width / 2,
+                            (target.Row + target.SizeY / 2.0) * screen.CellHeight * screen.ZoomScale - scroll.Viewport.Height / 2);
+                    }
+                }, Avalonia.Threading.DispatcherPriority.Loaded);
+                return true;
+            };
+            await window.ShowDialog(this);
+        }
+
         private bool _isDragging;
         private Point _dragStartPointerPos;
         private double _dragStartWindowX;

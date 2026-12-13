@@ -176,6 +176,18 @@ public static partial class Program
                 || targetView.StartsWith("ComponentStudio.", StringComparison.OrdinalIgnoreCase);
             if (studio)
                 window = ComponentStudio.Create(targetView);
+            else if (targetView.StartsWith("AlarmJournal"))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
+                    targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
+                var alarms = new AlarmNotificationService();
+                alarms.Raise("valve:2", "Ошибка рассогласования [V-02]", "Обратная связь восстановлена", priority: AlarmPriority.Normal);
+                alarms.Resolve("valve:2");
+                alarms.Raise("write:1", "Ошибка записи команды", "Нет ответа от PLC-01");
+                alarms.Acknowledge(alarms.Entries()[0].Id);
+                alarms.Raise("valve:1", "Ошибка рассогласования [V-01]", "Управление = ОТКРЫТ, обратная связь = ЗАКРЫТ");
+                window = new AlarmJournalWindow { DataContext = new AlarmJournalViewModel(alarms) };
+            }
             else if (string.Equals(targetView, "MainWindowDesign", StringComparison.OrdinalIgnoreCase))
             {
                 mainVm.ProjectContext.IsDesignMode = true;
@@ -642,13 +654,15 @@ public static partial class Program
                 TestDrawingStudio(sp, edited);
                 TestWidgetEditor(sp);
                 TestAlarmSummary();
+                TestAlarmWindow(mainVm);
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
             if (edited != null)
             {
                 await VerifySavedSceneAsync(edited);
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (44/44) PASSED SUCCESSFULLY!");
+                await TestAlarmHistoryAsync();
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (46/46) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

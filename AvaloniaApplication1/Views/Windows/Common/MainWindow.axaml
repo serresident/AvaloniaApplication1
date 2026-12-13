@@ -96,10 +96,10 @@
                     </Button>
 
                     <!-- Alarms Counter Badge -->
-                    <Border Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3"
-                            ToolTip.Tip="Сводка активных аварийных сигналов технологического процесса">
+                    <Button Click="OpenAlarmJournal" Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3"
+                            ToolTip.Tip="Открыть журнал аварий">
                         <TextBlock Text="{Binding ActiveAlarmsText}" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </Border>
+                    </Button>
                 </StackPanel>
 
                 <!-- Right Section: Current Config Badge, Theme Switch, Calculator, Mode Switch -->
