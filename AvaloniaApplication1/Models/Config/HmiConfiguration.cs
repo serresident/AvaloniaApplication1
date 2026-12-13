@@ -24,6 +24,8 @@ namespace AvaloniaApplication1.Models.Config
     {
         public string Name { get; set; } = string.Empty;
         public string Version { get; set; } = "1.0.0";
+        public List<int> TagColumnOrder { get; set; } = new();
+        public List<int> TagColumnWidths { get; set; } = new();
         public string InterfaceDensity { get; set; } = "Comfortable";
         public bool IsCompactMode { get; set; } = false;
         public string Theme { get; set; } = "Dark";

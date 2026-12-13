@@ -85,7 +85,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
 
         private bool _isSortingBatch;
 
-        public string TagIdHeader => "Идентификатор (TagId)" + GetArrow("TagId");
+        public string TagIdHeader => "ID тега" + GetArrow("TagId");
         public string NameHeader => "Наименование" + GetArrow("Name");
         public string ConnIdHeader => "Драйвер" + GetArrow("ConnId");
         public string AddressHeader => "Адрес / Топик" + GetArrow("Address");
@@ -276,6 +276,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
                             }
                         }
                         UpdateStatistics();
+                        if (OnlyOverrides || SelectedQualityFilter != "Все качества") ApplyFilter();
                     });
                 })
                 .DisposeWith(_disposables);
@@ -366,8 +367,13 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
                 _ => stream.OrderBy(t => t.TagId ?? string.Empty, StringComparer.OrdinalIgnoreCase),
             };
 
+            if (OnlyOverrides) stream = stream.Where(t => t.IsOverridden);
+            if (GroupConnections) stream = stream.OrderBy(t => t.ConnId, StringComparer.OrdinalIgnoreCase);
+            string? group = null;
             foreach (var tag in stream)
             {
+                tag.GroupHeader = GroupConnections && tag.ConnId != group ? tag.ConnId : null;
+                group = tag.ConnId;
                 FilteredTags.Add(tag);
             }
 

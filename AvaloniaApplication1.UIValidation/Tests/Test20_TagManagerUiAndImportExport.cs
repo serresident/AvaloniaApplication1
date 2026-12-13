@@ -147,6 +147,19 @@ public static partial class Program
                     throw new Exception($"TagManagerViewModel statistics mismatch: Good={tmVm.GoodCount}, Stale={tmVm.StaleCount}, Overridden={tmVm.OverriddenCount}");
 
                 // Filter by search query
+                tmVm.OnlyOverrides = true;
+                if (tmVm.FilteredTags.Count != 1 || !tmVm.FilteredTags[0].IsOverridden)
+                    throw new Exception("Forced tag filter failed");
+                tmVm.OnlyOverrides = false;
+                tmVm.GroupConnections = true;
+                if (tmVm.FilteredTags.First().GroupHeader == null) throw new Exception("Missing connection header");
+                tmVm.GroupConnections = false;
+                var width = tmVm.Widths[0];
+                tmVm.AdjustColumnCommand.Execute("Plus");
+                tmVm.AdjustColumnCommand.Execute("Right");
+                if (tmConfig.Project.TagColumnWidths[0] != width + 20 || tmConfig.Project.TagColumnOrder[1] != 0)
+                    throw new Exception("Tag layout was not stored");
+                tmVm.AdjustColumnCommand.Execute("Reset");
                 tmVm.SearchText = "линии";
                 if (tmVm.FilteredTags.Count != 1 || tmVm.FilteredTags[0].TagId != "tag_p1")
                     throw new Exception($"TagManagerViewModel SearchText 'линии' failed: found {tmVm.FilteredTags.Count} tags");

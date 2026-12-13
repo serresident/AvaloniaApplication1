@@ -118,8 +118,33 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
             Description = Definition.Description;
         }
 
+        [ObservableProperty] private string? _groupHeader;
+        private readonly System.Collections.Generic.Queue<double> _recent = new();
+        public Avalonia.Points Samples
+        {
+            get
+            {
+                var points = new Avalonia.Points();
+                if (_recent.Count < 2) return points;
+                double min = System.Linq.Enumerable.Min(_recent), max = System.Linq.Enumerable.Max(_recent);
+                int index = 0;
+                foreach (double n in _recent)
+                    points.Add(new Avalonia.Point(index++ * 135.0 / (_recent.Count - 1), max == min ? 14 : 27 - 26*(n-min)/(max-min)));
+                return points;
+            }
+        }
+
         public void ApplySnapshot(TagSnapshot snapshot)
         {
+            if (snapshot.Quality == TagQuality.Good &&
+                AvaloniaApplication1.ViewModels.Widgets.TrendPenViewModel.TryConvertDouble(snapshot.Value, out var measured)
+                && double.IsFinite(measured))
+            {
+                if (_recent.Count >= 40) _recent.Dequeue();
+                _recent.Enqueue(measured);
+            }
+            else _recent.Clear();
+            OnPropertyChanged(nameof(Samples));
             RawValue = snapshot.Value;
             Quality = snapshot.Quality;
             IsOverridden = snapshot.IsOverridden || snapshot.Quality == TagQuality.Overridden;
