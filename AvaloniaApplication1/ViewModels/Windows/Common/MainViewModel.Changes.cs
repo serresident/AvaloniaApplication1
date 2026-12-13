@@ -130,6 +130,7 @@ public partial class MainViewModel
             {
                 _alarms?.SaveAs(path);
                 CurrentProjectName = Path.GetFileName(path);
+                await RememberProjectAsync();
             }
             MarkSaved(data);
             if (!HasChanges) await UpdateDraftAsync(original, null);

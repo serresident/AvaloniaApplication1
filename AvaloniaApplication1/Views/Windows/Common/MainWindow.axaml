@@ -107,6 +107,7 @@
             <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
                 <Menu VerticalAlignment="Center" Background="Transparent">
                     <MenuItem Header="_Файл">
+                        <MenuItem Header="Стартовая страница" Command="{Binding HomeCommand}"/>
                         <MenuItem Header="Открыть…" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O"/>
                         <MenuItem Header="Сохранить" Command="{Binding SaveConfigCommand}" InputGesture="Ctrl+S"/>
                         <MenuItem Header="Сохранить как…" Command="{Binding SaveConfigAsCommand}" InputGesture="Ctrl+Shift+S"/>
@@ -368,6 +369,28 @@
                     <Button Content="Проверить снова" Command="{Binding CheckProjectCommand}"/>
                     <Button Content="Закрыть" Command="{Binding HideCheckCommand}"/>
                 </WrapPanel>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding HomeVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideHomeCommand}"/>
+                    <TextBlock Text="Стартовая страница" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding ProjectDetails}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Создать проект" FontWeight="Bold"/>
+                        <TextBox Text="{Binding NewName}" PlaceholderText="Название проекта"/>
+                        <CheckBox IsChecked="{Binding TankTemplate}" Content="Добавить ёмкость и индикатор уровня"/>
+                        <Button Content="Создать в новом файле…" Command="{Binding NewFromTemplateCommand}"/>
+                        <TextBlock Text="Последние проекты" FontWeight="Bold"/>
+                        <ListBox MaxHeight="130" ItemsSource="{Binding RecentPaths}" SelectedItem="{Binding RecentPath}" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                        <Button Content="Открыть или найти перемещённый файл…" Command="{Binding OpenRecentCommand}"/>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
         </Border>
     </Grid>

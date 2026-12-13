@@ -68,6 +68,9 @@ public static partial class Program
                 if (!ProjectCheck.Run(graph).Any(i => i.Error && i.Widget==slider.Id)) throw new Exception("Range");
                 slider.MaxValue=12;
                 if (ProjectCheck.Run(graph).Any(i => i.Widget==slider.Id)) throw new Exception("Stale issue");
+                var projectCopy = ProjectCatalog.Template("A",true);
+                projectCopy.Dashboard.Widgets.Clear();
+                if (ProjectCatalog.Template("B",true).Dashboard.Widgets.Count!=2) throw new Exception("Template shared");
                 // 20.1 TagDefinition Scaling Y = A * X + B
                 var scaledDef = new TagDefinition
                 {

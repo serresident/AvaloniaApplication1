@@ -122,7 +122,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             IHmiClipboardService? hmiClipboardService = null,
             IThemeService? themeService = null,
             IApplicationLogger? logger = null,
-            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null)
+            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null, ProjectCatalog? catalog = null)
         {
             _configurationService = configurationService;
             _dataCoreService = dataCoreService;
@@ -134,6 +134,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _logger = logger;
             _alarms = alarms;
             _recovery = recovery;
+            _catalog = catalog;
             ProjectContext = projectContext;
 
             if (_themeService != null)
@@ -547,6 +548,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             }
 
             CurrentProjectName = Path.GetFileName(_configurationService.CurrentFilePath);
+            await RememberProjectAsync();
             WindowTitle = $"Avalonia HMI Dashboard - [{ProjectCaption}]";
 
             if (_currentConfig.Mimic == null)
