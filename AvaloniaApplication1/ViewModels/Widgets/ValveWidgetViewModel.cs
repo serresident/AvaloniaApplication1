@@ -21,8 +21,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         private const int RegulatingWindowWidth  = 450;
         private const int CutOffWindowWidth      = 340;
         private const int KeypadExtraWidth       = 190;
-        private const int RegulatingWindowHeight = 400;
-        private const int CutOffWindowHeight     = 350;
+        private const int RegulatingWindowHeight = 450;
+        private const int CutOffWindowHeight     = 302;
         private const double DefaultTolerance    = 10.0;
         private const int AlarmFlashIntervalMs   = 500;
         #endregion
@@ -463,7 +463,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 return;
             }
 
-            var titleToFind = $"Управление клапаном {Title}";
+            var titleToFind = $"{Title} · {(IsRegulating ? "Регулирующий" : "Отсечной")} клапан";
             ValveControlPopupViewModel? popupVm = null;
             popupVm = new ValveControlPopupViewModel(this, () => _controlWindow?.CloseCommand.Execute(null));
 

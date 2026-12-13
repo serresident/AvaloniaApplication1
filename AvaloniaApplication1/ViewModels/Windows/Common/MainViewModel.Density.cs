@@ -8,7 +8,7 @@ public partial class MainViewModel
     [ObservableProperty]
     private string _density = "Comfortable";
     [ObservableProperty]
-    private double _targetHeight = 34;
+    private double _targetHeight = 30;
     [ObservableProperty]
     private string _densityCaption = "Обычная";
 
@@ -18,8 +18,8 @@ public partial class MainViewModel
         (Density, TargetHeight, DensityCaption) = value switch
         {
             "Touch" => ("Touch", 46, "Сенсорная"),
-            "Compact" => ("Compact", 30, "Компактная"),
-            _ => ("Comfortable", 34, "Обычная")
+            "Compact" => ("Compact", 26, "Компактная"),
+            _ => ("Comfortable", 30, "Обычная")
         };
         if (_currentConfig?.Project is { } project)
         {

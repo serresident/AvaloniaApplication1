@@ -577,8 +577,8 @@ namespace AvaloniaApplication1.Controls.Actuation
                 }
                 else
                 {
-                    // Butterflies depend on feedback (IsOpen): Open = Active, Closed = Grey
-                    bodyColor = IsOpen ? activeCol : greyCol;
+                    // Command and feedback use the configured palette independently.
+                    bodyColor = IsOpen ? activeCol : inactiveCol;
                 }
 
                 // Actuator rectangle depends on Setpoint (command): Open (Setpoint > 0) = Active, Closed = Inactive

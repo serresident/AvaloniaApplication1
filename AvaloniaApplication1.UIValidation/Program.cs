@@ -658,6 +658,25 @@ public static partial class Program
                 mainVm.ReviewDrawingCommand.Execute(null);
                 if (!mainVm.ProposalReady) throw new Exception("No proposal preview");
             }
+            if (targetView.StartsWith("RuntimeValve"))
+            {
+                var cfg = new ValveConfig
+                {
+                    Title="YV-101", ValveType=targetView.Contains("Regulating") ? "Regulating" : "CutOff", ActiveColor="#008567", InactiveColor="#B63A45",
+                    Source=new() { ConnId="demo", Address="1", DataType="Bool" },
+                    ModeSource=new() { ConnId="demo", Address="2", DataType="Bool" },
+                    FeedbackSource=new() { ConnId="demo", Address="3", DataType="Bool" },
+                    ClosedFeedbackSource=new() { ConnId="demo", Address="4", DataType="Bool" }
+                };
+                var valve=new ValveWidgetViewModel(cfg,sp.GetRequiredService<IDataCoreService>(),mainVm.ProjectContext)
+                    { ChildWindowService=mainVm };
+                valve.OpenControlPopupCommand.Execute(null);
+                var child=mainVm.ActiveChildWindows.Last();
+                child.X=120;
+                child.Y=30;
+                window.Closed+=(_,_) => valve.Dispose();
+                if (targetView.EndsWith("Gray")) sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
+            }
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
@@ -742,6 +761,21 @@ public static partial class Program
             }
 
             preview.Save(frame, window, root);
+            if (targetView.StartsWith("MainWindowDesign") && !targetView.Contains("Touch") &&
+                window.FindControl<WrapPanel>("DesignGroups") is {} toolbar && toolbar.Bounds.Height > 42)
+                throw new Exception($"Editor toolbar wrapped at {window.Bounds.Width}");
+            if (targetView.StartsWith("RuntimeValve"))
+            {
+                var panel=window.GetVisualDescendants().OfType<ValveControlPopupView>().Single();
+                var scroll=panel.FindControl<ScrollViewer>("ValveScroll")!;
+                foreach (var item in new Control[] { panel.FindControl<CheckBox>("AlarmOption")!, panel.FindControl<ProgressBar>("FeedbackScale")! })
+                {
+                    var point=item.TranslatePoint(default,scroll) ?? throw new Exception("Valve panel detached");
+                    if (point.X < -1 || point.Y < -1 || point.X+item.Bounds.Width>scroll.Bounds.Width+1 ||
+                        point.Y+item.Bounds.Height>scroll.Bounds.Height+1 || !item.IsEffectivelyVisible)
+                        throw new Exception($"Valve panel clips {item.Name} at {point}, {item.Bounds} in {scroll.Bounds}");
+                }
+            }
             if (!preview.Fast)
             {
                 if (targetView.StartsWith("Runtime"))

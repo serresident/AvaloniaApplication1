@@ -18,6 +18,17 @@
         <Style Selector="Grid#StatusGroups Button, WrapPanel#DesignGroups Button, WrapPanel#BottomGroups Button, Button.dialogAction">
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="ContextMenu, MenuFlyoutPresenter">
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="3"/>
+        </Style>
         <Style Selector="ToolTip">
             <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
@@ -66,7 +77,7 @@
                     <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#3E3E42" />
                     <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#9CDCFE" />
-                    <SolidColorBrush x:Key="ThemeMutedTextBrush" Color="#858585" />
+                    <SolidColorBrush x:Key="ThemeMutedTextBrush" Color="#ABB2BC" />
                     <SolidColorBrush x:Key="ThemeGridLineBrush" Color="#333333" />
                     <SolidColorBrush x:Key="ThemeTabActiveBrush" Color="#007ACC" />
                     <SolidColorBrush x:Key="ThemeTabInactiveBrush" Color="#2D2D30" />
@@ -110,7 +121,7 @@
                     <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#3E3E42" />
                     <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#9CDCFE" />
-                    <SolidColorBrush x:Key="ThemeMutedTextBrush" Color="#858585" />
+                    <SolidColorBrush x:Key="ThemeMutedTextBrush" Color="#ABB2BC" />
                     <SolidColorBrush x:Key="ThemeGridLineBrush" Color="#333333" />
                     <SolidColorBrush x:Key="ThemeTabActiveBrush" Color="#007ACC" />
                     <SolidColorBrush x:Key="ThemeTabInactiveBrush" Color="#2D2D30" />

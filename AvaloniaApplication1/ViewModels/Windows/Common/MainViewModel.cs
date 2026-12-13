@@ -221,9 +221,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         public void UpdateWindowTitle()
         {
-            var modeText = ProjectContext.IsDesignMode ? "✏️ Наладка" : "🔒 Исполнение";
-            var simText = IsSimulationRunning ? "🟡 Симуляция" : ConnectionStatusText;
-            WindowTitle = $"[{ProjectCaption}] — HMI SCADA | {simText} | {modeText} | {CurrentTimeText}";
+            WindowTitle = $"{ProjectCaption} — HMI SCADA";
         }
 
         private CalculatorViewModel? _cachedCalculatorVm;

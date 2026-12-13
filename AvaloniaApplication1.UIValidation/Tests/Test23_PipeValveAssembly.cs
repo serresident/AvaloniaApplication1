@@ -280,6 +280,23 @@ public static partial class Program
                     throw new Exception("CreatePipesForValveFlanges thickness mismatch.");
 
                 // 23.8 Aspect Ratio Lock in WidgetEditorViewModel
+                var recolor = new WidgetEditorViewModel(new ValveConfig
+                {
+                    ValveType="CutOff", AlarmDisabled=true,
+                    Position=new WidgetPosition { SizeX=5,SizeY=3,PixelWidth=85,PixelHeight=52 },
+                    FeedbackSource=new DataSourceConfig { TagId="feedback",Address="42",ConnId="test" }
+                },new List<ConnectionConfig>()) { ActiveColor="#007755",InactiveColor="#A42424" };
+                if (recolor.ToWidgetConfig() is not ValveConfig { ActiveColor:"#007755",InactiveColor:"#A42424",
+                    Position:{ SizeX:5,SizeY:3,PixelWidth:85,PixelHeight:52 }, AlarmDisabled:true, FeedbackSource.TagId:"feedback" })
+                    throw new Exception("Valve recoloring changed size, alarm or feedback binding");
+                var properties = new AvaloniaApplication1.Views.Windows.Common.WidgetEditorWindow { DataContext=recolor };
+                properties.Show();
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                var palette=properties.FindControl<AvaloniaApplication1.Controls.Common.ColorPickerBox>("InactiveColorPicker")!;
+                if (palette.SelectedColorHex!="#A42424") throw new Exception("Closed color not loaded");
+                palette.SetCurrentValue(AvaloniaApplication1.Controls.Common.ColorPickerBox.SelectedColorHexProperty,"#830022");
+                if (((ValveConfig)recolor.ToWidgetConfig()).InactiveColor!="#830022") throw new Exception("Color was not saved");
+                properties.Close();
                 var weVm = new WidgetEditorViewModel(new ValveConfig
                 {
                     Type = "Valve",

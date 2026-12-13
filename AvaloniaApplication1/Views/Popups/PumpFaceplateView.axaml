@@ -27,10 +27,11 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
-        <StackPanel Spacing="12">
+    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0" Padding="10">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="8">
             <!-- Header: Pump graphic + Status -->
-            <Grid ColumnDefinitions="72,*,Auto">
+            <Grid ColumnDefinitions="72,*">
                 <scada:PumpControl Grid.Column="0" Width="64" Height="64"
                                    OperationalState="{Binding PumpViewModel.OperationalState}"
                                    IsRunning="{Binding PumpViewModel.IsRunning}"
@@ -48,8 +49,7 @@
                                Foreground="{Binding PumpViewModel.CurrentColor, Converter={StaticResource HexToBrush}}" />
                     <TextBlock Text="{Binding PumpViewModel.ControlMode, StringFormat='Режим: {0}'}" FontSize="11" Foreground="{DynamicResource ThemeMutedTextBrush}" />
                 </StackPanel>
-                <Button Grid.Column="2" Command="{Binding CloseCommand}" Content="✕" Width="28" Height="28" VerticalAlignment="Top"
-                        Background="Transparent" Foreground="{DynamicResource ThemeMutedTextBrush}" />
+
             </Grid>
 
             <!-- Manual / Auto Mode Switch -->
@@ -70,10 +70,10 @@
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <Button Grid.Column="0" Command="{Binding StartPumpCommand}" IsEnabled="{Binding CanOperateManual}"
                         Content="▶ ПУСК" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10"
-                        Background="#16A34A" Foreground="White" FontWeight="Bold" CornerRadius="6" />
+                        Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White" FontWeight="Bold" CornerRadius="6" />
                 <Button Grid.Column="1" Command="{Binding StopPumpCommand}" IsEnabled="{Binding CanOperateManual}"
                         Content="⏹ СТОП" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10"
-                        Background="#DC2626" Foreground="White" FontWeight="Bold" CornerRadius="6" />
+                        Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White" FontWeight="Bold" CornerRadius="6" />
             </Grid>
 
             <!-- Combined VFD Section -->
@@ -125,7 +125,7 @@
                             <Button Grid.Row="2" Grid.Column="0" Command="{Binding KeypadDigitCommand}" CommandParameter="1" Content="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                             <Button Grid.Row="2" Grid.Column="1" Command="{Binding KeypadDigitCommand}" CommandParameter="2" Content="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                             <Button Grid.Row="2" Grid.Column="2" Command="{Binding KeypadDigitCommand}" CommandParameter="3" Content="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-                            <Button Grid.Row="2" Grid.Column="3" Grid.RowSpan="2" Command="{Binding KeypadConfirmCommand}" Content="OK" Background="#16A34A" Foreground="White" FontWeight="Bold" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Grid.Row="2" Grid.Column="3" Grid.RowSpan="2" Command="{Binding KeypadConfirmCommand}" Content="OK" Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
 
                             <Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Command="{Binding KeypadDigitCommand}" CommandParameter="0" Content="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                             <Button Grid.Row="3" Grid.Column="2" Command="{Binding KeypadDigitCommand}" CommandParameter="." Content="." HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
@@ -158,5 +158,6 @@
                 </Border>
             </StackPanel>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </UserControl>

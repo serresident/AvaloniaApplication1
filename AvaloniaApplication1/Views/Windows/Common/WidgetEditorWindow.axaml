@@ -157,7 +157,7 @@
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Цвет текста значения" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding ValueColor}" />
+                                <scada:ColorPickerBox x:Name="ValueColorPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).ValueColor, Mode=TwoWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Размер шрифта значения" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
@@ -175,11 +175,11 @@
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Цвет «ИСТИНА / ВКЛ»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding TrueColor}" />
+                                <scada:ColorPickerBox x:Name="TrueColorPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).TrueColor, Mode=TwoWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Цвет «ЛОЖЬ / ВЫКЛ»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding FalseColor}" />
+                                <scada:ColorPickerBox x:Name="FalseColorPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).FalseColor, Mode=TwoWay}" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -250,11 +250,11 @@
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Цвет ВКЛ / Активно" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding ColorOn}" />
+                                <scada:ColorPickerBox x:Name="ColorOnPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).ColorOn, Mode=TwoWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Цвет ВЫКЛ / Неактивно" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding ColorOff}" />
+                                <scada:ColorPickerBox x:Name="ColorOffPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).ColorOff, Mode=TwoWay}" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -381,9 +381,9 @@
                                         <TextBlock Text="Название пера" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <TextBox Text="{Binding Name}" FontSize="11" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2">
+                                    <StackPanel x:Name="PenColorRow" Grid.Column="2">
                                         <TextBlock Text="Цвет пера" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
-                                        <scada:ColorPickerBox SelectedColorHex="{Binding ColorHex}" />
+                                        <scada:ColorPickerBox SelectedColorHex="{Binding #PenColorRow.((vm:TrendPenEditModel)DataContext).ColorHex, Mode=TwoWay}" />
                                     </StackPanel>
                                 </Grid>
 
@@ -855,12 +855,12 @@
                         <TextBlock Text="Цветовое кодирование мнемосхемы" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Цвет «Активно / Открыто / Поток»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding ActiveColor}" />
+                                <TextBlock Text="Активно / открыто" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
+                                <scada:ColorPickerBox x:Name="ActiveColorPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).ActiveColor, Mode=TwoWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Цвет «Неактивно / Закрыто / Стоп»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
-                                <scada:ColorPickerBox SelectedColorHex="{Binding InactiveColor}" />
+                                <TextBlock Text="Неактивно / закрыто" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
+                                <scada:ColorPickerBox x:Name="InactiveColorPicker" SelectedColorHex="{Binding #PropertiesScroll.((vm:WidgetEditorViewModel)DataContext).InactiveColor, Mode=TwoWay}" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>

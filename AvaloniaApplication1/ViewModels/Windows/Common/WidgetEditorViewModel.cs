@@ -44,9 +44,11 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [ObservableProperty]
         private int _sizeY = 1;
 
+        private bool _loadingDimensions;
+
         partial void OnSizeXChanged(int value)
         {
-            if (SelectedWidgetType == "Valve" && SizeY != value)
+            if (!_loadingDimensions && SelectedWidgetType == "Valve" && SizeY != value)
             {
                 SizeY = value;
             }
@@ -54,7 +56,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         partial void OnSizeYChanged(int value)
         {
-            if (SelectedWidgetType == "Valve" && SizeX != value)
+            if (!_loadingDimensions && SelectedWidgetType == "Valve" && SizeX != value)
             {
                 SizeX = value;
             }
@@ -803,8 +805,11 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 CompactMode = existingConfig.CompactMode;
                 Row = existingConfig.Position.Row;
                 Col = existingConfig.Position.Col;
+                // Loading a legacy non-square valve is not a user resize.
+                _loadingDimensions = true;
                 SizeX = existingConfig.Position.SizeX;
                 SizeY = existingConfig.Position.SizeY;
+                _loadingDimensions = false;
                 SelectedConnectionId = existingConfig.Source.ConnId;
                 Address = existingConfig.Source.Address;
                 SelectedTagId = existingConfig.Source.TagId;
@@ -1158,7 +1163,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     IsVertical = IsVertical,
                     ActuatorType = SelectedActuatorType,
                     Rotation = SelectedRotation,
-                    AlarmDisabled = false,
+                    AlarmDisabled = (_existingConfig as ValveConfig)?.AlarmDisabled ?? false,
                     Tolerance = Tolerance == 0 ? 10.0 : Tolerance,
                     ModeSource = !string.IsNullOrEmpty(ModeAddress) ? new DataSourceConfig { ConnId = ModeConnectionId ?? SelectedConnectionId ?? string.Empty, Address = ModeAddress, DataType = "Bool" } : null,
                     ShowStatusText = ShowStatusText,
@@ -1254,6 +1259,9 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             {
                 config.Id = _existingConfig.Id;
                 config.GroupId = _existingConfig.GroupId;
+                config.EditorLayer = _existingConfig.EditorLayer;
+                config.LayerLocked = _existingConfig.LayerLocked;
+                config.LayerHidden = _existingConfig.LayerHidden;
             }
             config.Title = Title;
             config.ShowTitle = ShowTitle;
@@ -1263,6 +1271,23 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             config.LabelPosition = SelectedLabelPosition;
             config.CompactMode = CompactMode;
             config.Position = new WidgetPosition { Row = Row, Col = Col, SizeX = SizeX, SizeY = SizeY };
+            if (_existingConfig?.Position is {} previous)
+            {
+                if (SizeX == previous.SizeX) config.Position.PixelWidth = previous.PixelWidth;
+                if (SizeY == previous.SizeY) config.Position.PixelHeight = previous.PixelHeight;
+            }
+            if (_existingConfig is ValveConfig original && config is ValveConfig result)
+            {
+                static DataSourceConfig? PreserveBinding(DataSourceConfig? old, DataSourceConfig? edited)
+                {
+                    if (old == null || old.Address != (edited?.Address ?? string.Empty) ||
+                        (edited != null && old.ConnId != edited.ConnId)) return edited;
+                    return new DataSourceConfig { ConnId=old.ConnId, TagId=old.TagId, Address=old.Address, DataType=old.DataType };
+                }
+                result.FeedbackSource=PreserveBinding(original.FeedbackSource,result.FeedbackSource);
+                result.ClosedFeedbackSource=PreserveBinding(original.ClosedFeedbackSource,result.ClosedFeedbackSource);
+                result.ModeSource=PreserveBinding(original.ModeSource,result.ModeSource);
+            }
             config.Source = new DataSourceConfig { TagId = SelectedTagId, ConnId = SelectedConnectionId ?? string.Empty, Address = Address, DataType = SelectedDataType };
 
             return config;

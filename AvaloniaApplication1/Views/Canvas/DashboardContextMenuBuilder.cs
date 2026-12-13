@@ -71,10 +71,12 @@ namespace AvaloniaApplication1.Views.Canvas
         {
             var menu = new ContextMenu();
 
-            AddCommandItem(menu, "На передний план", () => dashboardVm.BringToFrontCommand.Execute(targetVm));
-            AddCommandItem(menu, "Переместить вперед", () => dashboardVm.BringForwardCommand.Execute(targetVm));
-            AddCommandItem(menu, "Переместить назад", () => dashboardVm.SendBackwardCommand.Execute(targetVm));
-            AddCommandItem(menu, "На задний план", () => dashboardVm.SendToBackCommand.Execute(targetVm));
+            var order = new MenuItem { Header = "Порядок объектов" };
+            menu.Items.Add(order);
+            AddCommandItem(order, "На передний план", () => dashboardVm.BringToFrontCommand.Execute(targetVm));
+            AddCommandItem(order, "Переместить вперед", () => dashboardVm.BringForwardCommand.Execute(targetVm));
+            AddCommandItem(order, "Переместить назад", () => dashboardVm.SendBackwardCommand.Execute(targetVm));
+            AddCommandItem(order, "На задний план", () => dashboardVm.SendToBackCommand.Execute(targetVm));
             menu.Items.Add(new Separator());
 
             if (dashboardVm.CanAssembleCollinear)
@@ -85,7 +87,7 @@ namespace AvaloniaApplication1.Views.Canvas
 
             if (targetVm is ValveWidgetViewModel valveVm)
             {
-                AddCommandItem(menu, "➕ Присоединить две трубы (к фланцам)",
+                AddCommandItem(menu, "Присоединить трубы",
                     () => dashboardVm.AttachPipesToValveCommand.Execute(valveVm));
                 AddCommandItem(menu, "Повернуть", () => valveVm.RotateCommand.Execute(null));
                 menu.Items.Add(new Separator());
@@ -124,12 +126,12 @@ namespace AvaloniaApplication1.Views.Canvas
                 menu.Items.Add(new Separator());
                 if (targetVm.IsOverridden)
                 {
-                    AddCommandItem(menu, "Снять ручное переопределение [M]",
+                    AddCommandItem(menu, "Снять ручное значение",
                         () => targetVm.ClearOverrideCommand.Execute(null));
                 }
                 else
                 {
-                    var overrideItem = new MenuItem { Header = "⚡ Принудительно задать значение (Override)..." };
+                    var overrideItem = new MenuItem { Header = "Задать вручную…" };
                     overrideItem.Click += async (_, _) => await targetVm.ForceOverrideCommand.ExecuteAsync(null);
                     menu.Items.Add(overrideItem);
                 }
@@ -148,7 +150,7 @@ namespace AvaloniaApplication1.Views.Canvas
             return menu;
         }
 
-        private static void AddCommandItem(ContextMenu menu, string header, Action execute)
+        private static void AddCommandItem(Avalonia.Controls.ItemsControl menu, string header, Action execute)
         {
             var item = new MenuItem { Header = header };
             item.Click += (_, _) => execute();
