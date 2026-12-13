@@ -650,6 +650,7 @@ public static partial class Program
             if (targetView.Contains("Palette")) mainVm.PaletteCommand.Execute(null);
             if (targetView.Contains("Access")) mainVm.AccessCommand.Execute(null);
             if (targetView.Contains("Notices")) mainVm.NoticesCommand.Execute(null);
+            if (targetView.Contains("Assistant")) mainVm.AssistantCommand.Execute(null);
             window.Show();
 
             Dispatcher.UIThread.RunJobs();

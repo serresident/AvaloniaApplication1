@@ -109,6 +109,7 @@
             <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
                 <Menu VerticalAlignment="Center" Background="Transparent">
                     <MenuItem Header="_Файл">
+                        <MenuItem Header="AI-ассистент" Command="{Binding AssistantCommand}"/>
                         <MenuItem Header="Диагностика" Command="{Binding NoticesCommand}"/>
                         <MenuItem Header="Доступ и журнал" Command="{Binding AccessCommand}"/>
                         <MenuItem Header="Команды и справка…" Command="{Binding PaletteCommand}"/>
@@ -476,6 +477,34 @@
                         <TextBlock Text="{Binding ConnectionsSummary}" TextWrapping="Wrap"/>
                         <TextBlock Text="События текущего сеанса • до 250 групп" FontWeight="Bold"/>
                         <ListBox ItemsSource="{Binding Events}" MaxHeight="310" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding AssistantVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideAssistantCommand}"/>
+                    <TextBlock Text="AI • выбранные объекты" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBox Text="{Binding Endpoint}" PlaceholderText="URL Chat Completions"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <TextBox Text="{Binding ModelName}" PlaceholderText="Имя модели"/>
+                            <TextBox Grid.Column="1" Text="{Binding ModelKey}" PasswordChar="●" PlaceholderText="Ключ на время сеанса"/>
+                        </Grid>
+                        <TextBox Text="{Binding Question}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="90"/>
+                        <TextBlock Text="Текст для отправки • до 100 выделенных объектов. Не вводите секреты в запрос." TextWrapping="Wrap"/>
+                        <TextBox Text="{Binding ContextPreview,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="100"/>
+                        <WrapPanel>
+                            <Button Content="Обновить выбор" Command="{Binding CollectContextCommand}"/>
+                            <Button Content="Отправить" Command="{Binding SendModelCommand}"/>
+                            <Button Content="Отмена" Command="{Binding SendModelCancelCommand}"/>
+                        </WrapPanel>
+                        <TextBox Text="{Binding ModelResult}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="160" PlaceholderText="Ответ модели"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

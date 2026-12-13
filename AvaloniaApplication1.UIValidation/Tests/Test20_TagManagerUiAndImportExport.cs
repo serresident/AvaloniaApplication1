@@ -93,6 +93,12 @@ public static partial class Program
                 File.Delete(policy);
                 File.Delete(audit);
                 roleFolder.Delete();
+                slider.Title="private-test";
+                slider.Source.Address="private-test";
+                if (ModelClient.Context([slider],ProjectCheck.Run(graph)).Contains("private-test")) throw new Exception("AI context");
+                ModelClient.ValidateEndpoint("http://127.0.0.1:11434/v1/chat/completions");
+                try { ModelClient.ValidateEndpoint("http://example.org"); throw new Exception("Remote HTTP"); }
+                catch (ArgumentException) { }
                 // 20.1 TagDefinition Scaling Y = A * X + B
                 var scaledDef = new TagDefinition
                 {

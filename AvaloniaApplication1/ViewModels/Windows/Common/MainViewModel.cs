@@ -122,7 +122,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             IHmiClipboardService? hmiClipboardService = null,
             IThemeService? themeService = null,
             IApplicationLogger? logger = null,
-            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null, ProjectCatalog? catalog = null, UserSession? user = null)
+            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null, ProjectCatalog? catalog = null, UserSession? user = null, ModelClient? modelClient = null)
         {
             _configurationService = configurationService;
             _dataCoreService = dataCoreService;
@@ -135,6 +135,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _alarms = alarms;
             _recovery = recovery;
             _catalog = catalog;
+            _modelClient = modelClient;
             _user=user;
             if (user!=null) OperatorName=user.User;
             ProjectContext = projectContext;
@@ -605,6 +606,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         public void Dispose()
         {
+            SendModelCommand.Cancel();
             _toastTimer?.Stop();
             _clockTimer?.Stop();
             _mainDashboard?.Dispose();

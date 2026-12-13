@@ -164,6 +164,7 @@ namespace AvaloniaApplication1
 
             // ViewModels
             services.AddSingleton<IWidgetFactory, WidgetFactory>();
+            services.AddSingleton<ModelClient>();
             services.AddSingleton<MainViewModel>();
 
 #if DEBUG
