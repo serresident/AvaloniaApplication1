@@ -23,7 +23,7 @@ internal static class LayoutAudit
                 if (!bounds.Inflate(1).Contains(rect)) warnings.Add($"{panel.Name} outside {rect} / {bounds}");
                 foreach (var other in groups.Take(i))
                     if (rect.Deflate(0.5).Intersects(other.Bounds)) warnings.Add($"{panel.Name} overlap {rect} / {other.Bounds}");
-                foreach (var button in child.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible))
+                foreach (var button in child.GetVisualDescendants().Prepend(child).OfType<Button>().Where(b => b.IsEffectivelyVisible))
                 {
                     var origin = button.TranslatePoint(default, panel);
                     if (origin is { } position)

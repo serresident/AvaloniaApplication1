@@ -705,6 +705,8 @@ public static partial class Program
                 TestCommandFeedback();
                 TestTrendQuality();
                 LayoutAudit.Test();
+                if (targetView.StartsWith("MainWindowDesign") && LayoutAudit.Check(window).Count > 0)
+                    throw new Exception("Shell layout failed: " + string.Join(", ", LayoutAudit.Check(window)));
                 var changeTest = TestProjectChanges();
                 if (!changeTest.IsCompletedSuccessfully) throw changeTest.Exception?.GetBaseException() ?? new Exception("Project test pending");
             }

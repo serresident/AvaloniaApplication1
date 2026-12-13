@@ -36,6 +36,10 @@
             <Setter Property="Background" Value="{DynamicResource ThemeTabActiveBrush}" />
             <Setter Property="Foreground" Value="White" />
         </Style>
+        <Style Selector="WrapPanel#DesignGroups Button">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
     </Window.Styles>
 
     <Window.KeyBindings>
@@ -55,194 +59,63 @@
     <Grid RowDefinitions="Auto,Auto,*">
         <!-- Row 0: Top Header Status & Navigation Bar (Always Visible) -->
         <Border Grid.Row="0" Background="{DynamicResource ThemeHeaderBrush}" Padding="10,5">
-            <Grid x:Name="StatusGroups" ColumnDefinitions="Auto,*,Auto">
-                <!-- Left Section: Title, Windows Count, Tabs (in Design) -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="HMI SCADA" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <TextBlock Text="{Binding ActiveChildWindows.Count, StringFormat='[{0}]'}" Foreground="#FF5252" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" ToolTip.Tip="Количество открытых окон" />
-                    
-                    <!-- Dashboard tab visible in Design mode -->
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource ThemeSeparatorBrush}" Margin="4,0" IsVisible="{Binding ProjectContext.IsDesignMode}" />
-                    <Button Command="{Binding ShowDashboardCommand}"
-                            Content="📊 Дашборд"
-                            Classes="header-tab"
-                            Classes.active="{Binding !IsMimicActive}"
-                            IsVisible="{Binding ProjectContext.IsDesignMode}" />
-                    <Button Command="{Binding ShowMimicCommand}"
-                            Content="📐 Мнемосхема"
-                            Classes="header-tab"
-                            Classes.active="{Binding IsMimicActive}"
-                            IsVisible="{Binding ProjectContext.IsDesignMode}" />
+            <Grid x:Name="StatusGroups" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="HMI" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="Редактор" IsVisible="{Binding ProjectContext.IsDesignMode}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="Исполнение" IsVisible="{Binding !ProjectContext.IsDesignMode}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ProjectCaption}" TextTrimming="CharacterEllipsis" MaxWidth="165" ToolTip.Tip="{Binding ProjectCaption}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ActiveChildWindows.Count, StringFormat='Окна · {0}'}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
-
-                <!-- Center Section: Live Clock, Connection Health & Alarms Status -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <!-- Live Clock & Date Badge -->
-                    <Border Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3"
-                            ToolTip.Tip="Текущее системное время и дата оператора">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="🕒" FontSize="11" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding CurrentTimeText}" Foreground="#4EC9B0" FontSize="12" FontWeight="Bold" FontFamily="Consolas, monospace" VerticalAlignment="Center" />
-                            <TextBlock Text="|" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding CurrentDateText}" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Connection Status Badge (Clickable) -->
-                    <Button Command="{Binding OpenConnectionManagerCommand}"
-                            Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3"
-                            ToolTip.Tip="Статус сетевых драйверов (нажмите для открытия менеджера связей)">
-                        <TextBlock Text="{Binding ConnectionStatusText}" Foreground="#DCDCAA" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </Button>
-
-                    <!-- Alarms Counter Badge -->
-                    <Button Click="OpenAlarmJournal" Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3"
-                            ToolTip.Tip="Открыть журнал аварий">
-                        <TextBlock Text="{Binding ActiveAlarmsText}" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentTimeText}" ToolTip.Tip="{Binding CurrentDateText}" FontSize="12" VerticalAlignment="Center"/>
+                    <Button Command="{Binding OpenConnectionManagerCommand}" Content="{Binding ConnectionStatusText}" ToolTip.Tip="Подключения"/>
+                    <Button Click="OpenAlarmJournal" Content="{Binding ActiveAlarmsText}" ToolTip.Tip="Открыть журнал аварий"/>
                 </StackPanel>
-
-                <!-- Right Section: Current Config Badge, Theme Switch, Calculator, Mode Switch -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <!-- 1-Click SCADA Demo Stand -->
-                    <Button Command="{Binding LoadDemoProjectCommand}"
-                            Content="🧪 Демо"
-                            Background="{DynamicResource ThemeSubtleBrush}"
-                            BorderBrush="{DynamicResource ThemeBorderBrush}"
-                            BorderThickness="1"
-                            Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                            Padding="8,4" CornerRadius="4" FontSize="12"
-                            ToolTip.Tip="Загрузить полный демо-стенд (все контролы) и запустить симуляцию" />
-
-                    <!-- Active Project Name Badge (ALWAYS VISIBLE) -->
-                    <Border Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3"
-                            VerticalAlignment="Center"
-                            ToolTip.Tip="Текущий активный файл конфигурации проекта">
-                        <TextBlock Text="{Binding ProjectCaption, StringFormat='📁 {0}'}" 
-                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </Border>
-
-                    <!-- Theme Toggle Button (ALWAYS VISIBLE) -->
-                    <Button Command="{Binding ToggleThemeCommand}"
-                            Content="{Binding ThemeToggleGlyph}"
-                            Background="{DynamicResource ThemeSubtleBrush}"
-                            BorderBrush="{DynamicResource ThemeBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="4" Padding="8,4"
-                            ToolTip.Tip="Сменить тему оформления (Темная / Светлая / Промышленный серый ISA-101)" />
-
-                    <!-- Calculator Button (ALWAYS VISIBLE) -->
-                    <Button Command="{Binding OpenCalculatorCommand}"
-                            Content="🧮"
-                            Background="{DynamicResource ThemeSubtleBrush}"
-                            BorderBrush="{DynamicResource ThemeBorderBrush}"
-                            BorderThickness="1"
-                            Foreground="#00E5FF" CornerRadius="4" Padding="8,4"
-                            ToolTip.Tip="Открыть технологический калькулятор и пересчет величин (F10)" />
-
-                    <!-- Mode Toggle Button (ALWAYS VISIBLE) -->
-                    <Button Command="{Binding ToggleDesignModeCommand}" 
-                            Background="{Binding ProjectContext.IsDesignMode, Converter={StaticResource BoolToColor}}" 
-                            Foreground="White" CornerRadius="4" Padding="10,4"
-                            ToolTip.Tip="Переключить режим редактирования (Ctrl+E)">
-                        <Button.Content>
-                            <Binding Path="ProjectContext.IsDesignMode">
-                                <Binding.Converter>
-                                    <c:BoolToStringConverter TrueString="🔒 Runtime (Ctrl+E)" FalseString="✏️ Design (Ctrl+E)" />
-                                </Binding.Converter>
-                            </Binding>
-                        </Button.Content>
+                    <Button Content="Ещё ▾">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Header="Сменить тему" Command="{Binding ToggleThemeCommand}"/>
+                                <MenuItem Header="Калькулятор (F10)" Command="{Binding OpenCalculatorCommand}"/>
+                                <MenuItem Header="Открыть демопроект" IsVisible="{Binding ProjectContext.IsDesignMode}" Command="{Binding LoadDemoProjectCommand}"/>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Command="{Binding ToggleDesignModeCommand}" Classes="accent" ToolTip.Tip="Переключить режим (Ctrl+E)">
+                        <StackPanel>
+                            <TextBlock Text="К исполнению" IsVisible="{Binding ProjectContext.IsDesignMode}"/>
+                            <TextBlock Text="В редактор" IsVisible="{Binding !ProjectContext.IsDesignMode}"/>
+                        </StackPanel>
                     </Button>
                 </StackPanel>
             </Grid>
         </Border>
-
-        <!-- Row 1: Dedicated Design Mode Engineering Toolbar (Visible only in Design Mode) -->
-        <Border Grid.Row="1" 
-                Background="{DynamicResource ThemeToolbarBrush}" 
-                BorderBrush="{DynamicResource ThemeBorderBrush}" 
-                BorderThickness="0,0,0,1" 
-                Padding="10,4"
+        <Border Grid.Row="1" Padding="8,3" Background="{DynamicResource ThemeToolbarBrush}"
                 IsVisible="{Binding ProjectContext.IsDesignMode}">
-            <Grid x:Name="DesignGroups" ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <!-- Group 1: Project File Operations -->
-                    <TextBlock Text="Проект:" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,4,0" />
-                    <Button Command="{Binding OpenProjectCommand}"
-                            Content="📂 Загрузить..."
-                            Background="#0E639C"
-                            Foreground="White" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Загрузить проект из файла JSON (Ctrl+O)" />
-                    <Button Command="{Binding SaveConfigCommand}"
-                            Content="💾 Сохранить"
-                            Background="#008A00"
-                            Foreground="White" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Сохранить текущий проект (Ctrl+S)" />
-                    <Button Command="{Binding SaveConfigAsCommand}"
-                            Content="💾 Как..."
-                            Background="#107C41"
-                            Foreground="White" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Сохранить проект под новым именем (Ctrl+Shift+S)" />
-
-                    <!-- Vertical Separator -->
-                    <Rectangle Width="1" Height="18" Fill="{DynamicResource ThemeSeparatorBrush}" Margin="6,0" VerticalAlignment="Center" />
-
-                    <!-- Group 2: Engineering & Signals Subsystems -->
-                    <TextBlock Text="Инженерия:" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,4,0" />
-                    <Button Command="{Binding OpenTagManagerCommand}"
-                            Content="🏷️ База тегов"
-                            Background="#D97706"
-                            Foreground="White" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Менеджер тегов и база сигналов (Ctrl+T)" />
-                    <Button Command="{Binding OpenConnectionManagerCommand}"
-                            Content="📡 Менеджер связей"
-                            Background="#6A1B9A"
-                            Foreground="White" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Менеджер сетевых подключений (Modbus TCP/RTU, MQTT)" />
-                    <Button Command="{Binding OpenSettingsCommand}"
-                            Content="⚙️ Настройки"
-                            Background="{DynamicResource ThemeSubtleBrush}"
-                            BorderBrush="{DynamicResource ThemeBorderBrush}"
-                            BorderThickness="1"
-                            Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Настройки проекта, мнемосхемы, темы, симуляции и пароля (Ctrl+,)" />
-
-                    <!-- Vertical Separator -->
-                    <Rectangle Width="1" Height="18" Fill="{DynamicResource ThemeSeparatorBrush}" Margin="6,0" VerticalAlignment="Center" />
-
-                    <!-- Group 3: History Operations -->
-                    <TextBlock Text="История:" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,4,0" />
-                    <Button Command="{Binding Dashboard.UndoCommand}"
-                            IsEnabled="{Binding Dashboard.CanUndo}"
-                            Content="↶ Отменить"
-                            Background="{DynamicResource ThemeSubtleBrush}"
-                            BorderBrush="{DynamicResource ThemeBorderBrush}"
-                            BorderThickness="1"
-                            Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Отменить последнее действие (Ctrl+Z)" />
-                    <Button Command="{Binding Dashboard.RedoCommand}"
-                            IsEnabled="{Binding Dashboard.CanRedo}"
-                            Content="↷ Повторить"
-                            Background="{DynamicResource ThemeSubtleBrush}"
-                            BorderBrush="{DynamicResource ThemeBorderBrush}"
-                            BorderThickness="1"
-                            Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Повторить отмененное действие (Ctrl+Y / Ctrl+Shift+Z)" />
-                    <Button Command="{Binding Dashboard.ToggleHistoryPanelCommand}"
-                            Content="{Binding Dashboard.HistoryStepsBadgeText}"
-                            Background="#1E3A5F"
-                            Foreground="#00E5FF" CornerRadius="4" Padding="8,4" FontSize="12"
-                            ToolTip.Tip="Открыть боковую панель таймлайна истории изменений" />
+            <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,10,1">
+                    <Button Content="Открыть…" Command="{Binding OpenProjectCommand}"/>
+                    <Button Content="Сохранить" Command="{Binding SaveConfigCommand}"/>
+                    <Button Content="Как…" ToolTip.Tip="Сохранить как…" Command="{Binding SaveConfigAsCommand}"/>
                 </StackPanel>
-
-                <!-- Right Side Hint / Quick Help in Design Mode -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="💡 Режим редактирования: ЛКМ — выбор/перемещение, ПКМ — контекстное меню" 
-                               Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,10,1">
+                    <Button Content="Теги" Command="{Binding OpenTagManagerCommand}"/>
+                    <Button Content="Связи" Command="{Binding OpenConnectionManagerCommand}"/>
+                    <Button Content="Настройки" Command="{Binding OpenSettingsCommand}"/>
                 </StackPanel>
-            </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,10,1">
+                    <Button Content="Отменить" Command="{Binding Dashboard.UndoCommand}" IsEnabled="{Binding Dashboard.CanUndo}" ToolTip.Tip="Ctrl+Z"/>
+                    <Button Content="Повторить" Command="{Binding Dashboard.RedoCommand}" IsEnabled="{Binding Dashboard.CanRedo}" ToolTip.Tip="Ctrl+Y"/>
+                    <Button Content="{Binding Dashboard.HistoryStepsBadgeText}" Command="{Binding Dashboard.ToggleHistoryPanelCommand}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1">
+                    <Button Content="Обзор" Command="{Binding ShowDashboardCommand}" Classes="header-tab" Classes.active="{Binding !IsMimicActive}"/>
+                    <Button Content="Мнемосхема" Command="{Binding ShowMimicCommand}" Classes="header-tab" Classes.active="{Binding IsMimicActive}"/>
+                </StackPanel>
+            </WrapPanel>
         </Border>
-        
+
         <!-- Row 2: Main Workspace Canvas & Child Windows -->
         <Grid Grid.Row="2">
             <!-- Main Dashboard -->
