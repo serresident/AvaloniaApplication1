@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia.Media;
 using AvaloniaApplication1.Models.Config;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AvaloniaApplication1.ViewModels.Core;
 
@@ -15,7 +16,32 @@ public partial class InspectorField(string label, string initial, Action<string>
 {
     public string Label { get; } = label;
     [ObservableProperty] private string _value = initial;
-    public void Commit() => write(Value.Trim());
+    public string Initial { get; } = initial;
+    public string Hint => Label switch
+    {
+        "Ширина" or "Высота" => "Размер в ячейках сетки, от 1 до 10 000",
+        "X" or "Y" => "Координата на сетке от начала экрана",
+        "Поворот °" => "Поворот по часовой стрелке",
+        _ when this is ColorInspectorField => "Выберите цвет или введите #RRGGBB",
+        _ => $"{Label} · исходное значение {Initial}"
+    };
+    [ObservableProperty] private string? _error;
+    [ObservableProperty] private bool _matches = true;
+    public bool Changed => Value != Initial;
+    public Action? PreviewChanged { get; set; }
+    partial void OnValueChanged(string value)
+    {
+        OnPropertyChanged(nameof(Changed));
+        try { Commit(); }
+        catch (FormatException ex) { Error = ex.Message; return; }
+        PreviewChanged?.Invoke();
+    }
+    [RelayCommand] private void Reset() => Value = Initial;
+    public void Commit()
+    {
+        write(Value?.Trim() ?? "");
+        Error = null;
+    }
 }
 
 public sealed record WidgetDescriptor(Type ConfigType, string Key,

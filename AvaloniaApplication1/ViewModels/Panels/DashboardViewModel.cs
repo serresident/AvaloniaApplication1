@@ -804,6 +804,7 @@ namespace AvaloniaApplication1.ViewModels.Panels
             else if (e.PropertyName == nameof(WidgetViewModelBase.IsSelected))
             {
                 UpdateSelectedWidgetsInfo();
+                Studio.SyncSelection();
             }
         }
 

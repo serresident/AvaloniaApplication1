@@ -29,6 +29,51 @@ public sealed partial class DrawingStudio : ObservableObject
     }
 
     [ObservableProperty] private bool _isOpen;
+    [ObservableProperty] private string? _propertySearch;
+    [ObservableProperty] private bool _objectExpanded = true;
+    [ObservableProperty] private bool _partExpanded = true;
+    [ObservableProperty] private string _pendingSummary = "";
+
+    partial void OnPropertySearchChanged(string? value)
+    {
+        foreach (var f in Fields.Concat(PartFields))
+            f.Matches = f.Label.Contains(value?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void BindFields()
+    {
+        foreach (var f in Fields.Concat(PartFields)) f.PreviewChanged = DraftChanged;
+        OnPropertySearchChanged(PropertySearch);
+        PendingSummary = "";
+    }
+
+    private void DraftChanged()
+    {
+        PendingSummary = string.Join(" · ", Fields.Concat(PartFields).Where(f => f.Changed)
+            .Select(f => $"{f.Label} {f.Initial} → {f.Value}"));
+        _previewSource = null;
+        UpdatePreview();
+    }
+
+    internal void SyncSelection()
+    {
+        if (!IsOpen || Tool != "Select") return;
+        var selected = _dashboard.Widgets.Where(w => w.IsSelected).Take(2).ToArray();
+        if (selected.Length == 1)
+        {
+            if (selected[0] != _target) Open(selected[0]);
+            return;
+        }
+        _target = null;
+        _draft = null;
+        Fields = [];
+        PartFields = [];
+        Layers = [];
+        PendingSummary = "";
+        OnPropertyChanged(nameof(HasDraft));
+        OnPropertyChanged(nameof(HasLayers));
+        Status = selected.Length == 0 ? "Выберите объект" : "Выбрано несколько объектов";
+    }
     [ObservableProperty] private string _tool = "Select";
     [ObservableProperty] private string _status = "Выберите фигуру и протяните мышью по холсту";
     [ObservableProperty] private InspectorField[] _fields = [];
@@ -117,6 +162,7 @@ public sealed partial class DrawingStudio : ObservableObject
         OnPropertyChanged(nameof(HasDraft));
         OnPropertyChanged(nameof(HasLayers));
         OnPropertyChanged(nameof(Tags));
+        BindFields();
         Status = widget.Title;
     }
 
@@ -127,6 +173,7 @@ public sealed partial class DrawingStudio : ObservableObject
         var staged = JsonSerializer.Deserialize<GraphicPart>(JsonSerializer.Serialize(part))!;
         PartFields = WidgetDescriptor.LayerFields(staged, Layers.Length > 1).ToArray();
         _staged = staged;
+        BindFields();
         Tag = part.TagId;
         Action = part.Action;
         UpdatePreview();
@@ -151,6 +198,8 @@ public sealed partial class DrawingStudio : ObservableObject
         }
         _previewSource = Part;
         var preview = Clone(graphic);
+        if (_staged != null)
+            preview.Parts[LayerIndex] = JsonSerializer.Deserialize<GraphicPart>(JsonSerializer.Serialize(_staged))!;
         preview.Parts[LayerIndex].Action = Action;
         Preview = preview.Parts.Select(p => new GraphicLayer(p)
         {

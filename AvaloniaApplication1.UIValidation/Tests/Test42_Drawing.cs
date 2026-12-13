@@ -64,7 +64,15 @@ public static partial class Program
             studio.Apply();
             if (first.Col != 6 || studio.Fields.Single(f => f.Label == "X").Value != "6")
                 throw new Exception("Stale property editor changed geometry.");
-            studio.Fields.Single(f => f.Label == "Ширина").Value = "-3";
+            var widthField = studio.Fields.Single(f => f.Label == "Ширина");
+            studio.PropertySearch = "Шир";
+            if (!widthField.Matches || studio.Fields.Count(x => x.Matches) != 1) throw new Exception("Property search");
+            studio.PropertySearch = "";
+            widthField.Value = "-3";
+            if (widthField.Error == null) throw new Exception("Expected inline validation");
+            widthField.ResetCommand.Execute(null);
+            if (widthField.Changed || widthField.Error != null) throw new Exception("Property reset");
+            widthField.Value = "-3";
             studio.Apply();
             if (first.SizeX != 6) throw new Exception("Invalid width was committed.");
             studio.Inspect();

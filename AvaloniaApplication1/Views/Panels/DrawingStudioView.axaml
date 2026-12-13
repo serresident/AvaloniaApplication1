@@ -8,16 +8,24 @@
              x:DataType="vm:DrawingStudio" x:CompileBindings="True">
   <UserControl.DataTemplates>
     <DataTemplate DataType="{x:Type core:ColorInspectorField}" x:DataType="core:ColorInspectorField">
-      <Grid x:Name="ColorRow" ColumnDefinitions="100,*" Margin="0,2">
-        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+      <Grid x:Name="ColorRow" ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto" Margin="0,2" IsVisible="{Binding Matches}">
+        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip.Tip="{Binding Hint}" VerticalAlignment="Center"/>
         <scada:ColorPickerBox Grid.Column="1"
             SelectedColorHex="{Binding #ColorRow.((core:ColorInspectorField)DataContext).Value, Mode=TwoWay}"/>
+        <Button Grid.Column="2" Content="↶" Padding="5,2" IsVisible="{Binding Changed}" Command="{Binding ResetCommand}"
+                AutomationProperties.Name="Сбросить значение" ToolTip.Tip="Вернуть исходное значение"/>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource ThemeFailureBrush}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
       </Grid>
     </DataTemplate>
     <DataTemplate DataType="{x:Type core:InspectorField}" x:DataType="core:InspectorField">
-      <Grid ColumnDefinitions="100,*" Margin="0,2">
-        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+      <Grid ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto" Margin="0,2" IsVisible="{Binding Matches}">
+        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip.Tip="{Binding Hint}" VerticalAlignment="Center"/>
         <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" MinHeight="28" Padding="7,4"/>
+        <Button Grid.Column="2" Content="↶" Padding="5,2" IsVisible="{Binding Changed}" Command="{Binding ResetCommand}"
+                AutomationProperties.Name="Сбросить значение" ToolTip.Tip="Вернуть исходное значение"/>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource ThemeFailureBrush}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
       </Grid>
     </DataTemplate>
   </UserControl.DataTemplates>
@@ -63,13 +71,19 @@
             </StackPanel>
           </Expander>
           <StackPanel IsVisible="{Binding HasDraft}">
-            <TextBlock Text="Объект · сетка" Classes="section"/>
-            <ItemsControl ItemsSource="{Binding Fields}"/>
+            <TextBox Text="{Binding PropertySearch}" PlaceholderText="Найти свойство…"/>
+            <Expander Header="Объект и сетка" IsExpanded="{Binding ObjectExpanded, Mode=TwoWay}" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding Fields}"/>
+            </Expander>
+            <TextBlock Text="{Binding PendingSummary}" TextWrapping="Wrap" Foreground="{DynamicResource ThemeInfoBrush}"
+                       IsVisible="{Binding PendingSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
           </StackPanel>
           <StackPanel IsVisible="{Binding HasLayers}" Spacing="5">
             <TextBlock Text="Слой" Classes="section"/>
             <ComboBox ItemsSource="{Binding Layers}" SelectedIndex="{Binding LayerIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-            <ItemsControl ItemsSource="{Binding PartFields}"/>
+            <Expander Header="Параметры слоя" Padding="0" IsExpanded="{Binding PartExpanded, Mode=TwoWay}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding PartFields}"/>
+            </Expander>
             <TextBlock Text="Динамика слоя" Classes="section"/>
             <ComboBox ItemsSource="{Binding Actions}" SelectedIndex="{Binding ActionIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
             <AutoCompleteBox ItemsSource="{Binding Tags}" Text="{Binding Tag, Mode=TwoWay}" PlaceholderText="Идентификатор тега"/>
