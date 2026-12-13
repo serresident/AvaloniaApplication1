@@ -35,7 +35,7 @@
         <!-- Main Tab Control -->
         <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}" Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
             <!-- TAB 1: Проект -->
-            <TabItem Header="📁 Проект и файл" FontSize="13">
+            <TabItem Header="Проект и файл" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="14" Margin="10">
                         <StackPanel Spacing="4">
@@ -70,11 +70,12 @@
 
                         <Border Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,0">
                             <StackPanel Spacing="6">
-                                <CheckBox IsChecked="{Binding IsCompactMode, Mode=TwoWay}" Foreground="{DynamicResource ThemeForegroundBrush}" FontWeight="SemiBold">
-                                    <TextBlock Text="Компактный режим (Оптимизация под разрешение 1024x768)" VerticalAlignment="Center" />
-                                </CheckBox>
-                                <TextBlock Text="Автоматически уменьшает внутренние отступы виджетов и масштабирует шрифты для предотвращения наложений на небольших панелях."
-                                           FontSize="11" Foreground="{DynamicResource ThemeMutedTextBrush}" Margin="28,0,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="Плотность интерфейса" FontWeight="SemiBold"/>
+                                <ComboBox SelectedIndex="{Binding DensityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem>Компактная · 30 DIP</ComboBoxItem>
+                                    <ComboBoxItem>Обычная · 34 DIP</ComboBoxItem>
+                                    <ComboBoxItem>Сенсорная · 46 DIP</ComboBoxItem>
+                                </ComboBox>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -82,7 +83,7 @@
             </TabItem>
 
             <!-- TAB 2: Мнемосхема -->
-            <TabItem Header="📐 Мнемосхема" FontSize="13">
+            <TabItem Header="Мнемосхема" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="16" Margin="10">
                         <StackPanel Spacing="4">
@@ -118,7 +119,7 @@
             </TabItem>
 
             <!-- TAB 3: Безопасность -->
-            <TabItem Header="🔒 Безопасность" FontSize="13">
+            <TabItem Header="Безопасность" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="16" Margin="10">
                         <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
@@ -145,13 +146,13 @@
             </TabItem>
 
             <!-- TAB 4: Связь -->
-            <TabItem Header="📡 Связь и драйверы" FontSize="13">
+            <TabItem Header="Связь и драйверы" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="14" Margin="10">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Сконфигурированные подключения:" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <Button Grid.Column="1"
-                                    Content="🛠️ Менеджер подключений..."
+                                    Content="Менеджер подключений..."
                                     Command="{Binding OpenConnectionsManagerCommand}"
                                     Background="{DynamicResource ThemeManualActionBrush}" Foreground="White"
                                     Padding="10,6" CornerRadius="4" />
@@ -178,7 +179,7 @@
             </TabItem>
 
             <!-- TAB 5: Симуляция -->
-            <TabItem Header="🎮 Симуляция" FontSize="13">
+            <TabItem Header="Симуляция" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="16" Margin="10">
                         <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
@@ -193,7 +194,7 @@
                                             Background="{Binding IsSimulationRunning, Converter={StaticResource BoolToSimBg}}"
                                             Foreground="White" FontWeight="Bold" Padding="16,8" CornerRadius="6" />
 
-                                    <Button Content="🔄 Сброс параметров"
+                                    <Button Content="Сброс параметров"
                                             Command="{Binding ResetSimulationCommand}"
                                             Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Padding="14,8" CornerRadius="6" />
                                 </StackPanel>
@@ -204,7 +205,7 @@
             </TabItem>
 
             <!-- TAB 6: Справка и горячие клавиши -->
-            <TabItem Header="❓ Справка" FontSize="13">
+            <TabItem Header="Справка" FontSize="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="14" Margin="10">
                         <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
@@ -270,7 +271,7 @@
                     Margin="0,0,10,0" />
 
             <Button Grid.Column="2"
-                    Content="💾 Сохранить настройки"
+                    Content="Сохранить настройки"
                     Command="{Binding SaveSettingsCommand}"
                     Background="{DynamicResource ThemePositiveActionBrush}"
                     Foreground="White"

@@ -53,6 +53,20 @@ namespace AvaloniaApplication1.Views.Windows.Common
         private ChildWindowViewModel? _resizedWindowVm;
         private Control? _resizeHandle;
 
+        private void ApplyDensity()
+        {
+            if (DataContext is MainViewModel vm && Application.Current is { } app)
+            {
+                app.Resources["UiTargetHeight"] = vm.TargetHeight;
+                app.Resources["UiTargetWidth"] = vm.Density == "Touch" ? 46d : 0d;
+            }
+        }
+
+        private void DensityChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.TargetHeight)) ApplyDensity();
+        }
+
         private bool _closeApproved;
         public async System.Threading.Tasks.Task<bool> ApproveCloseAsync()
         {
@@ -73,6 +87,16 @@ namespace AvaloniaApplication1.Views.Windows.Common
         public MainWindow()
         {
             InitializeComponent();
+            MainViewModel? attached = null;
+            void Attach(MainViewModel? vm)
+            {
+                if (attached != null) attached.PropertyChanged -= DensityChanged;
+                attached = vm;
+                if (attached != null) attached.PropertyChanged += DensityChanged;
+                ApplyDensity();
+            }
+            DataContextChanged += (_, _) => Attach(DataContext as MainViewModel);
+            Closed += (_, _) => Attach(null);
 
             // Tunneling handler to bring clicked child window to front
             AddHandler(PointerPressedEvent, (s, e) =>

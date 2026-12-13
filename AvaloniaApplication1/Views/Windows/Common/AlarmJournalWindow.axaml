@@ -55,9 +55,9 @@
       </StackPanel>
     </ScrollViewer>
     <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
-      <Button Content="Квитировать" Command="{Binding AcknowledgeCommand}" IsEnabled="{Binding Selected.CanAcknowledge, FallbackValue=False}"/>
-      <Button Grid.Column="1" Content="К объекту" Click="Locate" IsEnabled="{Binding !!Selected}"/>
-      <Button Grid.Column="3" Content="Закрыть" Click="CloseJournal"/>
+      <Button Classes="dialogAction" Content="Квитировать" Command="{Binding AcknowledgeCommand}" IsEnabled="{Binding Selected.CanAcknowledge, FallbackValue=False}"/>
+      <Button Classes="dialogAction" Grid.Column="1" Content="К объекту" Click="Locate" IsEnabled="{Binding !!Selected}"/>
+      <Button Classes="dialogAction" Grid.Column="3" Content="Закрыть" Click="CloseJournal"/>
     </Grid>
   </Grid>
 </Window>

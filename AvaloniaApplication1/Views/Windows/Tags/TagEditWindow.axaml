@@ -147,7 +147,7 @@
                     CornerRadius="6" Padding="16,8" FontSize="13"
                     HorizontalAlignment="Left" />
 
-            <Button Grid.Column="1" Content="💾 Сохранить"
+            <Button Grid.Column="1" Content="Сохранить"
                     Command="{Binding SaveCommand}"
                     Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="20,8" FontSize="13" FontWeight="SemiBold"

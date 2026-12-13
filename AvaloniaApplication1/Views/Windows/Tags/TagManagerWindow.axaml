@@ -97,7 +97,7 @@
                     <!-- Close / Exit Button in Top Header -->
                     <Button Command="{Binding CloseCommand}"
                             Click="OnCloseClick"
-                            Content="✕ Закрыть"
+                            Content="Закрыть"
                             Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="12,5" FontSize="12" FontWeight="Bold"
                             Margin="8,0,0,0"
@@ -112,7 +112,7 @@
                 <!-- Search Box -->
                 <TextBox Grid.Column="0" Width="220"
                          Text="{Binding SearchText}"
-                         PlaceholderText="🔍 Поиск по ID, имени, адресу..."
+                         PlaceholderText="Поиск по ID, имени, адресу..."
                          Background="{DynamicResource ThemeSurfaceBrush}" Foreground="{DynamicResource ThemeForegroundBrush}"
                          CornerRadius="4" Padding="6,5" FontSize="12" />
 
@@ -133,25 +133,25 @@
                 <!-- Action CRUD & Import/Export Buttons -->
                 <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4">
                     <Button Command="{Binding AddTagCommand}"
-                            Content="➕ Добавить"
+                            Content="Добавить"
                             Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Зарегистрировать новый тег" />
 
                     <Button Command="{Binding EditTagCommand}"
-                            Content="✏️ Изменить"
+                            Content="Изменить"
                             Background="{DynamicResource ThemeActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Редактировать параметры выбранного тега" />
 
                     <Button Command="{Binding DuplicateTagCommand}"
-                            Content="📋 Копия"
+                            Content="Копия"
                             Background="{DynamicResource ThemeManualActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Дублировать выбранный тег" />
 
                     <Button Command="{Binding DeleteTagCommand}"
-                            Content="🗑️ Удалить"
+                            Content="Удалить"
                             Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Удалить выбранный тег из проекта" />
@@ -159,19 +159,19 @@
                     <Border Width="1" Background="{DynamicResource ThemeSubtleBrush}" Margin="2,2" />
 
                     <Button Command="{Binding ImportTagsCommand}"
-                            Content="📥 Импорт..."
+                            Content="Импорт..."
                             Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                             CornerRadius="4" Padding="8,5" FontSize="12"
                             ToolTip.Tip="Импорт таблицы сигналов из CSV или JSON (Excel, Codesys, TIA Portal)" />
 
                     <Button Command="{Binding ExportTagsCommand}"
-                            Content="📤 Экспорт..."
+                            Content="Экспорт..."
                             Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                             CornerRadius="4" Padding="8,5" FontSize="12"
                             ToolTip.Tip="Экспорт базы тегов в CSV или JSON" />
 
                     <Button Command="{Binding SaveConfigCommand}"
-                            Content="💾 Сохранить"
+                            Content="Сохранить"
                             Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="9,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Сохранить базу тегов в файл проекта config.json" />
@@ -180,7 +180,7 @@
 
                     <Button Command="{Binding CloseCommand}"
                             Click="OnCloseClick"
-                            Content="🚪 Выход"
+                            Content="Выход"
                             Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                             CornerRadius="4" Padding="9,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Закрыть диспетчер тегов (Esc)" />
@@ -317,7 +317,7 @@
                                         CornerRadius="4" Padding="6,2" FontSize="11"
                                         IsVisible="{Binding IsOverridden}"
                                         ToolTip.Tip="Снять ручную фиксацию (Clear Override)">
-                                    <TextBlock Text="🔄 Снять" FontSize="11" />
+                                    <TextBlock Text="Снять" FontSize="11" />
                                 </Button>
                             </StackPanel>
                         </Grid>

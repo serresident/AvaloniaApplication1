@@ -11,6 +11,13 @@
             <Setter Property="FontSize" Value="{DynamicResource UiBody}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}"/>
         </Style>
+        <Style Selector="Grid#StatusGroups Button, WrapPanel#DesignGroups Button, WrapPanel#BottomGroups Button, WrapPanel#BottomGroups ToggleButton, Button.dialogAction, MenuItem">
+            <Setter Property="MinHeight" Value="{DynamicResource UiTargetHeight}"/>
+            <Setter Property="MinWidth" Value="{DynamicResource UiTargetWidth}"/>
+        </Style>
+        <Style Selector="Grid#StatusGroups Button, WrapPanel#DesignGroups Button, WrapPanel#BottomGroups Button, Button.dialogAction">
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
         <Style Selector="ToolTip">
             <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
@@ -28,6 +35,8 @@
 
     <Application.Resources>
         <ResourceDictionary>
+            <x:Double x:Key="UiTargetHeight">34</x:Double>
+            <x:Double x:Key="UiTargetWidth">0</x:Double>
             <x:Double x:Key="UiBody">14</x:Double>
             <x:Double x:Key="UiTitle">18</x:Double>
             <Thickness x:Key="UiInset">12,8</Thickness>

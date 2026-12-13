@@ -280,12 +280,12 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     }
 
                     ProjectContext.IsDesignMode = true;
-                    ShowToast("Режим редактирования (Design Mode).");
+                    ShowToast("Режим редактирования.");
                 }
                 else
                 {
                     ProjectContext.IsDesignMode = false;
-                    ShowToast("Режим исполнения (Runtime).");
+                    ShowToast("Режим исполнения.");
                 }
             }
             finally
@@ -318,6 +318,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         {
             if (_currentConfig == null) return;
             await _dialogService.ShowSettingsAsync(_currentConfig, _configurationService);
+            SetDensity(_currentConfig.Project.InterfaceDensity);
             OnPropertyChanged(nameof(CurrentProjectName));
             OnPropertyChanged(nameof(WindowTitle));
         }
@@ -562,6 +563,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 _widgetFactory);
 
             var project = _currentConfig.Project ?? new ProjectConfig();
+            SetDensity(project.IsCompactMode ? "Compact" : project.InterfaceDensity);
             WindowWidth = project.WindowWidth > 0 ? project.WindowWidth : 1400;
             WindowHeight = project.WindowHeight > 0 ? project.WindowHeight : 900;
             IsMimicActive = string.Equals(project.StartupView, "Mimic", StringComparison.OrdinalIgnoreCase);

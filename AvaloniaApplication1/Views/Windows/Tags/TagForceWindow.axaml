@@ -16,14 +16,14 @@
     <Grid RowDefinitions="Auto,*,Auto" Margin="20">
 
         <!-- Header -->
-        <TextBlock Grid.Row="0" Text="⚡ Ручная фиксация значения (Force)"
+        <TextBlock Grid.Row="0" Text="Ручная фиксация значения (Force)"
                    Foreground="{DynamicResource ThemeManualBrush}" FontSize="16" FontWeight="Bold" Margin="0,0,0,12" />
 
         <StackPanel Grid.Row="1" Spacing="10">
 
             <!-- Warning Notice -->
             <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="#E040FB" BorderThickness="1" CornerRadius="6" Padding="10,8">
-                <TextBlock Text="⚠️ Внимание: принудительная фиксация подменяет физические показания датчиков и регистров ПЛК. В мнемосхемах значение будет отмечено маркером [M]."
+                <TextBlock Text="Внимание: принудительная фиксация подменяет физические показания датчиков и регистров ПЛК. В мнемосхемах значение будет отмечено маркером [M]."
                            Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="11" TextWrapping="Wrap" LineHeight="16" />
             </Border>
 
@@ -96,7 +96,7 @@
                     CornerRadius="6" Padding="16,8" FontSize="13"
                     HorizontalAlignment="Left" />
 
-            <Button Grid.Column="1" Content="⚡ Зафиксировать (Force)"
+            <Button Grid.Column="1" Content="Зафиксировать (Force)"
                     Command="{Binding ConfirmCommand}"
                     Background="{DynamicResource ThemeManualActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="18,8" FontSize="13" FontWeight="SemiBold"

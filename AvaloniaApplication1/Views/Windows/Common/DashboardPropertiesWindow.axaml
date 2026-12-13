@@ -85,7 +85,7 @@
         <Border Grid.Row="1" Background="{DynamicResource ThemeHeaderBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,1,0,0" Padding="20,14">
             <Grid ColumnDefinitions="Auto,*,Auto,12,Auto">
                 <Button Grid.Column="0" 
-                        Content="🔄 По умолчанию" 
+                        Content="По умолчанию" 
                         Command="{Binding ResetDefaultsCommand}"
                         Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                         Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="6" 

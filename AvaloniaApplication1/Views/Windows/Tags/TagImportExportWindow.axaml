@@ -33,10 +33,10 @@
 
             <!-- Clipboard Quick Actions -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                <Button Content="📋 Скопировать всё" Command="{Binding CopyToClipboardCommand}"
+                <Button Content="Скопировать всё" Command="{Binding CopyToClipboardCommand}"
                         Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                         Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Padding="10,6" FontSize="12" />
-                <Button Content="📥 Вставить из буфера" Command="{Binding PasteFromClipboardCommand}"
+                <Button Content="Вставить из буфера" Command="{Binding PasteFromClipboardCommand}"
                         Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                         Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Padding="10,6" FontSize="12"
                         IsVisible="{Binding IsImportMode}" />
@@ -67,7 +67,7 @@
                     CornerRadius="6" Padding="16,8" FontSize="13"
                     HorizontalAlignment="Left" />
 
-            <Button Grid.Column="1" Content="✓ Применить импорт"
+            <Button Grid.Column="1" Content="Применить импорт"
                     Command="{Binding ApplyImportCommand}"
                     Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="20,8" FontSize="13" FontWeight="SemiBold"

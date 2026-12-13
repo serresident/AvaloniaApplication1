@@ -26,11 +26,11 @@
             </ScrollViewer>
 
             <Grid Grid.Row="2" ColumnDefinitions="*,12,*">
-                <Button Grid.Column="0" Content="Отмена" Command="{Binding CancelCommand}"
+                <Button Classes="dialogAction" Grid.Column="0" Content="Отмена" Command="{Binding CancelCommand}"
                         Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                         Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Height="36"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-                <Button Grid.Column="2" Content="Подтвердить" Command="{Binding ConfirmCommand}"
+                <Button Classes="dialogAction" Grid.Column="2" Content="Подтвердить" Command="{Binding ConfirmCommand}"
                         Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White" FontWeight="Bold" CornerRadius="4" Height="36"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
             </Grid>

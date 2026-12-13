@@ -35,10 +35,10 @@
 
         <!-- Title & Close Header -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-            <TextBlock Grid.Column="0" Text="🏷️ Выберите тег из базы TagManager"
+            <TextBlock Grid.Column="0" Text="Выберите тег из базы TagManager"
                        Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
             <Button Grid.Column="1" Command="{Binding CancelCommand}"
-                    Content="✕ Закрыть"
+                    Content="Закрыть"
                     Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                     Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                     CornerRadius="4" Padding="12,5" FontSize="12" FontWeight="SemiBold"
@@ -51,7 +51,7 @@
             <TextBox Grid.Column="0"
                      x:Name="SearchBox"
                      Text="{Binding SearchText}"
-                     PlaceholderText="🔍 Поиск по ID тега, имени, адресу или типу..."
+                     PlaceholderText="Поиск по ID тега, имени, адресу или типу..."
                      Background="{DynamicResource ThemeSurfaceBrush}" Foreground="{DynamicResource ThemeForegroundBrush}"
                      CornerRadius="4" Padding="10,8" Margin="0,0,8,0" />
 
@@ -79,7 +79,7 @@
                     Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1"
                     Foreground="{DynamicResource ThemeTextSecondaryBrush}"
                     CornerRadius="4" Padding="10,8"
-                    Content="✕ Сброс"
+                    Content="Сброс"
                     ToolTip.Tip="Сбросить строку поиска и фильтры" />
         </Grid>
 
@@ -187,7 +187,7 @@
                     CornerRadius="6" Padding="16,8" FontSize="13"
                     HorizontalAlignment="Left" />
 
-            <Button Grid.Column="1" Content="✓ Выбрать тег (Enter)"
+            <Button Grid.Column="1" Content="Выбрать тег (Enter)"
                     Command="{Binding ConfirmCommand}"
                     Background="{DynamicResource ThemeActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="20,8" FontSize="13" FontWeight="SemiBold"

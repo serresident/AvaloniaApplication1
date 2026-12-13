@@ -24,6 +24,7 @@ namespace AvaloniaApplication1.Models.Config
     {
         public string Name { get; set; } = string.Empty;
         public string Version { get; set; } = "1.0.0";
+        public string InterfaceDensity { get; set; } = "Comfortable";
         public bool IsCompactMode { get; set; } = false;
         public string Theme { get; set; } = "Dark";
         public string StartupView { get; set; } = "Dashboard";

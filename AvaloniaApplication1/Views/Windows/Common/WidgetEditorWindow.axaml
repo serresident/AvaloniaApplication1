@@ -111,7 +111,7 @@
                         
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Тег из базы TagManager (Rapid SCADA)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="🏷️ Выбрать из базы..." Command="{Binding BrowseTagsCommand}"
+                            <Button Grid.Column="1" Content="Выбрать из базы..." Command="{Binding BrowseTagsCommand}"
                                     Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="8,3" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Открыть браузер тегов для выбора сигнала в 1 клик с автоподтягиванием единиц и формата" />
                         </Grid>
@@ -282,7 +282,7 @@
                 <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowTrendSettings}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="📈 Настройки промышленного тренда (ISA-101)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки промышленного тренда (ISA-101)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
 
                         <!-- Scaling Mode & Time Window -->
                         <Grid ColumnDefinitions="*,10,*">
@@ -351,7 +351,7 @@
                         <Grid ColumnDefinitions="*,Auto,Auto">
                             <TextBlock Grid.Column="0" Text="Каналы / Перья (до 8)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Command="{Binding AddTrendPenCommand}" Content="＋ Добавить" Background="{DynamicResource ThemeAccentBrush}" Foreground="White" Padding="8,4" CornerRadius="4" Margin="0,0,6,0" FontSize="11" />
-                            <Button Grid.Column="2" Command="{Binding RemoveTrendPenCommand}" Content="✕ Удалить" Background="{DynamicResource HmiFaultBrush}" Foreground="White" Padding="8,4" CornerRadius="4" FontSize="11" />
+                            <Button Grid.Column="2" Command="{Binding RemoveTrendPenCommand}" Content="Удалить" Background="{DynamicResource HmiFaultBrush}" Foreground="White" Padding="8,4" CornerRadius="4" FontSize="11" />
                         </Grid>
 
                         <!-- Pens Selector Tabs / List -->
@@ -390,7 +390,7 @@
                                 <!-- TagManager & Data Source for Pen -->
                                 <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
                                     <TextBlock Grid.Column="0" Text="Тег из базы TagManager" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Content="🏷️ Выбрать тег..." 
+                                    <Button Grid.Column="1" Content="Выбрать тег..." 
                                             Command="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).BrowsePenTagCommand}"
                                             Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="10" FontWeight="SemiBold"
                                             ToolTip.Tip="Выбрать сигнал из базы TagManager для пера" />
@@ -549,7 +549,7 @@
                         
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Концевик «Открыт» / Положение (SQH / FB)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="🏷️ Выбрать..." Command="{Binding BrowseFeedbackTagCommand}"
+                            <Button Grid.Column="1" Content="Выбрать..." Command="{Binding BrowseFeedbackTagCommand}"
                                     Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Выбрать тег концевика открытого положения (SQH) из базы" />
                         </Grid>
@@ -561,7 +561,7 @@
 
                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                             <TextBlock Grid.Column="0" Text="Концевик «Закрыт» (SQL / Closed Feedback)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="🏷️ Выбрать..." Command="{Binding BrowseClosedFeedbackTagCommand}"
+                            <Button Grid.Column="1" Content="Выбрать..." Command="{Binding BrowseClosedFeedbackTagCommand}"
                                     Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Выбрать тег концевика закрытого положения (SQL) из базы" />
                         </Grid>
@@ -576,7 +576,7 @@
 
                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                             <TextBlock Grid.Column="0" Text="Тэг режима управления (Ручной / Авто)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="🏷️ Выбрать..." Command="{Binding BrowseModeTagCommand}"
+                            <Button Grid.Column="1" Content="Выбрать..." Command="{Binding BrowseModeTagCommand}"
                                     Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Выбрать тег режима управления (ручной/авто) из базы" />
                         </Grid>
@@ -891,14 +891,14 @@
         <Border x:Name="PropertyActions" Grid.Row="1" Background="{DynamicResource ThemeToolbarBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,1,0,0" Padding="20,14">
             <Grid ColumnDefinitions="*,12,*">
                 <Button Grid.Column="0" 
-                        Content="❌  Отмена" 
+                        Content="Отмена" 
                         IsCancel="True"
                         Command="{Binding CancelCommand}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                         Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="6"
                         Padding="12,10" FontSize="14" />
                 <Button Grid.Column="2" 
-                        Content="💾  Применить" 
+                        Content="Применить" 
                         Command="{Binding SaveCommand}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                         Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="6"

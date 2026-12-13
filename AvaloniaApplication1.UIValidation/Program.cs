@@ -627,6 +627,8 @@ public static partial class Program
 
             if (targetView.StartsWith("MainWindowDesign"))
             {
+                if (targetView.Contains("Touch")) mainVm.SetDensityCommand.Execute("Touch");
+                if (targetView.Contains("Compact")) mainVm.SetDensityCommand.Execute("Compact");
                 if (targetView.Contains("Small")) { window.Width = 1024; window.Height = 600; }
                 if (targetView.Contains("Laptop")) { window.Width = 1366; window.Height = 768; }
                 if (targetView.Contains("Full")) { window.Width = 1920; window.Height = 1080; }
@@ -707,6 +709,14 @@ public static partial class Program
                 TestCommandFeedback();
                 TestTrendQuality();
                 LayoutAudit.Test();
+                if (targetView.StartsWith("MainWindowDesign"))
+                {
+                    foreach (var panel in window.GetVisualDescendants().OfType<Panel>()
+                        .Where(p => p.Name is "StatusGroups" or "DesignGroups"))
+                        if (panel.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible &&
+                            (b.Bounds.Height < mainVm.TargetHeight || (mainVm.Density == "Touch" && b.Bounds.Width < 46))))
+                            throw new Exception("Density target missed");
+                }
                 TestThemeResources(sp);
                 if (targetView.StartsWith("MainWindowDesign") && LayoutAudit.Check(window).Count > 0)
                     throw new Exception("Shell layout failed: " + string.Join(", ", LayoutAudit.Check(window)));

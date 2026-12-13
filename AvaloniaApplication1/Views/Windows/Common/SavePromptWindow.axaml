@@ -8,10 +8,10 @@
     <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
     <TextBlock Text="Если продолжить без сохранения, последние изменения будут потеряны." TextWrapping="Wrap"/>
     <WrapPanel>
-      <Button Classes="accent" Content="Сохранить" Click="Save" Margin="0,4,8,0"/>
-      <Button Content="Сохранить как…" Click="SaveAs" Margin="0,4,8,0"/>
-      <Button Content="Не сохранять" Click="Discard" Margin="0,4,8,0"/>
-      <Button Content="Отмена" Click="Cancel" Margin="0,4,0,0"/>
+      <Button Classes="accent dialogAction" Content="Сохранить" Click="Save" Margin="0,4,8,0"/>
+      <Button Classes="dialogAction" Content="Сохранить как…" Click="SaveAs" Margin="0,4,8,0"/>
+      <Button Classes="dialogAction" Content="Не сохранять" Click="Discard" Margin="0,4,8,0"/>
+      <Button Classes="dialogAction" Content="Отмена" Click="Cancel" Margin="0,4,0,0"/>
     </WrapPanel>
   </StackPanel>
 </Window>

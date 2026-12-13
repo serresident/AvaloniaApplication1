@@ -44,7 +44,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         private int _selectedTabIndex;
 
         [ObservableProperty]
-        private bool _isCompactMode;
+        private int _densityIndex;
 
         [ObservableProperty]
         private bool _isSimulationRunning;
@@ -78,7 +78,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
             ProjectName = _config.Project.Name;
             ProjectVersion = _config.Project.Version;
-            IsCompactMode = _config.Project.IsCompactMode;
+            DensityIndex = _config.Project.IsCompactMode ? 0 : _config.Project.InterfaceDensity == "Touch" ? 2 : 1;
             Theme = !string.IsNullOrEmpty(_config.Theme) 
                 ? _config.Theme 
                 : (!string.IsNullOrEmpty(_config.Project.Theme) ? _config.Project.Theme : "Dark");
@@ -132,7 +132,8 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         {
             _config.Project.Name = ProjectName;
             _config.Project.Version = ProjectVersion;
-            _config.Project.IsCompactMode = IsCompactMode;
+            _config.Project.IsCompactMode = DensityIndex == 0;
+            _config.Project.InterfaceDensity = DensityIndex switch { 0 => "Compact", 2 => "Touch", _ => "Comfortable" };
             _config.Theme = Theme;
             if (_config.Project != null)
                 _config.Project.Theme = Theme;
