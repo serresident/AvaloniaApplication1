@@ -651,6 +651,12 @@ public static partial class Program
             if (targetView.Contains("Access")) mainVm.AccessCommand.Execute(null);
             if (targetView.Contains("Notices")) mainVm.NoticesCommand.Execute(null);
             if (targetView.Contains("Assistant")) mainVm.AssistantCommand.Execute(null);
+            if (targetView.Contains("AssistantDiff"))
+            {
+                mainVm.ModelResult="""{"moves":[],"parts":[{"kind":"Ellipse","x":0,"y":0,"width":1,"height":1,"fill":"#22C55E"}]}""";
+                mainVm.ReviewDrawingCommand.Execute(null);
+                if (!mainVm.ProposalReady) throw new Exception("No proposal preview");
+            }
             window.Show();
 
             Dispatcher.UIThread.RunJobs();

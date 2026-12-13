@@ -35,5 +35,25 @@ public static partial class Program
         studio.PasteStyleCommand.Execute(null);
         if (vm.Widgets[0].OriginalConfig.FontSize != 12 || vm.Widgets[1].Source?.Address != "23" ||
             vm.Widgets[0].Title != "Level") throw new Exception("Style changed source or title");
+        var proposal = GraphicProposal.Prepare(vm.CreateSnapshot(),[vm.Widgets[0].Id],
+            """{"moves":[{"index":0,"col":7,"row":4}],"parts":[{"kind":"Rectangle","x":0,"y":0,"width":1,"height":1,"fill":"#223344"}]}""");
+        if (vm.Widgets.Count!=2 || vm.Widgets[0].Col!=0) throw new Exception("Preview mutated project");
+        vm.RestoreSnapshot(proposal.Draft);
+        vm.RecordStep("AI","Add");
+        if (vm.Widgets.Count!=3 || vm.Widgets[0].Col!=7) throw new Exception("Apply proposal");
+        vm.Undo();
+        if (vm.Widgets.Count!=2 || vm.Widgets[0].Col!=0) throw new Exception("Undo proposal");
+        try
+        {
+            GraphicProposal.Prepare(vm.CreateSnapshot(),[], """{"moves":[],"parts":[],"write":1}""");
+            throw new Exception("Accepted unknown operation");
+        }
+        catch (System.Text.Json.JsonException) { }
+        try
+        {
+            GraphicProposal.Prepare(vm.CreateSnapshot(),[vm.Widgets[0].Id], """{"moves":[{"index":0}],"parts":[]}""");
+            throw new Exception("Accepted incomplete movement");
+        }
+        catch (System.Text.Json.JsonException) { }
     }
 }

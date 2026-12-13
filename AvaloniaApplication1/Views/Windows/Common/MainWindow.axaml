@@ -500,11 +500,15 @@
                         <TextBlock Text="Текст для отправки • до 100 выделенных объектов. Не вводите секреты в запрос." TextWrapping="Wrap"/>
                         <TextBox Text="{Binding ContextPreview,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="100"/>
                         <WrapPanel>
+                            <Button Content="Формат графики" Command="{Binding RequestDrawingCommand}"/>
                             <Button Content="Обновить выбор" Command="{Binding CollectContextCommand}"/>
                             <Button Content="Отправить" Command="{Binding SendModelCommand}"/>
                             <Button Content="Отмена" Command="{Binding SendModelCancelCommand}"/>
                         </WrapPanel>
                         <TextBox Text="{Binding ModelResult}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="160" PlaceholderText="Ответ модели"/>
+                        <Button Content="Проверить и показать изменения" Command="{Binding ReviewDrawingCommand}"/>
+                        <TextBlock Text="{Binding ProposalText}" TextWrapping="Wrap"/>
+                        <Button Content="Подтвердить и применить" Command="{Binding AcceptDrawingCommand}" IsVisible="{Binding ProposalReady}"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
