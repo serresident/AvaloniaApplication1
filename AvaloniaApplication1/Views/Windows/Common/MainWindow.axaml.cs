@@ -82,6 +82,14 @@ namespace AvaloniaApplication1.Views.Windows.Common
 
         private void ShellKeyDown(object? sender, KeyEventArgs e)
         {
+            if (e.Key == Key.P && (e.KeyModifiers == KeyModifiers.Control ||
+                e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) && DataContext is MainViewModel main)
+            {
+                main.PaletteCommand.Execute(null);
+                this.FindControl<TextBox>("CommandSearch")?.Focus();
+                e.Handled=true;
+                return;
+            }
             if (e.Key == Key.F11 || (e.Key == Key.Escape && WindowState == WindowState.FullScreen))
             {
                 FullscreenClick(sender, e);
@@ -109,8 +117,12 @@ namespace AvaloniaApplication1.Views.Windows.Common
         public MainWindow()
         {
             InitializeComponent();
+            _shortcuts=KeyBindings.ToArray();
+            _defaults=_shortcuts.Select(k => k.Gesture!).ToArray();
+            Opened += (_,_) => RestoreWorkspace(-1);
+            Closed += (_,_) => SaveWorkspace(-1);
             AddHandler(KeyDownEvent, ShellKeyDown, RoutingStrategies.Tunnel);
-            var editorKeys = KeyBindings.Where(b => b.Gesture?.Key is not (Key.F10 or Key.E or Key.O)).ToArray();
+            var editorKeys = KeyBindings.Where(b => b.Gesture?.Key is not (Key.F10 or Key.F1 or Key.E or Key.O)).ToArray();
             void UpdateKeys()
             {
                 if (DataContext is not MainViewModel main) return;

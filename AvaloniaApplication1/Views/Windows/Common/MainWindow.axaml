@@ -44,7 +44,7 @@
 
     <Window.KeyBindings>
         <KeyBinding Gesture="F10" Command="{Binding OpenCalculatorCommand}" />
-        <KeyBinding Gesture="F1" Command="{Binding OpenSettingsCommand}" />
+        <KeyBinding Gesture="F1" Command="{Binding PaletteCommand}" />
         <KeyBinding Gesture="Ctrl+E" Command="{Binding ToggleDesignModeCommand}" />
         <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveConfigCommand}" />
@@ -107,6 +107,7 @@
             <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
                 <Menu VerticalAlignment="Center" Background="Transparent">
                     <MenuItem Header="_Файл">
+                        <MenuItem Header="Команды и справка…" Command="{Binding PaletteCommand}"/>
                         <MenuItem Header="Перенос и сравнение…" Command="{Binding PackageCommand}"/>
                         <MenuItem Header="Стартовая страница" Command="{Binding HomeCommand}"/>
                         <MenuItem Header="Открыть…" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O"/>
@@ -409,6 +410,34 @@
                         <Button Content="Выбрать ZIP и сравнить…" Command="{Binding ComparePackageCommand}"/>
                         <TextBlock Text="{Binding Comparison}" TextWrapping="Wrap"/>
                         <Button Content="Импортировать и открыть в новом файле…" Command="{Binding ImportPackageCommand}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding PaletteVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HidePaletteCommand}"/>
+                    <TextBlock Text="Команды и справка" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Ctrl+P и Ctrl+Shift+P — поиск команд. F11 — полный экран. Выберите команду для запуска или смены клавиш." TextWrapping="Wrap"/>
+                        <TextBox Name="CommandSearch" Text="{Binding Query}" PlaceholderText="Найти команду"/>
+                        <ListBox MaxHeight="130" ItemsSource="{Binding Matches}" SelectedItem="{Binding ChosenCommand}" SelectionChanged="CommandPicked"/>
+                        <WrapPanel>
+                            <Button Content="Выполнить" Click="RunChosen"/>
+                            <TextBox MinWidth="150" Text="{Binding KeyText}" PlaceholderText="Ctrl+K"/>
+                            <Button Content="Назначить" Click="AssignKey"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding KeyHint}" TextWrapping="Wrap"/>
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding ProfileNames}" SelectedIndex="{Binding Slot}"/>
+                            <Button Content="Записать профиль" Click="SaveSlot"/>
+                            <Button Content="Загрузить профиль" Click="LoadSlot"/>
+                        </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

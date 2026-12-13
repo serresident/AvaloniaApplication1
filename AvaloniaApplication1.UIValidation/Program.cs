@@ -647,6 +647,7 @@ public static partial class Program
             if (targetView.Contains("Preflight")) mainVm.CheckProjectCommand.Execute(null);
             if (targetView.Contains("Home")) mainVm.HomeCommand.Execute(null);
             if (targetView.Contains("Package")) mainVm.PackageCommand.Execute(null);
+            if (targetView.Contains("Palette")) mainVm.PaletteCommand.Execute(null);
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
