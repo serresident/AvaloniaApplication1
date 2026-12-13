@@ -81,6 +81,8 @@
                     <Button Content="Ещё ▾">
                         <Button.Flyout>
                             <MenuFlyout>
+                                <MenuItem Header="Диагностика" Command="{Binding NoticesCommand}"/>
+                                <MenuItem Header="Доступ и журнал" Command="{Binding AccessCommand}"/>
                                 <MenuItem Header="{Binding DensityCaption, StringFormat='Плотность · {0}'}">
                                     <MenuItem Header="Компактная" Command="{Binding SetDensityCommand}" CommandParameter="Compact"/>
                                     <MenuItem Header="Обычная" Command="{Binding SetDensityCommand}" CommandParameter="Comfortable"/>
@@ -107,6 +109,7 @@
             <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
                 <Menu VerticalAlignment="Center" Background="Transparent">
                     <MenuItem Header="_Файл">
+                        <MenuItem Header="Диагностика" Command="{Binding NoticesCommand}"/>
                         <MenuItem Header="Доступ и журнал" Command="{Binding AccessCommand}"/>
                         <MenuItem Header="Команды и справка…" Command="{Binding PaletteCommand}"/>
                         <MenuItem Header="Перенос и сравнение…" Command="{Binding PackageCommand}"/>
@@ -456,6 +459,23 @@
                         <TextBlock Text="{Binding SessionDetails}" TextWrapping="Wrap"/>
                         <TextBlock Text="Учётная запись системы. Для назначения ролей используется users.json рядом с приложением." TextWrapping="Wrap"/>
                         <ListBox MaxHeight="320" ItemsSource="{Binding AuditRows}" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding NoticesVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideNoticesCommand}"/>
+                    <TextBlock Text="Диагностика и уведомления" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding ConnectionsSummary}" TextWrapping="Wrap"/>
+                        <TextBlock Text="События текущего сеанса • до 250 групп" FontWeight="Bold"/>
+                        <ListBox ItemsSource="{Binding Events}" MaxHeight="310" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

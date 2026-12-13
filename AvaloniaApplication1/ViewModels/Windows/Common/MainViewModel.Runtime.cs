@@ -13,6 +13,7 @@ public partial class MainViewModel
 
     private void RefreshRuntime()
     {
+        RefreshNotifications();
         if (_alarms != null && _alarmRevision != _alarms.Revision)
         {
             _alarmRevision = _alarms.Revision;

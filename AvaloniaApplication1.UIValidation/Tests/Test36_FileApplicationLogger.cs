@@ -22,6 +22,13 @@ public static partial class Program
             logger.Warning("UIValidation", "warning-entry");
             logger.Error("UIValidation", "error-entry", new InvalidOperationException("validation-exception"));
 
+            logger.Error("Test","password=private-value",new Exception("token=test"));
+            logger.Error("Test","password=private-value",new Exception("token=test"));
+            logger.Notices.Connection("PLC",false);
+            logger.Notices.Connection("PLC",true);
+            var report=string.Join(" ",logger.Notices.Snapshot());
+            if (!report.Contains("×2") || !report.Contains("Восстановлено") || report.Contains("private-value"))
+                throw new Exception("Notification grouping");
             Parallel.For(0, 20, i => logger.Information("UIValidation", $"parallel-entry-{i}"));
 
             string[] logFiles = Directory.GetFiles(logDirectory, "hmi-*.log");
@@ -29,7 +36,7 @@ public static partial class Program
             string[] lines = File.ReadAllLines(logFiles[0]);
             string contents = string.Join(Environment.NewLine, lines);
 
-            if (lines.Count(line => line.Contains("[UIValidation]", StringComparison.Ordinal)) != 23 ||
+            if (contents.Contains("private-value") || lines.Count(line => line.Contains("[UIValidation]", StringComparison.Ordinal)) != 23 ||
                 !contents.Contains("[INFO] [UIValidation] information-entry", StringComparison.Ordinal) ||
                 !contents.Contains("[WARN] [UIValidation] warning-entry", StringComparison.Ordinal) ||
                 !contents.Contains("[ERROR] [UIValidation] error-entry", StringComparison.Ordinal) ||

@@ -13,6 +13,12 @@ namespace AvaloniaApplication1.Services
         private static readonly object Sync = new();
         private readonly string _logDirectory;
 
+        public NotificationCenter Notices { get; } = new();
+        private static string Redact(string value) =>
+            System.Text.RegularExpressions.Regex.IsMatch(value,
+                @"(?i)password|passwd|pwd\s*=|token|secret|api.?key|authorization|bearer|://[^/\s]*@|пароль")
+                ? "[скрыты параметры доступа]" : value;
+
         public FileApplicationLogger(string? logDirectory = null)
         {
             _logDirectory = logDirectory
@@ -32,6 +38,8 @@ namespace AvaloniaApplication1.Services
 
         private void Write(string level, string source, string message, Exception? exception)
         {
+            if (level!="INFO") Notices.Report(NotificationCenter.Clean(source),
+                level+" • "+(exception?.GetType().Name ?? "Событие приложения"));
             lock (Sync)
             {
                 try
@@ -40,9 +48,9 @@ namespace AvaloniaApplication1.Services
                     string path = Path.Combine(_logDirectory, $"hmi-{DateTime.Now:yyyyMMdd}.log");
                     var line = new StringBuilder()
                         .Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture))
-                        .Append(" [").Append(level).Append("] [").Append(source).Append("] ")
-                        .Append(message);
-                    if (exception != null) line.AppendLine().Append(exception);
+                        .Append(" [").Append(level).Append("] [").Append(Redact(source)).Append("] ")
+                        .Append(Redact(message));
+                    if (exception != null) line.AppendLine().Append(Redact(exception.ToString()));
                     File.AppendAllText(path, line.AppendLine().ToString(), Encoding.UTF8);
                 }
                 catch (Exception ex)
