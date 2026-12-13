@@ -102,7 +102,7 @@
                              <Setter Property="canvas:DashboardPanel.SizeY" Value="{Binding SizeY, Mode=TwoWay}" />
                              <Setter Property="IsVisible" Value="{Binding LayerVisible}" />
                              <Setter Property="Opacity" Value="{Binding EffectiveOpacity}" />
-                             <Setter Property="ToolTip.Tip" Value="{Binding QualityToolTip}" />
+                             <Setter Property="ToolTip.Tip" Value="{Binding CardQualityToolTip}" />
                          </Style>
                      </ItemsControl.Styles>
                      <ItemsControl.ItemsPanel>

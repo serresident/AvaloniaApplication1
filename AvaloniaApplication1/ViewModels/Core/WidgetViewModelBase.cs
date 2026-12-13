@@ -132,7 +132,10 @@ namespace AvaloniaApplication1.ViewModels.Core
         private string _qualityGlyphColor = "Transparent";
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CardQualityToolTip))]
         private string? _qualityToolTip;
+
+        public virtual string? CardQualityToolTip => QualityToolTip;
 
         partial void OnGroupIdChanged(string? value)
         {

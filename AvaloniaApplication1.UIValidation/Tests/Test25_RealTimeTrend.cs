@@ -200,6 +200,25 @@ public static partial class Program
                 if (!trendVm.CrosshairTimeText.StartsWith("-60") && !trendVm.CrosshairTimeText.Contains("с"))
                     throw new Exception($"CrosshairTimeText for oldest index expected -60с offset, got '{trendVm.CrosshairTimeText}'");
 
+                using (var hoverPen = new TrendPenViewModel(new TrendPenConfig(), mockCore, 5))
+                {
+                    foreach (double sample in new[] { double.NaN, 20, double.NaN, 60, double.NaN })
+                        hoverPen.Buffer.Push(sample);
+                    var chart = new TrendLineControl { Pens = new[] { hoverPen } };
+                    var hoverWindow = new Window { Width = 320, Height = 200, Content = chart };
+                    try
+                    {
+                        hoverWindow.Show();
+                        Dispatcher.UIThread.RunJobs();
+                        AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
+                        hoverWindow.MouseMove(new Point(180, 20));
+                        Dispatcher.UIThread.RunJobs();
+                        if (!chart.IsCrosshairActive || chart.CrosshairIndex != 3)
+                            throw new Exception($"Trend hover between traces did not snap to the nearest plotted sample: {chart.CrosshairIndex}");
+                    }
+                    finally { hoverWindow.Close(); }
+                }
+
                 // 25.6: ISA-101 Full Dynamic (FD) & Micro-Noise Protection Threshold (Delta Y >= 1.0)
                 var noisePen = new TrendPenViewModel(new TrendPenConfig
                 {

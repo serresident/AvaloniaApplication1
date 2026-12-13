@@ -289,6 +289,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             }
         }
 
+        public override string? CardQualityToolTip => null;
+
         private void UpdateCrosshairSlice()
         {
             if (SelectedSliceIndex < 0 || SelectedSliceIndex >= BufferCapacity)

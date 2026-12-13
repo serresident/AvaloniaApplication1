@@ -455,23 +455,37 @@ namespace AvaloniaApplication1.Controls.Indication
             double w = Bounds.Width;
             if (w <= 0) return;
 
-            double clampedX = Math.Clamp(pos.X, 0, w);
-            CrosshairX = clampedX;
-            IsCrosshairActive = true;
-
-            int maxPoints = GetMaxPointsCount();
-            if (maxPoints > 1)
-            {
-                double ratio = clampedX / w;
-                int index = (int)Math.Round(ratio * (maxPoints - 1));
-                CrosshairIndex = Math.Clamp(index, 0, maxPoints - 1);
-            }
-            else
-            {
-                CrosshairIndex = -1;
-            }
+            int count = GetMaxPointsCount();
+            double slot = Math.Clamp(pos.X / w, 0, 1) * Math.Max(0, count - 1);
+            int index = FindNearestSample(slot, count);
+            CrosshairX = index < 0 ? -1 : count > 1 ? w * index / (count - 1) : 0;
+            CrosshairIndex = index;
+            IsCrosshairActive = index >= 0;
 
             InvalidateVisual();
+        }
+
+        private int FindNearestSample(double slot, int count)
+        {
+            if (_pens == null) return count == 0 ? -1 : (int)Math.Round(slot);
+
+            int left = (int)Math.Floor(slot);
+            int right = left + 1;
+            while (left >= 0 || right < count)
+            {
+                bool takeLeft = left >= 0 && (right >= count || slot - left <= right - slot);
+                int index = takeLeft ? left-- : right++;
+                if (index >= count) continue;
+
+                foreach (var pen in _pens)
+                {
+                    if (pen.IsVisible && pen.Values != null && index < pen.Values.Count &&
+                        double.IsFinite(pen.Values[index]))
+                        return index;
+                }
+            }
+
+            return -1;
         }
 
         private int GetMaxPointsCount()
@@ -515,6 +529,9 @@ namespace AvaloniaApplication1.Controls.Indication
             double w = bounds.Width;
             double h = bounds.Height;
             if (w <= 0 || h <= 0) return;
+
+            // A full hit area lets the cursor inspect the timeline between traces.
+            context.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
 
             // 1. Draw Grid Lines (Zero Allocations)
             bool isLight = Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light;
