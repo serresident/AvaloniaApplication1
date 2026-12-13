@@ -124,6 +124,7 @@
                         <MenuItem Header="Сменить тему" Command="{Binding ToggleThemeCommand}"/>
                     </MenuItem>
                     <MenuItem Header="_Проект">
+                        <MenuItem Header="Проверить проект" Command="{Binding CheckProjectCommand}"/>
                         <MenuItem Header="Теги" Command="{Binding OpenTagManagerCommand}" InputGesture="Ctrl+T"/>
                         <MenuItem Header="Подключения" Command="{Binding OpenConnectionManagerCommand}"/>
                         <MenuItem Header="Настройки" Command="{Binding OpenSettingsCommand}"/>
@@ -356,5 +357,18 @@
                 </StackPanel>
             </Border>
         </Grid>
+        <Border Grid.RowSpan="4" ZIndex="9000" Margin="24" Padding="14" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="860" MaxHeight="480" IsVisible="{Binding CheckVisible}">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                <TextBlock Text="{Binding CheckTitle}" FontWeight="Bold" TextWrapping="Wrap"/>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Issues}" DoubleTapped="OnIssueTapped"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                <WrapPanel Grid.Row="2">
+                    <Button Content="Проверить снова" Command="{Binding CheckProjectCommand}"/>
+                    <Button Content="Закрыть" Command="{Binding HideCheckCommand}"/>
+                </WrapPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

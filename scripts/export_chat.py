@@ -128,7 +128,13 @@ def export_chat(source: str | None = None) -> None:
 
 if __name__ == "__main__":
     try:
-        export_chat(sys.argv[1] if len(sys.argv) > 1 else None)
+        if len(sys.argv) == 3 and sys.argv[1] == "--note":
+            # Codex sessions have no Kimi wire log. Preserve existing transcripts.
+            DOCS_DIR.mkdir(parents=True, exist_ok=True)
+            with MARKDOWN_DST.open("a", encoding="utf-8") as history:
+                history.write(f"\n\n### Codex — {datetime.now():%Y-%m-%d %H:%M}\n\n{sys.argv[2]}\n")
+        else:
+            export_chat(sys.argv[1] if len(sys.argv) > 1 else None)
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc

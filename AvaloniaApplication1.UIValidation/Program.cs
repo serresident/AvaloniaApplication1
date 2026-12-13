@@ -644,6 +644,7 @@ public static partial class Program
             }
             if (targetView.EndsWith("Light")) sp.GetRequiredService<IThemeService>().SetTheme("Light");
             if (targetView.EndsWith("Gray")) sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
+            if (targetView.Contains("Preflight")) mainVm.CheckProjectCommand.Execute(null);
             window.Show();
 
             Dispatcher.UIThread.RunJobs();

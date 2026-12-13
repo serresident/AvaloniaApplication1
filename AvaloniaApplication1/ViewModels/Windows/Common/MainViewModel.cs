@@ -285,6 +285,12 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 }
                 else
                 {
+                    if (_currentConfig != null && Array.Exists(ProjectCheck.Run(_currentConfig), issue => issue.Error))
+                    {
+                        CheckProject();
+                        return;
+                    }
+                    CheckVisible = false;
                     ProjectContext.IsDesignMode = false;
                     ShowToast("Режим исполнения.");
                 }

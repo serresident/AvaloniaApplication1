@@ -15,6 +15,12 @@ namespace AvaloniaApplication1.Views.Windows.Common
 {
     public partial class MainWindow : Window
     {
+        private void OnIssueTapped(object? sender, Avalonia.Input.TappedEventArgs e)
+        {
+            if (sender is ListBox { SelectedItem: AvaloniaApplication1.Services.ProjectIssue issue } &&
+                DataContext is MainViewModel vm) vm.NavigateIssue(issue);
+        }
+
         private async void OpenAlarmJournal(object? sender, RoutedEventArgs args)
         {
             if (DataContext is not MainViewModel main || main.CreateJournal() is not { } vm) return;

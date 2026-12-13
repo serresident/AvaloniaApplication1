@@ -63,6 +63,11 @@ public static partial class Program
                 if (index.Find("B").Length != 2 || trend.Pens.Last().Source.Address!="new") throw new Exception("Tag replacement");
                 revert();
                 if (index.Find("A").Length != 2 || trend.Pens.Last().Source.Address!="old") throw new Exception("Tag undo");
+                var slider = new SliderConfig { MinValue=8, MaxValue=1 };
+                graph.Dashboard.Widgets.Add(slider);
+                if (!ProjectCheck.Run(graph).Any(i => i.Error && i.Widget==slider.Id)) throw new Exception("Range");
+                slider.MaxValue=12;
+                if (ProjectCheck.Run(graph).Any(i => i.Widget==slider.Id)) throw new Exception("Stale issue");
                 // 20.1 TagDefinition Scaling Y = A * X + B
                 var scaledDef = new TagDefinition
                 {
