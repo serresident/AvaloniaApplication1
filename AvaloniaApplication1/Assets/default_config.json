@@ -96,11 +96,12 @@
       {
         "Type": "ContainerButton",
         "Title": "🎛️ Уставки дозирования и нагрева",
+        "Background": "#30536B",
         "Position": {
           "Row": 0,
           "Col": 4,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 1
         },
         "CellSize": 140,
         "ZoomScale": 1.0,
@@ -182,11 +183,12 @@
       {
         "Type": "ContainerButton",
         "Title": "⚙️ Параметры ПИД и pH",
+        "Background": "#30536B",
         "Position": {
-          "Row": 2,
+          "Row": 1,
           "Col": 4,
           "SizeX": 2,
-          "SizeY": 2
+          "SizeY": 1
         },
         "CellSize": 140,
         "ZoomScale": 1.0,

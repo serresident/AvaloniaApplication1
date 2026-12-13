@@ -243,9 +243,9 @@
                                       <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" RowDefinitions="*,Auto" Margin="0,2,0,2">
                                           <!-- Left Y-Axis Scale -->
                                           <Grid Grid.Column="0" Grid.Row="0" Width="26" Margin="0,0,2,0">
-                                              <TextBlock Text="{Binding LeftMaxY}" VerticalAlignment="Top" HorizontalAlignment="Right" FontSize="8" Foreground="#888888" />
-                                              <TextBlock Text="{Binding LeftMidY}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="8" Foreground="#666666" />
-                                              <TextBlock Text="{Binding LeftMinY}" VerticalAlignment="Bottom" HorizontalAlignment="Right" FontSize="8" Foreground="#888888" />
+                                              <TextBlock Text="{Binding LeftMaxY}" VerticalAlignment="Top" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
+                                              <TextBlock Text="{Binding LeftMidY}" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
+                                              <TextBlock Text="{Binding LeftMinY}" VerticalAlignment="Bottom" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
                                           </Grid>
 
                                           <!-- Main Chart Area & Crosshair Overlay -->
@@ -292,7 +292,7 @@
                                                                       <Border Grid.Column="0" Width="6" Height="6" CornerRadius="3" Background="{Binding PenBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
                                                                       <TextBlock Grid.Column="1" Text="{Binding PenName}" Foreground="#CCCCCC" FontSize="9" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                                       <TextBlock Grid.Column="2" Text="{Binding FormattedValue}" Foreground="White" FontSize="9" FontWeight="Bold" Margin="0,0,2,0" VerticalAlignment="Center" />
-                                                                      <TextBlock Grid.Column="3" Text="{Binding Units}" Foreground="#888888" FontSize="8" VerticalAlignment="Center" />
+                                                                      <TextBlock Grid.Column="3" Text="{Binding Units}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" VerticalAlignment="Center" />
                                                                   </Grid>
                                                               </DataTemplate>
                                                           </ItemsControl.ItemTemplate>
@@ -303,9 +303,9 @@
 
                                           <!-- Right Y-Axis Scale (Visible when HasRightAxis is true) -->
                                           <Grid Grid.Column="2" Grid.Row="0" Width="26" Margin="2,0,0,0" IsVisible="{Binding HasRightAxis}">
-                                              <TextBlock Text="{Binding RightMaxY}" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="8" Foreground="#888888" />
-                                              <TextBlock Text="{Binding RightMidY}" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="8" Foreground="#666666" />
-                                              <TextBlock Text="{Binding RightMinY}" VerticalAlignment="Bottom" HorizontalAlignment="Left" FontSize="8" Foreground="#888888" />
+                                              <TextBlock Text="{Binding RightMaxY}" VerticalAlignment="Top" HorizontalAlignment="Left" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
+                                              <TextBlock Text="{Binding RightMidY}" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
+                                              <TextBlock Text="{Binding RightMinY}" VerticalAlignment="Bottom" HorizontalAlignment="Left" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
                                           </Grid>
 
                                           <!-- X-Axis Time Labels -->
@@ -395,7 +395,7 @@
                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                        Background="Transparent" BorderThickness="0" Padding="0"
                                        ClipToBounds="False">
-                                   <Grid ClipToBounds="False" RowDefinitions="*,Auto">
+                                   <Grid ClipToBounds="False" RowDefinitions="*,Auto,Auto">
                                        <!-- Valve Graphic filling the widget bounds -->
                                        <scada:ValveControl Grid.Row="0"
                                            ValveType="{Binding ValveType}"
@@ -414,17 +414,17 @@
                                            IsAlarmFlashState="{Binding IsAlarmFlashState}"
                                            ShowStaticAlarmIcon="{Binding ShowStaticAlarmIcon}"
                                            UseNativeLayout="{Binding UseNativeLayout}"
-                                           ShowFeedbackBar="{Binding UseStandardLayout}" />
+                                           ShowFeedbackBar="{Binding ShowInlineFeedbackBar}" />
 
-                                       <Border IsVisible="{Binding UseNativeLayout}" VerticalAlignment="Top"
+                                       <Border Grid.Row="1" IsVisible="{Binding UseNativeLayout}" VerticalAlignment="Top"
                                                HorizontalAlignment="Center" Background="#E6F2FF"
                                                CornerRadius="1" Padding="1,0" IsHitTestVisible="False">
-                                           <TextBlock Text="{Binding Feedback, StringFormat={}{0:F1}%}"
+                                           <TextBlock Text="{Binding DisplayValue}"
                                                       FontSize="10" FontWeight="Bold" Foreground="#172F69" />
                                        </Border>
 
                                        <!-- Title and Value cleanly positioned without overflowing -->
-                                       <StackPanel Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" IsHitTestVisible="False" Margin="0,1,0,0">
+                                       <StackPanel Grid.Row="2" VerticalAlignment="Bottom" HorizontalAlignment="Center" IsHitTestVisible="False" Margin="0,1,0,0">
                                            <Viewbox MaxHeight="12" Stretch="Uniform" IsVisible="{Binding ShowTitle}">
                                                <TextBlock Text="{Binding Title}" FontSize="11" Foreground="Gray" HorizontalAlignment="Center" />
                                            </Viewbox>

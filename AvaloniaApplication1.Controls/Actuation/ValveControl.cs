@@ -618,7 +618,8 @@ namespace AvaloniaApplication1.Controls.Actuation
                 double feedback = Math.Clamp(Feedback, 0, 100);
                 double barH = 14;
                 double barY = Math.Max(cy + crossSize / 2 + 2, h - barH - 2);
-                DrawFeedbackBar(context, w, barY, barH, feedback, activeCol, greyCol);
+                if (barY + barH <= h)
+                    DrawFeedbackBar(context, w, barY, barH, feedback, activeCol, greyCol);
             }
 
             // 7. Draw Flashing Alarm Border around final bounds (not rotated)

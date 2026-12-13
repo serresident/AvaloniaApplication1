@@ -185,6 +185,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 _dataCoreService.TotalDriverCount, _dataCoreService.ConnectedDriverCount) ?? default;
             ActiveAlarmsText = summary.Text;
             HasActiveAlarms = summary.Count > 0;
+            RefreshRuntime();
             if (IsSimulationRunning)
             {
                 ConnectionStatusText = "🟡 Симуляция";

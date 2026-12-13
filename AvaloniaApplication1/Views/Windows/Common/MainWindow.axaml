@@ -56,7 +56,7 @@
         <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding Dashboard.RedoCommand}" />
     </Window.KeyBindings>
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
         <!-- Row 0: Top Header Status & Navigation Bar (Always Visible) -->
         <Border Grid.Row="0" Background="{DynamicResource ThemeHeaderBrush}" Padding="10,5">
             <Grid x:Name="StatusGroups" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
@@ -69,7 +69,8 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <TextBlock Text="{Binding CurrentTimeText}" ToolTip.Tip="{Binding CurrentDateText}" FontSize="12" VerticalAlignment="Center"/>
-                    <Button Command="{Binding OpenConnectionManagerCommand}" Content="{Binding ConnectionStatusText}" ToolTip.Tip="Подключения"/>
+                    <TextBlock Text="{Binding ConnectionStatusText}" VerticalAlignment="Center" IsVisible="{Binding !ProjectContext.IsDesignMode}"/>
+                    <Button IsVisible="{Binding ProjectContext.IsDesignMode}" Command="{Binding OpenConnectionManagerCommand}" Content="{Binding ConnectionStatusText}" ToolTip.Tip="Подключения"/>
                     <Button Click="OpenAlarmJournal" Content="{Binding ActiveAlarmsText}" ToolTip.Tip="Открыть журнал аварий"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -141,6 +142,26 @@
             </WrapPanel>
         </Border>
 
+        <Border Grid.Row="1" Background="{DynamicResource ThemeToolbarBrush}" Padding="10,3" IsVisible="{Binding !ProjectContext.IsDesignMode}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Classes="header-tab dialogAction" Classes.active="{Binding !IsMimicActive}" Content="Обзор и тренды" Command="{Binding ShowDashboardCommand}"/>
+                    <Button Classes="header-tab dialogAction" Classes.active="{Binding IsMimicActive}" Content="Мнемосхема" Command="{Binding ShowMimicCommand}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding SourceDetails}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourceDetails}"/>
+                <Button Grid.Column="2" Classes="dialogAction" Content="Полный экран · F11" Click="FullscreenClick"/>
+            </Grid>
+        </Border>
+        <Border Grid.Row="3" Background="{DynamicResource ThemeHeaderBrush}" Padding="10,4" IsVisible="{Binding !ProjectContext.IsDesignMode}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16">
+                <Button Classes="dialogAction" Click="OpenAlarmJournal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        ToolTip.Tip="Журнал и переход к объекту">
+                    <TextBlock Text="{Binding AlarmBanner}" TextTrimming="CharacterEllipsis"/>
+                </Button>
+                <TextBlock Grid.Column="1" Text="{Binding OperatorName, StringFormat='Оператор · {0}'}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="Архив измерений · не подключён" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
         <!-- Row 2: Main Workspace Canvas & Child Windows -->
         <Grid Grid.Row="2">
             <!-- Main Dashboard -->

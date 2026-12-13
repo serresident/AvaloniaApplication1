@@ -36,6 +36,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         private double _currentValue;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ShowInlineFeedbackBar))]
         private string _displayValue = "---";
 
         [ObservableProperty]
@@ -123,6 +124,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
         public bool UseNativeLayout => TypedConfig.UseNativeLayout;
         public bool UseStandardLayout => !UseNativeLayout;
+        public bool ShowInlineFeedbackBar => UseStandardLayout && !ShowStatusText && DisplayValue != "---";
 
         public bool IsRegulating => string.Equals(ValveType, "Regulating", StringComparison.OrdinalIgnoreCase);
 
@@ -555,6 +557,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 OnPropertyChanged(nameof(ValveType));
                 OnPropertyChanged(nameof(UseNativeLayout));
                 OnPropertyChanged(nameof(UseStandardLayout));
+                OnPropertyChanged(nameof(ShowInlineFeedbackBar));
                 OnPropertyChanged(nameof(ActiveColor));
                 OnPropertyChanged(nameof(InactiveColor));
                 OnPropertyChanged(nameof(IsRegulating));

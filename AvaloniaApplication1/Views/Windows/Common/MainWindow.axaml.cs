@@ -67,6 +67,22 @@ namespace AvaloniaApplication1.Views.Windows.Common
             if (e.PropertyName == nameof(MainViewModel.TargetHeight)) ApplyDensity();
         }
 
+        private WindowState _previousState;
+        private void FullscreenClick(object? sender, RoutedEventArgs args)
+        {
+            if (WindowState == WindowState.FullScreen) WindowState = _previousState;
+            else { _previousState = WindowState; WindowState = WindowState.FullScreen; }
+        }
+
+        private void ShellKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.F11 || (e.Key == Key.Escape && WindowState == WindowState.FullScreen))
+            {
+                FullscreenClick(sender, e);
+                e.Handled = true;
+            }
+        }
+
         private bool _closeApproved;
         public async System.Threading.Tasks.Task<bool> ApproveCloseAsync()
         {
@@ -87,12 +103,34 @@ namespace AvaloniaApplication1.Views.Windows.Common
         public MainWindow()
         {
             InitializeComponent();
+            AddHandler(KeyDownEvent, ShellKeyDown, RoutingStrategies.Tunnel);
+            var editorKeys = KeyBindings.Where(b => b.Gesture?.Key is not (Key.F10 or Key.E or Key.O)).ToArray();
+            void UpdateKeys()
+            {
+                if (DataContext is not MainViewModel main) return;
+                foreach (var key in editorKeys)
+                {
+                    if (!main.ProjectContext.IsDesignMode) KeyBindings.Remove(key);
+                    else if (!KeyBindings.Contains(key)) KeyBindings.Add(key);
+                }
+            }
+            void ModeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => UpdateKeys();
+
             MainViewModel? attached = null;
             void Attach(MainViewModel? vm)
             {
-                if (attached != null) attached.PropertyChanged -= DensityChanged;
+                if (attached != null)
+                {
+                    attached.PropertyChanged -= DensityChanged;
+                    attached.ProjectContext.PropertyChanged -= ModeChanged;
+                }
                 attached = vm;
-                if (attached != null) attached.PropertyChanged += DensityChanged;
+                if (attached != null)
+                {
+                    attached.PropertyChanged += DensityChanged;
+                    attached.ProjectContext.PropertyChanged += ModeChanged;
+                    UpdateKeys();
+                }
                 ApplyDensity();
             }
             DataContextChanged += (_, _) => Attach(DataContext as MainViewModel);

@@ -615,7 +615,7 @@ public static partial class Program
             }
             else
             {
-                if (!string.Equals(targetView, "MainWindow", StringComparison.OrdinalIgnoreCase))
+                if (!targetView.StartsWith("Runtime") && !string.Equals(targetView, "MainWindow", StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException($"Unknown view: {targetView}");
                 window = new MainWindow
                 {
@@ -634,6 +634,12 @@ public static partial class Program
                 if (targetView.Contains("Full")) { window.Width = 1920; window.Height = 1080; }
                 sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
                     targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
+            }
+            if (targetView.StartsWith("Runtime"))
+            {
+                window.Width = 1024;
+                window.Height = 600;
+                if (targetView.Contains("Mimic")) mainVm.ShowMimicCommand.Execute(null);
             }
             if (targetView.EndsWith("Light")) sp.GetRequiredService<IThemeService>().SetTheme("Light");
             if (targetView.EndsWith("Gray")) sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
@@ -699,6 +705,17 @@ public static partial class Program
             preview.Save(frame, window, root);
             if (!preview.Fast)
             {
+                if (targetView.StartsWith("Runtime"))
+                {
+                    if (window.KeyBindings.Any(k => k.Gesture?.Key == Avalonia.Input.Key.S))
+                        throw new Exception("Editor shortcut active in runtime");
+                    var wasMimic = mainVm.IsMimicActive;
+                    if (wasMimic) mainVm.ShowDashboardCommand.Execute(null);
+                    else mainVm.ShowMimicCommand.Execute(null);
+                    if (mainVm.IsMimicActive == wasMimic) throw new Exception("Runtime navigation failed");
+                    if (wasMimic) mainVm.ShowMimicCommand.Execute(null);
+                    else mainVm.ShowDashboardCommand.Execute(null);
+                }
                 RunAutomatedValidations(mainVm, sp);
                 edited = TestDashboardGestures(sp);
                 TestViewport(sp);
