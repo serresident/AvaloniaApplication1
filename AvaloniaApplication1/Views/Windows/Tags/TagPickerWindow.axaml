@@ -24,10 +24,10 @@
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.header-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2D2D30" />
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}" />
         </Style>
         <Style Selector="Button.header-btn:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#3E3E42" />
+            <Setter Property="Background" Value="{DynamicResource ThemeSubtleBrush}" />
         </Style>
     </Window.Styles>
 
@@ -91,7 +91,7 @@
                     <Grid ColumnDefinitions="150,*,100,95,75,55,80">
                         <Button Grid.Column="0" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="TagId" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по ID тега">
-                            <TextBlock Text="{Binding TagIdHeader}" Foreground="#9CDCFE" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
+                            <TextBlock Text="{Binding TagIdHeader}" Foreground="{DynamicResource ThemeInfoBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
                         </Button>
                         <Button Grid.Column="1" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Name" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по наименованию">
@@ -99,15 +99,15 @@
                         </Button>
                         <Button Grid.Column="2" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="ConnId" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по драйверу/подключению">
-                            <TextBlock Text="{Binding DriverHeader}" Foreground="#4EC9B0" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
+                            <TextBlock Text="{Binding DriverHeader}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
                         </Button>
                         <Button Grid.Column="3" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Address" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по адресу">
-                            <TextBlock Text="{Binding AddressHeader}" Foreground="#DCDCAA" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
+                            <TextBlock Text="{Binding AddressHeader}" Foreground="{DynamicResource ThemeWarningBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
                         </Button>
                         <Button Grid.Column="4" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="DataType" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по типу данных">
-                            <TextBlock Text="{Binding DataTypeHeader}" Foreground="#C586C0" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
+                            <TextBlock Text="{Binding DataTypeHeader}" Foreground="{DynamicResource ThemeManualBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
                         </Button>
                         <Button Grid.Column="5" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Unit" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по единицам измерения">
@@ -115,7 +115,7 @@
                         </Button>
                         <Button Grid.Column="6" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Scaling" Click="OnHeaderClick"
                                 ToolTip.Tip="Сортировка по масштабу Y">
-                            <TextBlock Text="{Binding ScalingHeader}" Foreground="#B5CEA8" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
+                            <TextBlock Text="{Binding ScalingHeader}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" />
                         </Button>
                     </Grid>
                 </Border>
@@ -131,7 +131,7 @@
                         <DataTemplate x:DataType="models:TagDefinition">
                             <Grid ColumnDefinitions="150,*,100,95,75,55,80" Margin="0,2">
                                 <TextBlock Grid.Column="0" Text="{Binding TagId}"
-                                           FontFamily="Consolas, monospace" Foreground="#9CDCFE" FontWeight="SemiBold"
+                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeInfoBrush}" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TagId}"
                                            VerticalAlignment="Center" Margin="4,0" />
 
@@ -140,18 +140,18 @@
                                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"
                                            VerticalAlignment="Center" Margin="4,0" />
 
-                                <Border Grid.Column="2" Background="#2A3344" CornerRadius="3" Padding="4,1"
+                                <Border Grid.Column="2" Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="3" Padding="4,1"
                                         HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0">
-                                    <TextBlock Text="{Binding ConnId}" Foreground="#4EC9B0" FontSize="11" />
+                                    <TextBlock Text="{Binding ConnId}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" />
                                 </Border>
 
                                 <TextBlock Grid.Column="3" Text="{Binding Address}"
-                                           FontFamily="Consolas, monospace" Foreground="#DCDCAA"
+                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeWarningBrush}"
                                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Address}"
                                            VerticalAlignment="Center" Margin="4,0" />
 
                                 <TextBlock Grid.Column="4" Text="{Binding DataType}"
-                                           Foreground="#C586C0" FontSize="11"
+                                           Foreground="{DynamicResource ThemeManualBrush}" FontSize="11"
                                            VerticalAlignment="Center" Margin="4,0" />
 
                                 <TextBlock Grid.Column="5" Text="{Binding Unit}"
@@ -159,7 +159,7 @@
                                            VerticalAlignment="Center" Margin="4,0" />
 
                                 <TextBlock Grid.Column="6" Text="{Binding ScalingDisplay}"
-                                           FontFamily="Consolas, monospace" Foreground="#B5CEA8" FontSize="11"
+                                           FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11"
                                            VerticalAlignment="Center" Margin="4,0" />
                             </Grid>
                         </DataTemplate>
@@ -189,7 +189,7 @@
 
             <Button Grid.Column="1" Content="✓ Выбрать тег (Enter)"
                     Command="{Binding ConfirmCommand}"
-                    Background="#0E639C" Foreground="White"
+                    Background="{DynamicResource ThemeActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="20,8" FontSize="13" FontWeight="SemiBold"
                     HorizontalAlignment="Right" />
         </Grid>

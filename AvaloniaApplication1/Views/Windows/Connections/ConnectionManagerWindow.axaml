@@ -26,18 +26,18 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="cfg:ConnectionConfig">
                         <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,6">
-                            <Border Grid.Column="0" Background="#007ACC" CornerRadius="4" Padding="8,4" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Border Grid.Column="0" Background="{DynamicResource ThemeActionBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,12,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Type}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Id}" Foreground="White" FontSize="14" FontWeight="Bold" />
+                                <TextBlock Text="{Binding Id}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="14" FontWeight="Bold" />
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="{Binding Host}" Foreground="#888888" FontSize="12" />
-                                    <TextBlock Text=":" Foreground="#888888" FontSize="12" />
-                                    <TextBlock Text="{Binding Port}" Foreground="#888888" FontSize="12" />
+                                    <TextBlock Text="{Binding Host}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" />
+                                    <TextBlock Text=":" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" />
+                                    <TextBlock Text="{Binding Port}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" />
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Foreground="#666666" FontSize="11" VerticalAlignment="Center">
+                            <TextBlock Grid.Column="2" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" VerticalAlignment="Center">
                                 <TextBlock.Text>
                                     <MultiBinding StringFormat="{}{0}ms | {1}">
                                         <Binding Path="PollIntervalMs" />
@@ -58,19 +58,19 @@
                     Content="Close"
                     IsCancel="True"
                     HorizontalAlignment="Left"
-                    Background="#3E3E42" Foreground="White" CornerRadius="6" Padding="20,10" FontSize="14"
+                    Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="6" Padding="20,10" FontSize="14"
                     Click="OnCloseClick" />
             <!-- CRUD buttons on the right -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
                 <Button Content="➕ Add" 
                         Command="{Binding AddConnectionCommand}"
-                        Background="#008A00" Foreground="White" CornerRadius="6" Padding="14,10" FontSize="13" />
+                        Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White" CornerRadius="6" Padding="14,10" FontSize="13" />
                 <Button Content="✏️ Edit" 
                         Command="{Binding EditConnectionCommand}"
-                        Background="#007ACC" Foreground="White" CornerRadius="6" Padding="14,10" FontSize="13" />
+                        Background="{DynamicResource ThemeActionBrush}" Foreground="White" CornerRadius="6" Padding="14,10" FontSize="13" />
                 <Button Content="🗑️ Delete" 
                         Command="{Binding DeleteConnectionCommand}"
-                        Background="#C62828" Foreground="White" CornerRadius="6" Padding="14,10" FontSize="13" />
+                        Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White" CornerRadius="6" Padding="14,10" FontSize="13" />
             </StackPanel>
         </Grid>
 

@@ -178,7 +178,7 @@
                                             Command="{Binding ToggleMinimizeCommand}"
                                             Content="🗕" 
                                             Background="Transparent" 
-                                            Foreground="#B0B0B0" 
+                                            Foreground="{DynamicResource ThemeTextSecondaryBrush}" 
                                             Width="36" Height="36" 
                                             CornerRadius="0"
                                             VerticalContentAlignment="Center" 
@@ -187,7 +187,7 @@
                                             ToolTip.Tip="Свернуть окно">
                                         <Button.Styles>
                                             <Style Selector="Button:pointerover">
-                                                <Setter Property="Background" Value="#505052"/>
+                                                <Setter Property="Background" Value="{DynamicResource ThemeSubtleBrush}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Style>
                                         </Button.Styles>
@@ -198,7 +198,7 @@
                                             Command="{Binding CloseCommand}"
                                             Content="✕" 
                                             Background="Transparent" 
-                                            Foreground="#B0B0B0" 
+                                            Foreground="{DynamicResource ThemeTextSecondaryBrush}" 
                                             Width="36" Height="36" 
                                             CornerRadius="0"
                                             VerticalContentAlignment="Center" 
@@ -262,8 +262,8 @@
             <Border HorizontalAlignment="Center" 
                     VerticalAlignment="Bottom" 
                     Margin="0,0,0,50" 
-                    Background="#C62828" 
-                    BorderBrush="#E53935" 
+                    Background="{DynamicResource ThemeSurfaceBrush}" 
+                    BorderBrush="{DynamicResource ThemeBorderBrush}" 
                     BorderThickness="1.5" 
                     CornerRadius="6" 
                     Padding="16,10" 
@@ -272,8 +272,8 @@
                     ZIndex="9999"
                     IsHitTestVisible="False">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="⚠️" FontSize="16" Foreground="White" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding ToastMessage}" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="i" FontSize="16" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ToastMessage}" MaxWidth="660" TextWrapping="Wrap" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
             </Border>
         </Grid>

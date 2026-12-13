@@ -71,7 +71,7 @@
                         Content="✅  OK" 
                         Command="{Binding SaveCommand}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Background="#007ACC" Foreground="White" CornerRadius="6" 
+                        Background="{DynamicResource ThemeActionBrush}" Foreground="White" CornerRadius="6" 
                         Padding="12,10" FontSize="14" FontWeight="SemiBold" />
             </Grid>
         </Border>

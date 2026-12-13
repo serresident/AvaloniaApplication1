@@ -36,7 +36,7 @@
           <Grid ColumnDefinitions="148,104,*,140" DoubleTapped="Locate">
             <TextBlock Text="{Binding Time}" FontSize="13"/>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-              <Border Width="4" CornerRadius="2" Background="#E58139" IsVisible="{Binding IsHigh}"/>
+              <Border Width="4" CornerRadius="2" Background="{DynamicResource ThemeWarningBrush}" IsVisible="{Binding IsHigh}"/>
               <TextBlock Text="{Binding PriorityText}" FontWeight="SemiBold"/>
             </StackPanel>
             <TextBlock Grid.Column="2" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>

@@ -31,7 +31,7 @@
                         Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="4" Height="36"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
                 <Button Grid.Column="2" Content="Подтвердить" Command="{Binding ConfirmCommand}"
-                        Background="#D32F2F" Foreground="White" FontWeight="Bold" CornerRadius="4" Height="36"
+                        Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White" FontWeight="Bold" CornerRadius="4" Height="36"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
             </Grid>
         </Grid>

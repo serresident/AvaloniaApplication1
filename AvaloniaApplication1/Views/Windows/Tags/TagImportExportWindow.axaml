@@ -55,7 +55,7 @@
 
         <!-- Status Message Banner -->
         <TextBlock Grid.Row="3" Text="{Binding StatusMessage}"
-                   Foreground="#00E5FF" FontSize="12" Margin="0,6,0,0"
+                   Foreground="{DynamicResource ThemeInfoBrush}" FontSize="12" Margin="0,6,0,0"
                    IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
         <!-- Footer Buttons -->
@@ -69,14 +69,14 @@
 
             <Button Grid.Column="1" Content="✓ Применить импорт"
                     Command="{Binding ApplyImportCommand}"
-                    Background="#008A00" Foreground="White"
+                    Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="20,8" FontSize="13" FontWeight="SemiBold"
                     HorizontalAlignment="Right"
                     IsVisible="{Binding IsImportMode}" />
 
             <Button Grid.Column="1" Content="Закрыть"
                     Command="{Binding CancelCommand}"
-                    Background="#007ACC" Foreground="White"
+                    Background="{DynamicResource ThemeActionBrush}" Foreground="White"
                     CornerRadius="6" Padding="20,8" FontSize="13" FontWeight="SemiBold"
                     HorizontalAlignment="Right"
                     IsVisible="{Binding !IsImportMode}" />

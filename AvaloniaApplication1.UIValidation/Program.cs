@@ -305,7 +305,7 @@ public static partial class Program
                     }
                 };
             }
-            else if (string.Equals(targetView, "ConnectionManagerWindow", StringComparison.OrdinalIgnoreCase))
+            else if (targetView.StartsWith("ConnectionManagerWindow", StringComparison.OrdinalIgnoreCase))
             {
                 window = new ConnectionManagerWindow
                 {
@@ -313,7 +313,7 @@ public static partial class Program
                     Height = 600
                 };
             }
-            else if (string.Equals(targetView, "TagManagerWindow", StringComparison.OrdinalIgnoreCase) ||
+            else if (targetView.StartsWith("TagManagerWindow", StringComparison.OrdinalIgnoreCase) ||
                      string.Equals(targetView, "TagManager", StringComparison.OrdinalIgnoreCase))
             {
                 var testConfig = new HmiConfiguration
@@ -633,6 +633,8 @@ public static partial class Program
                 sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
                     targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
             }
+            if (targetView.EndsWith("Light")) sp.GetRequiredService<IThemeService>().SetTheme("Light");
+            if (targetView.EndsWith("Gray")) sp.GetRequiredService<IThemeService>().SetTheme("IndustrialGray");
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
@@ -705,6 +707,7 @@ public static partial class Program
                 TestCommandFeedback();
                 TestTrendQuality();
                 LayoutAudit.Test();
+                TestThemeResources(sp);
                 if (targetView.StartsWith("MainWindowDesign") && LayoutAudit.Check(window).Count > 0)
                     throw new Exception("Shell layout failed: " + string.Join(", ", LayoutAudit.Check(window)));
                 var changeTest = TestProjectChanges();
@@ -717,7 +720,7 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (51/51) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (52/52) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

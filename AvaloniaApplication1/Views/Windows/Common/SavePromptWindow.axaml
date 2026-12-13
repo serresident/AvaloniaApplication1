@@ -3,8 +3,8 @@
         x:DataType="x:String" x:CompileBindings="True" Title="Несохранённые изменения"
         CanResize="False" SizeToContent="WidthAndHeight" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource ThemeBackgroundBrush}">
-  <StackPanel Margin="20" Spacing="12" MaxWidth="530">
-    <TextBlock Text="Сохранить изменения проекта?" FontWeight="SemiBold" FontSize="18"/>
+  <StackPanel Margin="{DynamicResource UiDialogPadding}" Spacing="12" MaxWidth="530">
+    <TextBlock Text="Сохранить изменения проекта?" Classes="dialogTitle"/>
     <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
     <TextBlock Text="Если продолжить без сохранения, последние изменения будут потеряны." TextWrapping="Wrap"/>
     <WrapPanel>

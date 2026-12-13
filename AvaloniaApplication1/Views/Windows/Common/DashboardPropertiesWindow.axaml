@@ -103,7 +103,7 @@
                         Content="Применить" 
                         IsDefault="True"
                         Command="{Binding SaveCommand}"
-                        Background="#007ACC" Foreground="White" CornerRadius="6" 
+                        Background="{DynamicResource ThemeActionBrush}" Foreground="White" CornerRadius="6" 
                         Padding="18,8" FontSize="13" FontWeight="SemiBold" />
             </Grid>
         </Border>

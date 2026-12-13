@@ -24,10 +24,10 @@
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.header-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2D2D30" />
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}" />
         </Style>
         <Style Selector="Button.header-btn:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#3E3E42" />
+            <Setter Property="Background" Value="{DynamicResource ThemeSubtleBrush}" />
         </Style>
     </Window.Styles>
 
@@ -38,7 +38,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <!-- Title & Subtitle -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Border Background="#D97706" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource ThemeManualActionBrush}" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
                         <TextBlock Text="🏷️" FontSize="16" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
@@ -50,47 +50,47 @@
                 <!-- Statistics Badges -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <!-- Total Count -->
-                    <Border Background="#2D2D30" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,4"
+                    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4"
                             ToolTip.Tip="Всего зарегистрированных тегов проекта">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="Теги:" Foreground="#888888" FontSize="11" />
-                            <TextBlock Text="{Binding TotalCount}" Foreground="White" FontSize="12" FontWeight="Bold" />
+                            <TextBlock Text="Теги:" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding TotalCount}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="12" FontWeight="Bold" />
                         </StackPanel>
                     </Border>
 
                     <!-- Good Quality -->
-                    <Border Background="#153E1B" BorderBrush="#00E676" BorderThickness="1" CornerRadius="4" Padding="8,4"
+                    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="#00E676" BorderThickness="1" CornerRadius="4" Padding="8,4"
                             ToolTip.Tip="Достоверные сигналы на связи">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="🟢 Good:" Foreground="#A5D6A7" FontSize="11" />
-                            <TextBlock Text="{Binding GoodCount}" Foreground="#00E676" FontSize="12" FontWeight="Bold" />
+                            <TextBlock Text="Норма" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding GoodCount}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="12" FontWeight="Bold" />
                         </StackPanel>
                     </Border>
 
                     <!-- Stale Quality -->
-                    <Border Background="#4D2C00" BorderBrush="#FFB300" BorderThickness="1" CornerRadius="4" Padding="8,4"
+                    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="#FFB300" BorderThickness="1" CornerRadius="4" Padding="8,4"
                             ToolTip.Tip="Устаревшие сигналы (Watchdog Stale)">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="⏳ Stale:" Foreground="#FFE082" FontSize="11" />
-                            <TextBlock Text="{Binding StaleCount}" Foreground="#FFB300" FontSize="12" FontWeight="Bold" />
+                            <TextBlock Text="Устарели" Foreground="{DynamicResource ThemeWarningBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding StaleCount}" Foreground="{DynamicResource ThemeWarningBrush}" FontSize="12" FontWeight="Bold" />
                         </StackPanel>
                     </Border>
 
                     <!-- Bad / Timeout Quality -->
-                    <Border Background="#4A1212" BorderBrush="#FF5252" BorderThickness="1" CornerRadius="4" Padding="8,4"
+                    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="#FF5252" BorderThickness="1" CornerRadius="4" Padding="8,4"
                             ToolTip.Tip="Таймаут или ошибка связи (Timeout / CommFailure)">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="⚠️ Ошибка:" Foreground="#FFCDD2" FontSize="11" />
-                            <TextBlock Text="{Binding BadCount}" Foreground="#FF5252" FontSize="12" FontWeight="Bold" />
+                            <TextBlock Text="Ошибки" Foreground="{DynamicResource ThemeFailureBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding BadCount}" Foreground="{DynamicResource ThemeFailureBrush}" FontSize="12" FontWeight="Bold" />
                         </StackPanel>
                     </Border>
 
                     <!-- Overridden Quality -->
-                    <Border Background="#381E48" BorderBrush="#E040FB" BorderThickness="1" CornerRadius="4" Padding="8,4"
+                    <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="#E040FB" BorderThickness="1" CornerRadius="4" Padding="8,4"
                             ToolTip.Tip="Теги с ручной операторской фиксацией [M]">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="⚡ [M] Force:" Foreground="#EA80FC" FontSize="11" />
-                            <TextBlock Text="{Binding OverriddenCount}" Foreground="#E040FB" FontSize="12" FontWeight="Bold" />
+                            <TextBlock Text="Вручную" Foreground="{DynamicResource ThemeManualBrush}" FontSize="11" />
+                            <TextBlock Text="{Binding OverriddenCount}" Foreground="{DynamicResource ThemeManualBrush}" FontSize="12" FontWeight="Bold" />
                         </StackPanel>
                     </Border>
 
@@ -98,7 +98,7 @@
                     <Button Command="{Binding CloseCommand}"
                             Click="OnCloseClick"
                             Content="✕ Закрыть"
-                            Background="#C62828" Foreground="White"
+                            Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="12,5" FontSize="12" FontWeight="Bold"
                             Margin="8,0,0,0"
                             ToolTip.Tip="Закрыть окно диспетчера тегов (Esc)" />
@@ -134,54 +134,54 @@
                 <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4">
                     <Button Command="{Binding AddTagCommand}"
                             Content="➕ Добавить"
-                            Background="#008A00" Foreground="White"
+                            Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Зарегистрировать новый тег" />
 
                     <Button Command="{Binding EditTagCommand}"
                             Content="✏️ Изменить"
-                            Background="#007ACC" Foreground="White"
+                            Background="{DynamicResource ThemeActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Редактировать параметры выбранного тега" />
 
                     <Button Command="{Binding DuplicateTagCommand}"
                             Content="📋 Копия"
-                            Background="#6A1B9A" Foreground="White"
+                            Background="{DynamicResource ThemeManualActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Дублировать выбранный тег" />
 
                     <Button Command="{Binding DeleteTagCommand}"
                             Content="🗑️ Удалить"
-                            Background="#C62828" Foreground="White"
+                            Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="8,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Удалить выбранный тег из проекта" />
 
-                    <Border Width="1" Background="#4A4A4F" Margin="2,2" />
+                    <Border Width="1" Background="{DynamicResource ThemeSubtleBrush}" Margin="2,2" />
 
                     <Button Command="{Binding ImportTagsCommand}"
                             Content="📥 Импорт..."
-                            Background="#3E3E42" Foreground="White"
+                            Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                             CornerRadius="4" Padding="8,5" FontSize="12"
                             ToolTip.Tip="Импорт таблицы сигналов из CSV или JSON (Excel, Codesys, TIA Portal)" />
 
                     <Button Command="{Binding ExportTagsCommand}"
                             Content="📤 Экспорт..."
-                            Background="#3E3E42" Foreground="White"
+                            Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                             CornerRadius="4" Padding="8,5" FontSize="12"
                             ToolTip.Tip="Экспорт базы тегов в CSV или JSON" />
 
                     <Button Command="{Binding SaveConfigCommand}"
                             Content="💾 Сохранить"
-                            Background="#00796B" Foreground="White"
+                            Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
                             CornerRadius="4" Padding="9,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Сохранить базу тегов в файл проекта config.json" />
 
-                    <Border Width="1" Background="#4A4A4F" Margin="2,2" />
+                    <Border Width="1" Background="{DynamicResource ThemeSubtleBrush}" Margin="2,2" />
 
                     <Button Command="{Binding CloseCommand}"
                             Click="OnCloseClick"
                             Content="🚪 Выход"
-                            Background="#3E3E42" Foreground="#CCCCCC"
+                            Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                             CornerRadius="4" Padding="9,5" FontSize="12" FontWeight="SemiBold"
                             ToolTip.Tip="Закрыть диспетчер тегов (Esc)" />
                 </StackPanel>
@@ -189,43 +189,43 @@
         </Border>
 
         <!-- Row 2: Table Column Headers with Interactive Sorting -->
-        <Border Grid.Row="2" Background="#18181A" BorderBrush="#3F3F46" BorderThickness="0,0,0,1" Padding="8,4">
+        <Border Grid.Row="2" Background="{DynamicResource ThemeHeaderBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4">
             <Grid ColumnDefinitions="140,170,90,95,75,55,95,70,110,125,90,140">
                 <Button Grid.Column="0" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="TagId" Click="OnHeaderClick" ToolTip.Tip="Сортировка по ID тега">
-                    <TextBlock Text="{Binding TagIdHeader}" Foreground="#9CDCFE" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding TagIdHeader}" Foreground="{DynamicResource ThemeInfoBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="1" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Name" Click="OnHeaderClick" ToolTip.Tip="Сортировка по наименованию">
-                    <TextBlock Text="{Binding NameHeader}" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding NameHeader}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="2" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="ConnId" Click="OnHeaderClick" ToolTip.Tip="Сортировка по драйверу">
-                    <TextBlock Text="{Binding ConnIdHeader}" Foreground="#4EC9B0" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding ConnIdHeader}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="3" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Address" Click="OnHeaderClick" ToolTip.Tip="Сортировка по адресу/топику">
-                    <TextBlock Text="{Binding AddressHeader}" Foreground="#DCDCAA" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding AddressHeader}" Foreground="{DynamicResource ThemeWarningBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="4" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="DataType" Click="OnHeaderClick" ToolTip.Tip="Сортировка по типу данных">
-                    <TextBlock Text="{Binding DataTypeHeader}" Foreground="#C586C0" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding DataTypeHeader}" Foreground="{DynamicResource ThemeManualBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="5" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Unit" Click="OnHeaderClick" ToolTip.Tip="Сортировка по единицам измерения">
-                    <TextBlock Text="{Binding UnitHeader}" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding UnitHeader}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="6" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Scaling" Click="OnHeaderClick" ToolTip.Tip="Сортировка по формуле масштабирования Y = A*X + B">
-                    <TextBlock Text="{Binding ScalingHeader}" Foreground="#B5CEA8" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding ScalingHeader}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="7" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Deadband" Click="OnHeaderClick" ToolTip.Tip="Сортировка по апертуре (фильтрация шума)">
-                    <TextBlock Text="{Binding DeadbandHeader}" Foreground="#858585" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding DeadbandHeader}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="8" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="LiveValue" Click="OnHeaderClick" ToolTip.Tip="Сортировка по текущему значению">
-                    <TextBlock Text="{Binding LiveValueHeader}" Foreground="#00E5FF" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding LiveValueHeader}" Foreground="{DynamicResource ThemeInfoBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="9" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Quality" Click="OnHeaderClick" ToolTip.Tip="Сортировка по качеству сигнала">
-                    <TextBlock Text="{Binding QualityHeader}" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding QualityHeader}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Button Grid.Column="10" Classes="header-btn" Command="{Binding SortCommand}" CommandParameter="Timestamp" Click="OnHeaderClick" ToolTip.Tip="Сортировка по времени обновления">
-                    <TextBlock Text="{Binding TimestampHeader}" Foreground="#858585" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
+                    <TextBlock Text="{Binding TimestampHeader}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" FontWeight="Bold" IsHitTestVisible="False" Margin="2,0" />
                 </Button>
                 <Border Grid.Column="11" Padding="4,2">
-                    <TextBlock Text="Управление (Force)" Foreground="#E040FB" FontSize="11" FontWeight="Bold" Margin="4,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Управление (Force)" Foreground="{DynamicResource ThemeManualBrush}" FontSize="11" FontWeight="Bold" Margin="4,0" VerticalAlignment="Center" />
                 </Border>
             </Grid>
         </Border>
@@ -241,7 +241,7 @@
                         <Grid ColumnDefinitions="140,170,90,95,75,55,95,70,110,125,90,140" Margin="0,3">
                             <!-- Col 0: TagId -->
                             <TextBlock Grid.Column="0" Text="{Binding TagId}"
-                                       FontFamily="Consolas, monospace" Foreground="#9CDCFE" FontWeight="SemiBold"
+                                       FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeInfoBrush}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TagId}"
                                        VerticalAlignment="Center" Margin="4,0" />
 
@@ -252,41 +252,41 @@
                                        VerticalAlignment="Center" Margin="4,0" />
 
                             <!-- Col 2: ConnId Badge -->
-                            <Border Grid.Column="2" Background="#2A3344" CornerRadius="3" Padding="5,1"
+                            <Border Grid.Column="2" Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="3" Padding="5,1"
                                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0">
-                                <TextBlock Text="{Binding ConnId}" Foreground="#4EC9B0" FontSize="11" />
+                                <TextBlock Text="{Binding ConnId}" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11" />
                             </Border>
 
                             <!-- Col 3: Address -->
                             <TextBlock Grid.Column="3" Text="{Binding Address}"
-                                       FontFamily="Consolas, monospace" Foreground="#DCDCAA"
+                                       FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeWarningBrush}"
                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Address}"
                                        VerticalAlignment="Center" Margin="4,0" />
 
                             <!-- Col 4: DataType -->
                             <TextBlock Grid.Column="4" Text="{Binding DataType}"
-                                       Foreground="#C586C0" FontSize="11"
+                                       Foreground="{DynamicResource ThemeManualBrush}" FontSize="11"
                                        VerticalAlignment="Center" Margin="4,0" />
 
                             <!-- Col 5: Unit -->
                             <TextBlock Grid.Column="5" Text="{Binding Unit}"
-                                       Foreground="#CCCCCC" FontSize="11"
+                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="11"
                                        VerticalAlignment="Center" Margin="4,0" />
 
                             <!-- Col 6: ScalingDisplay -->
                             <TextBlock Grid.Column="6" Text="{Binding ScalingDisplay}"
-                                       FontFamily="Consolas, monospace" Foreground="#B5CEA8" FontSize="11"
+                                       FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="11"
                                        VerticalAlignment="Center" Margin="4,0" ToolTip.Tip="{Binding ScalingDisplay}" />
 
                             <!-- Col 7: Deadband -->
                             <TextBlock Grid.Column="7" Text="{Binding Deadband, StringFormat='{}{0:0.##}'}"
-                                       Foreground="#858585" FontSize="11"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11"
                                        VerticalAlignment="Center" Margin="4,0" />
 
                             <!-- Col 8: Live Value -->
                             <TextBlock Grid.Column="8" Text="{Binding LiveValue}"
                                        FontFamily="Consolas, monospace" FontWeight="Bold" FontSize="13"
-                                       Foreground="{Binding ValueBrush}"
+                                       Foreground="{DynamicResource ThemeInfoBrush}"
                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LiveValue}"
                                        VerticalAlignment="Center" Margin="4,0" />
 
@@ -301,19 +301,19 @@
 
                             <!-- Col 10: Timestamp -->
                             <TextBlock Grid.Column="10" Text="{Binding TimestampText}"
-                                       FontFamily="Consolas, monospace" Foreground="#858585" FontSize="11"
+                                       FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11"
                                        VerticalAlignment="Center" Margin="4,0" />
 
                             <!-- Col 11: Runtime Action Controls -->
                             <StackPanel Grid.Column="11" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="4,0">
                                 <Button Command="{Binding ForceOverrideCommand}"
-                                        Background="#381E48" Foreground="#E040FB"
+                                        Background="{DynamicResource ThemeSurfaceBrush}" Foreground="{DynamicResource ThemeManualBrush}"
                                         CornerRadius="4" Padding="6,2" FontSize="11"
                                         ToolTip.Tip="Принудительно задать значение (Force override)">
                                     <TextBlock Text="⚡ Force" FontSize="11" />
                                 </Button>
                                 <Button Command="{Binding ClearOverrideCommand}"
-                                        Background="#4A1212" Foreground="#FF8A80"
+                                        Background="{DynamicResource ThemeSurfaceBrush}" Foreground="{DynamicResource ThemeFailureBrush}"
                                         CornerRadius="4" Padding="6,2" FontSize="11"
                                         IsVisible="{Binding IsOverridden}"
                                         ToolTip.Tip="Снять ручную фиксацию (Clear Override)">
@@ -327,20 +327,20 @@
         </Border>
 
         <!-- Row 4: Status Footer -->
-        <Border Grid.Row="4" Background="#252526" Padding="14,8" BorderBrush="#3F3F46" BorderThickness="0,1,0,0">
+        <Border Grid.Row="4" Background="{DynamicResource ThemeToolbarBrush}" Padding="14,8" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,1,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <!-- Status Summary -->
-                <TextBlock Grid.Column="0" Text="{Binding StatusSummaryText}" Foreground="#AAAAAA" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0" Text="{Binding StatusSummaryText}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
 
                 <!-- Selected Tag Description Note -->
                 <TextBlock Grid.Column="1" Text="{Binding SelectedTag.Description, StringFormat='Примечание: {0}'}"
-                           Foreground="#858585" FontSize="11" FontStyle="Italic" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" FontStyle="Italic" TextTrimming="CharacterEllipsis"
                            Margin="24,0" VerticalAlignment="Center" />
 
                 <!-- Close Button -->
                 <Button Grid.Column="2" Content="Закрыть (Esc)"
                         Command="{Binding CloseCommand}"
-                        Background="#3E3E42" Foreground="White"
+                        Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                         CornerRadius="4" Padding="16,6" FontSize="13"
                         Click="OnCloseClick" />
             </Grid>
