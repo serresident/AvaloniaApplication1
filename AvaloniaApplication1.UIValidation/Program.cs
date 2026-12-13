@@ -323,6 +323,21 @@ public static partial class Program
                     Height = 540
                 };
             }
+            else if (targetView.StartsWith("WidgetEditorTank", StringComparison.Ordinal))
+            {
+                var theme = targetView.Contains("Light") ? "Light" :
+                    targetView.Contains("Gray") ? "IndustrialGray" : "Dark";
+                sp.GetRequiredService<IThemeService>().SetTheme(theme);
+                var tank = new TankConfig { Title = "Ёмкость L5", Source = new DataSourceConfig
+                    { ConnId = "plc1", Address = "40029", DataType = "Float32" } };
+                window = new WidgetEditorWindow
+                {
+                    DataContext = new WidgetEditorViewModel(tank,
+                        new List<ConnectionConfig> { new() { Id = "plc1", Type = "ModbusTCP" } },
+                        null, null, sp.GetRequiredService<IDialogService>())
+                };
+                if (targetView.EndsWith("Small")) { window.Width = 400; window.Height = 500; }
+            }
             else if (string.Equals(targetView, "WidgetEditorWindow", StringComparison.OrdinalIgnoreCase))
             {
                 window = new WidgetEditorWindow
@@ -562,6 +577,12 @@ public static partial class Program
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
+            if (targetView.StartsWith("WidgetEditorTank") && !targetView.EndsWith("Top"))
+            {
+                var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().First();
+                scroll.Offset = new Vector(0, scroll.Extent.Height);
+                Dispatcher.UIThread.RunJobs();
+            }
             if (string.Equals(targetView, "WidgetEditorPumpVfd", StringComparison.OrdinalIgnoreCase))
             {
                 var sv = window.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
@@ -619,13 +640,14 @@ public static partial class Program
                 edited = TestDashboardGestures(sp);
                 TestViewport(sp);
                 TestDrawingStudio(sp, edited);
+                TestWidgetEditor(sp);
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
             if (edited != null)
             {
                 await VerifySavedSceneAsync(edited);
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (42/42) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (43/43) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

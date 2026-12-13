@@ -8,6 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="440" d:DesignHeight="700"
         x:Class="AvaloniaApplication1.Views.Windows.Common.WidgetEditorWindow"
         x:DataType="vm:WidgetEditorViewModel"
+        x:CompileBindings="True"
         Title="Свойства контрола"
         Icon="{x:Null}"
         Width="440" Height="600"
@@ -16,11 +17,24 @@
         Background="{DynamicResource ThemeBackgroundBrush}"
         CanResize="True">
 
-    <Grid RowDefinitions="*,Auto">
+    <Window.Styles>
+        <Style Selector="TextBox, ComboBox, NumericUpDown">
+            <Setter Property="Background" Value="{DynamicResource ThemeBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <LayoutTransformControl>
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="0.85" ScaleY="0.85" />
+        </LayoutTransformControl.LayoutTransform>
+        <Grid RowDefinitions="*,Auto">
 
         <!-- Scrollable content area -->
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" ClipToBounds="True" Padding="20,20,20,80">
-            <StackPanel Spacing="12">
+        <ScrollViewer x:Name="PropertiesScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
+            <StackPanel Spacing="12" Margin="20,20,20,16">
 
                 <!-- Header -->
                 <TextBlock Text="Свойства виджета мнемосхемы" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="20" FontWeight="Bold" Margin="0,0,0,8" />
@@ -66,24 +80,24 @@
                 </Border>
 
                 <!-- Position Section -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4">
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Позиция и размеры (сетка)" Foreground="#00AAFF" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Позиция и размеры (сетка)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*" RowDefinitions="Auto,8,Auto">
                             <StackPanel Grid.Row="0" Grid.Column="0">
-                                <TextBlock Text="Строка (Row / Y)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Строка (Row / Y)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding Row}" Minimum="0" Maximum="100" FormatString="0" />
                             </StackPanel>
                             <StackPanel Grid.Row="0" Grid.Column="2">
-                                <TextBlock Text="Колонка (Col / X)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Колонка (Col / X)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding Col}" Minimum="0" Maximum="100" FormatString="0" />
                             </StackPanel>
                             <StackPanel Grid.Row="2" Grid.Column="0">
-                                <TextBlock Text="Ширина (ячеек)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Ширина (ячеек)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding SizeX}" Minimum="1" Maximum="100" FormatString="0" />
                             </StackPanel>
                             <StackPanel Grid.Row="2" Grid.Column="2">
-                                <TextBlock Text="Высота (ячеек)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Высота (ячеек)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding SizeY}" Minimum="1" Maximum="100" FormatString="0" />
                             </StackPanel>
                         </Grid>
@@ -91,14 +105,14 @@
                 </Border>
 
                 <!-- Data Source Section -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4">
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Источник данных (Связь с ПЛК / Тэг)" Foreground="#00AAFF" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Источник данных (Связь с ПЛК / Тэг)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Тег из базы TagManager (Rapid SCADA)" Foreground="#AAAAAA" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="Тег из базы TagManager (Rapid SCADA)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Content="🏷️ Выбрать из базы..." Command="{Binding BrowseTagsCommand}"
-                                    Background="#0E639C" Foreground="White" CornerRadius="4" Padding="8,3" FontSize="11" FontWeight="SemiBold"
+                                    Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="8,3" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Открыть браузер тегов для выбора сигнала в 1 клик с автоподтягиванием единиц и формата" />
                         </Grid>
                         <ComboBox ItemsSource="{Binding AvailableTags}" 
@@ -108,24 +122,24 @@
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="models:TagDefinition">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Text="{Binding TagId}" FontFamily="Consolas, monospace" Foreground="#9CDCFE" FontWeight="SemiBold" />
-                                        <TextBlock Text="—" Foreground="#666666" />
-                                        <TextBlock Text="{Binding Name}" Foreground="White" />
+                                        <TextBlock Text="{Binding TagId}" FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Text="—" Foreground="{DynamicResource ThemeForegroundBrush}" />
+                                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
 
-                        <TextBlock Text="Подключение (Драйвер)" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Подключение (Драйвер)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableConnections}" 
                                   SelectedItem="{Binding SelectedConnectionId}"
                                   HorizontalAlignment="Stretch"
                                   PlaceholderText="Выберите подключение..." />
 
-                        <TextBlock Text="Адрес тэга (регистр / топик MQTT)" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Адрес тэга (регистр / топик MQTT)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <TextBox Text="{Binding Address}" PlaceholderText="напр. 40001, 10001 или /devices/wb-mwac/controls/K1" />
 
-                        <TextBlock Text="Тип данных тэга" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Тип данных тэга" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableDataTypes}" 
                                   SelectedItem="{Binding SelectedDataType}"
                                   HorizontalAlignment="Stretch" />
@@ -133,20 +147,20 @@
                 </Border>
 
                 <!-- ValueDisplay Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowValueDisplaySettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки отображения значения" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
-                        <TextBlock Text="Формат вывода числа / строки" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Настройки отображения значения" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Формат вывода числа / строки" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <scada:FormatEditorBox Format="{Binding Format}" />
 
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Цвет текста значения" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет текста значения" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding ValueColor}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Размер шрифта значения" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Размер шрифта значения" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ValueFontSize}" Minimum="8" Maximum="120" FormatString="F0" />
                             </StackPanel>
                         </Grid>
@@ -154,17 +168,17 @@
                 </Border>
 
                 <!-- PilotLight Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowPilotLightSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки индикатора (Pilot Light)" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки индикатора (Pilot Light)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Цвет «ИСТИНА / ВКЛ»" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет «ИСТИНА / ВКЛ»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding TrueColor}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Цвет «ЛОЖЬ / ВЫКЛ»" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет «ЛОЖЬ / ВЫКЛ»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding FalseColor}" />
                             </StackPanel>
                         </Grid>
@@ -172,37 +186,37 @@
                 </Border>
 
                 <!-- CommandButton Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowCommandButtonSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки кнопки управления" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки кнопки управления" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
 
-                        <TextBlock Text="Режим кнопки" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Режим кнопки" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableButtonModes}"
                                   SelectedItem="{Binding SelectedButtonMode}"
                                   HorizontalAlignment="Stretch" />
 
                         <!-- Mode description -->
-                        <Border Background="#1A1A1A" CornerRadius="4" Padding="8,4">
-                            <TextBlock Foreground="#888888" FontSize="10" TextWrapping="Wrap">
+                        <Border Background="{DynamicResource ThemeSubtleBrush}" CornerRadius="4" Padding="8,4">
+                            <TextBlock Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" TextWrapping="Wrap">
                                 Toggle — обычный тумблер (ВКЛ/ВЫКЛ). Momentary — импульс пока нажата. Latching — кнопка с фиксацией (Пуск/Стоп). ToggleSwitch — визуальный переключатель.
                             </TextBlock>
                         </Border>
 
                         <!-- ToggleSwitch Style & Orientation -->
-                        <Border Background="#252528" CornerRadius="6" Padding="10,8" Margin="0,2"
+                        <Border Background="{DynamicResource ThemeSubtleBrush}" CornerRadius="6" Padding="10,8" Margin="0,2"
                                 IsVisible="{Binding IsToggleSwitchSelected}">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Параметры переключателя (ToggleSwitch)" Foreground="#00AAFF" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="Параметры переключателя (ToggleSwitch)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                                 <Grid ColumnDefinitions="*,10,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Стиль переключателя" Foreground="#AAAAAA" FontSize="11" />
+                                        <TextBlock Text="Стиль переключателя" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                         <ComboBox ItemsSource="{Binding AvailableSwitchStyles}"
                                                   SelectedItem="{Binding SelectedSwitchStyle}"
                                                   HorizontalAlignment="Stretch" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Ориентация" Foreground="#AAAAAA" FontSize="11" />
+                                        <TextBlock Text="Ориентация" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                         <ComboBox ItemsSource="{Binding AvailableOrientations}"
                                                   SelectedItem="{Binding SelectedOrientation}"
                                                   HorizontalAlignment="Stretch" />
@@ -210,36 +224,36 @@
                                 </Grid>
                                 <CheckBox Content="Запрашивать подтверждение переключения"
                                           IsChecked="{Binding RequireConfirmation}"
-                                          Foreground="White" FontSize="11" />
+                                          Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="11" />
                             </StackPanel>
                         </Border>
 
-                        <Separator Background="#3E3E42" Height="1" Margin="0,4" />
+                        <Separator Background="{DynamicResource ThemeSeparatorBrush}" Height="1" Margin="0,4" />
 
                         <!-- Labels -->
-                        <TextBlock Text="Надпись ВКЛ / Активно" Foreground="#00AAFF" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Text="Надпись ВКЛ / Активно" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Надпись активного состояния" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Надпись активного состояния" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <TextBox Text="{Binding LabelOn}" PlaceholderText="ВКЛ / ПУСК" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Надпись неактивного состояния" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Надпись неактивного состояния" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <TextBox Text="{Binding LabelOff}" PlaceholderText="ВЫКЛ / СТОП" />
                             </StackPanel>
                         </Grid>
 
-                        <Separator Background="#3E3E42" Height="1" Margin="0,4" />
+                        <Separator Background="{DynamicResource ThemeSeparatorBrush}" Height="1" Margin="0,4" />
 
                         <!-- Colors -->
-                        <TextBlock Text="Цвета состояний" Foreground="#00AAFF" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Text="Цвета состояний" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Цвет ВКЛ / Активно" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет ВКЛ / Активно" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding ColorOn}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Цвет ВЫКЛ / Неактивно" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет ВЫКЛ / Неактивно" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding ColorOff}" />
                             </StackPanel>
                         </Grid>
@@ -247,17 +261,17 @@
                 </Border>
 
                 <!-- Slider Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowSliderSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки шкалы и диапазона" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки шкалы и диапазона" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Мин. значение" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Мин. значение" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding MinValue}" FormatString="F1" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Макс. значение" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Макс. значение" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding MaxValue}" FormatString="F1" />
                             </StackPanel>
                         </Grid>
@@ -265,21 +279,21 @@
                 </Border>
 
                 <!-- RealTimeTrend Multi-Pen & SCADA Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowTrendSettings}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="📈 Настройки промышленного тренда (ISA-101)" Foreground="#00FFCC" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="📈 Настройки промышленного тренда (ISA-101)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
 
                         <!-- Scaling Mode & Time Window -->
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Режим шкалы Y" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Режим шкалы Y" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding AvailableScalingModes}"
                                           SelectedItem="{Binding TrendScalingMode}"
                                           HorizontalAlignment="Stretch" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Окно времени (сек)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Окно времени (сек)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding AvailableTimeWindows}"
                                           SelectedItem="{Binding TrendTimeWindowSeconds}"
                                           HorizontalAlignment="Stretch" />
@@ -287,71 +301,71 @@
                         </Grid>
 
                         <!-- Setpoint (SP) -->
-                        <CheckBox IsChecked="{Binding TrendShowSetpoint}" Content="Отображать уставку (SP)" Foreground="#DDDDDD" FontSize="12" />
+                        <CheckBox IsChecked="{Binding TrendShowSetpoint}" Content="Отображать уставку (SP)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
                         <Grid ColumnDefinitions="*,10,*" IsVisible="{Binding TrendShowSetpoint}">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Значение уставки" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Значение уставки" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding TrendSetpointValue}" FormatString="F1" />
                             </StackPanel>
                         </Grid>
 
                         <!-- Warning Limits (H/L) -->
-                        <CheckBox IsChecked="{Binding TrendShowWarningLimits}" Content="Предупредительные границы (Warning H/L)" Foreground="#DDDDDD" FontSize="12" />
+                        <CheckBox IsChecked="{Binding TrendShowWarningLimits}" Content="Предупредительные границы (Warning H/L)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
                         <Grid ColumnDefinitions="*,10,*" IsVisible="{Binding TrendShowWarningLimits}">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Warning High" Foreground="#FFD700" FontSize="11" />
+                                <TextBlock Text="Warning High" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding TrendWarningHigh}" FormatString="F1" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Warning Low" Foreground="#FFD700" FontSize="11" />
+                                <TextBlock Text="Warning Low" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding TrendWarningLow}" FormatString="F1" />
                             </StackPanel>
                         </Grid>
 
                         <!-- Alarm Limits (HH/LL) -->
-                        <CheckBox IsChecked="{Binding TrendShowAlarmLimits}" Content="Аварийные границы (Alarm HH/LL)" Foreground="#DDDDDD" FontSize="12" />
+                        <CheckBox IsChecked="{Binding TrendShowAlarmLimits}" Content="Аварийные границы (Alarm HH/LL)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
                         <Grid ColumnDefinitions="*,10,*" IsVisible="{Binding TrendShowAlarmLimits}">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Alarm High" Foreground="#FF4444" FontSize="11" />
+                                <TextBlock Text="Alarm High" Foreground="{DynamicResource HmiFaultBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding TrendAlarmHigh}" FormatString="F1" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Alarm Low" Foreground="#FF4444" FontSize="11" />
+                                <TextBlock Text="Alarm Low" Foreground="{DynamicResource HmiFaultBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding TrendAlarmLow}" FormatString="F1" />
                             </StackPanel>
                         </Grid>
 
                         <!-- Legend & Crosshair Options -->
-                        <TextBlock Text="Параметры отображения" Foreground="#AAAAAA" FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0" />
+                        <TextBlock Text="Параметры отображения" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0" />
                         <WrapPanel Orientation="Horizontal">
-                            <CheckBox IsChecked="{Binding TrendEnableCrosshair}" Content="Визир (Crosshair)" Margin="0,0,12,4" Foreground="#DDDDDD" FontSize="12" />
-                            <CheckBox IsChecked="{Binding TrendShowLegendTable}" Content="Таблица легенды" Margin="0,0,12,4" Foreground="#DDDDDD" FontSize="12" />
-                            <CheckBox IsChecked="{Binding TrendShowLegendLatestValue}" Content="Текущее" Margin="0,0,12,4" Foreground="#DDDDDD" FontSize="12" />
-                            <CheckBox IsChecked="{Binding TrendShowLegendMinMax}" Content="Мин/Макс" Margin="0,0,12,4" Foreground="#DDDDDD" FontSize="12" />
-                            <CheckBox IsChecked="{Binding TrendShowLegendUnits}" Content="Ед. изм." Margin="0,0,12,4" Foreground="#DDDDDD" FontSize="12" />
+                            <CheckBox IsChecked="{Binding TrendEnableCrosshair}" Content="Визир (Crosshair)" Margin="0,0,12,4" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
+                            <CheckBox IsChecked="{Binding TrendShowLegendTable}" Content="Таблица легенды" Margin="0,0,12,4" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
+                            <CheckBox IsChecked="{Binding TrendShowLegendLatestValue}" Content="Текущее" Margin="0,0,12,4" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
+                            <CheckBox IsChecked="{Binding TrendShowLegendMinMax}" Content="Мин/Макс" Margin="0,0,12,4" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
+                            <CheckBox IsChecked="{Binding TrendShowLegendUnits}" Content="Ед. изм." Margin="0,0,12,4" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="12" />
                         </WrapPanel>
 
-                        <Separator Background="#444444" Height="1" Margin="0,4" />
+                        <Separator Background="{DynamicResource ThemeSeparatorBrush}" Height="1" Margin="0,4" />
 
                         <!-- Pens Management -->
                         <Grid ColumnDefinitions="*,Auto,Auto">
-                            <TextBlock Grid.Column="0" Text="Каналы / Перья (до 8)" Foreground="#00FFCC" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Command="{Binding AddTrendPenCommand}" Content="＋ Добавить" Background="#007ACC" Foreground="White" Padding="8,4" CornerRadius="4" Margin="0,0,6,0" FontSize="11" />
-                            <Button Grid.Column="2" Command="{Binding RemoveTrendPenCommand}" Content="✕ Удалить" Background="#AA3333" Foreground="White" Padding="8,4" CornerRadius="4" FontSize="11" />
+                            <TextBlock Grid.Column="0" Text="Каналы / Перья (до 8)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Command="{Binding AddTrendPenCommand}" Content="＋ Добавить" Background="{DynamicResource ThemeAccentBrush}" Foreground="White" Padding="8,4" CornerRadius="4" Margin="0,0,6,0" FontSize="11" />
+                            <Button Grid.Column="2" Command="{Binding RemoveTrendPenCommand}" Content="✕ Удалить" Background="{DynamicResource HmiFaultBrush}" Foreground="White" Padding="8,4" CornerRadius="4" FontSize="11" />
                         </Grid>
 
                         <!-- Pens Selector Tabs / List -->
                         <ListBox ItemsSource="{Binding TrendPens}"
                                  SelectedItem="{Binding SelectedTrendPen}"
-                                 Background="#252526"
+                                 Background="{DynamicResource ThemeSubtleBrush}"
                                  CornerRadius="4"
                                  MaxHeight="120">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:TrendPenEditModel">
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                         <Border Grid.Column="0" Width="14" Height="14" CornerRadius="3" Background="{Binding ColorHex}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="White" FontSize="12" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Text="{Binding YAxisBinding}" Foreground="#888888" FontSize="10" Margin="4,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding YAxisBinding}" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" Margin="4,0" VerticalAlignment="Center" />
                                         <CheckBox Grid.Column="3" IsChecked="{Binding IsVisible}" Margin="4,0,0,0" VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
@@ -359,26 +373,26 @@
                         </ListBox>
 
                         <!-- Selected Pen Detailed Editor -->
-                        <Border Background="#222224" CornerRadius="4" Padding="8" Margin="0,4"
+                        <Border Background="{DynamicResource ThemeSubtleBrush}" CornerRadius="4" Padding="8" Margin="0,4"
                                 IsVisible="{Binding SelectedTrendPen, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <StackPanel Spacing="6" x:DataType="vm:TrendPenEditModel" DataContext="{Binding SelectedTrendPen}">
                                 <Grid ColumnDefinitions="*,10,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Название пера" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Название пера" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <TextBox Text="{Binding Name}" FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Цвет пера" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Цвет пера" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <scada:ColorPickerBox SelectedColorHex="{Binding ColorHex}" />
                                     </StackPanel>
                                 </Grid>
 
                                 <!-- TagManager & Data Source for Pen -->
                                 <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
-                                    <TextBlock Grid.Column="0" Text="Тег из базы TagManager" Foreground="#AAAAAA" FontSize="10" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="0" Text="Тег из базы TagManager" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" VerticalAlignment="Center" />
                                     <Button Grid.Column="1" Content="🏷️ Выбрать тег..." 
                                             Command="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).BrowsePenTagCommand}"
-                                            Background="#0E639C" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="10" FontWeight="SemiBold"
+                                            Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="10" FontWeight="SemiBold"
                                             ToolTip.Tip="Выбрать сигнал из базы TagManager для пера" />
                                 </Grid>
                                 <ComboBox ItemsSource="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).AvailableTags}"
@@ -389,9 +403,9 @@
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="models:TagDefinition">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <TextBlock Text="{Binding TagId}" FontFamily="Consolas, monospace" Foreground="#9CDCFE" FontWeight="SemiBold" FontSize="10" />
-                                                <TextBlock Text="—" Foreground="#666666" FontSize="10" />
-                                                <TextBlock Text="{Binding Name}" Foreground="White" FontSize="10" />
+                                                <TextBlock Text="{Binding TagId}" FontFamily="Consolas, monospace" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontWeight="SemiBold" FontSize="10" />
+                                                <TextBlock Text="—" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="10" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
@@ -399,7 +413,7 @@
 
                                 <Grid ColumnDefinitions="*,10,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Подключение (ConnId)" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Подключение (ConnId)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <ComboBox ItemsSource="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).AvailableConnections}"
                                                   SelectedItem="{Binding SelectedConnId}"
                                                   HorizontalAlignment="Stretch"
@@ -407,26 +421,26 @@
                                                   FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Адрес тега (Address)" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Адрес тега (Address)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <TextBox Text="{Binding Address}" FontSize="11" />
                                     </StackPanel>
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*,10,*,10,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Ось Y" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Ось Y" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <ComboBox ItemsSource="{Binding AvailableYAxisBindings}"
                                                   SelectedItem="{Binding YAxisBinding}"
                                                   HorizontalAlignment="Stretch" FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Интерполяция" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Интерполяция" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <ComboBox ItemsSource="{Binding AvailableInterpolationModes}"
                                                   SelectedItem="{Binding InterpolationMode}"
                                                   HorizontalAlignment="Stretch" FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="4">
-                                        <TextBlock Text="Стиль линии" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Стиль линии" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <ComboBox ItemsSource="{Binding AvailableStrokeStyles}"
                                                   SelectedItem="{Binding StrokeStyle}"
                                                   HorizontalAlignment="Stretch" FontSize="11" />
@@ -435,92 +449,92 @@
 
                                 <Grid ColumnDefinitions="*,10,*,10,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Мин Y" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Мин Y" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <NumericUpDown Value="{Binding MinValue}" FormatString="F1" FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Макс Y" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Макс Y" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <NumericUpDown Value="{Binding MaxValue}" FormatString="F1" FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="4">
-                                        <TextBlock Text="Толщина (px)" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Толщина (px)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <NumericUpDown Value="{Binding Thickness}" Minimum="1" Maximum="8" FormatString="0 px" FontSize="11" />
                                     </StackPanel>
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*,10,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Единицы (Units)" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Единицы (Units)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <TextBox Text="{Binding Units}" FontSize="11" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Формат числа" Foreground="#AAAAAA" FontSize="10" />
+                                        <TextBlock Text="Формат числа" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="10" />
                                         <TextBox Text="{Binding Format}" FontSize="11" />
                                     </StackPanel>
                                 </Grid>
 
-                                <CheckBox IsChecked="{Binding AutoScale}" Content="Автомасштабирование (Full Dynamic)" Foreground="#DDDDDD" FontSize="11" />
+                                <CheckBox IsChecked="{Binding AutoScale}" Content="Автомасштабирование (Full Dynamic)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- Pipe Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowPipeSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Параметры трубопровода" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Параметры трубопровода" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         
-                        <TextBlock Text="Узловые точки сетки (напр. 0,0;5,0;5,3)" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Узловые точки сетки (напр. 0,0;5,0;5,3)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <TextBox Text="{Binding PipePoints}" PlaceholderText="0,0;5,0;5,3" />
 
-                        <TextBlock Text="Толщина трубы (px)" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Толщина трубы (px)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <NumericUpDown Value="{Binding Thickness}" Minimum="4" Maximum="32" FormatString="0 px" />
 
-                        <TextBlock Text="Фитинг начала" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Фитинг начала" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableFittings}" 
                                   SelectedItem="{Binding SelectedStartFitting}"
                                   HorizontalAlignment="Stretch" />
 
-                        <TextBlock Text="Фитинг окончания" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Фитинг окончания" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableFittings}" 
                                   SelectedItem="{Binding SelectedEndFitting}"
                                   HorizontalAlignment="Stretch" />
                         
-                        <CheckBox Content="Отображать соединительные фланцы" IsChecked="{Binding ShowFlanges}" Foreground="White" />
+                        <CheckBox Content="Отображать соединительные фланцы" IsChecked="{Binding ShowFlanges}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" />
                     </StackPanel>
                 </Border>
 
                 <!-- Valve Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowValveSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Параметры задвижки / клапана" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Параметры задвижки / клапана" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         
-                        <TextBlock Text="Тип клапана (Отсечной / Регулирующий)" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Тип клапана (Отсечной / Регулирующий)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableValveTypes}" 
                                   SelectedItem="{Binding SelectedValveType}"
                                   HorizontalAlignment="Stretch" />
 
-                        <TextBlock Text="Тип привода" Foreground="#AAAAAA" FontSize="11" />
+                        <TextBlock Text="Тип привода" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                         <ComboBox ItemsSource="{Binding AvailableActuatorTypes}" 
                                   SelectedItem="{Binding SelectedActuatorType}"
                                   HorizontalAlignment="Stretch" />
 
                         <Grid ColumnDefinitions="*,10,*">
-                            <CheckBox Grid.Column="0" Content="Вертикальная ориентация" IsChecked="{Binding IsVertical}" Foreground="White" />
-                            <CheckBox Grid.Column="2" Content="Показ текста статуса" IsChecked="{Binding ShowStatusText}" Foreground="White" />
+                            <CheckBox Grid.Column="0" Content="Вертикальная ориентация" IsChecked="{Binding IsVertical}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" />
+                            <CheckBox Grid.Column="2" Content="Показ текста статуса" IsChecked="{Binding ShowStatusText}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Угол поворота (°)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Угол поворота (°)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding AvailableRotations}" 
                                           SelectedItem="{Binding SelectedRotation}"
                                           HorizontalAlignment="Stretch" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Смещение подписи (px)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Смещение подписи (px)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding LabelOffset}" Minimum="-50" Maximum="50" FormatString="0 px" />
                             </StackPanel>
                         </Grid>
@@ -528,15 +542,15 @@
                 </Border>
 
                 <!-- Valve Feedback & Limit Switches Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowRegulatingSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Обратная связь и концевые выключатели" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Обратная связь и концевые выключатели" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Концевик «Открыт» / Положение (SQH / FB)" Foreground="#AAAAAA" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="Концевик «Открыт» / Положение (SQH / FB)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Content="🏷️ Выбрать..." Command="{Binding BrowseFeedbackTagCommand}"
-                                    Background="#0E639C" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
+                                    Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Выбрать тег концевика открытого положения (SQH) из базы" />
                         </Grid>
                         <ComboBox ItemsSource="{Binding AvailableConnections}" 
@@ -546,9 +560,9 @@
                         <TextBox Text="{Binding FeedbackAddress}" PlaceholderText="напр. 10016 или 40002" />
 
                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                            <TextBlock Grid.Column="0" Text="Концевик «Закрыт» (SQL / Closed Feedback)" Foreground="#AAAAAA" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="Концевик «Закрыт» (SQL / Closed Feedback)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Content="🏷️ Выбрать..." Command="{Binding BrowseClosedFeedbackTagCommand}"
-                                    Background="#0E639C" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
+                                    Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Выбрать тег концевика закрытого положения (SQL) из базы" />
                         </Grid>
                         <ComboBox ItemsSource="{Binding AvailableConnections}" 
@@ -557,13 +571,13 @@
                                   PlaceholderText="Как у основного или выберите..." />
                         <TextBox Text="{Binding ClosedFeedbackAddress}" PlaceholderText="напр. 10017" />
 
-                        <TextBlock Text="Допустимое рассогласование (%)" Foreground="#AAAAAA" FontSize="11" Margin="0,4,0,0" />
+                        <TextBlock Text="Допустимое рассогласование (%)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" Margin="0,4,0,0" />
                         <NumericUpDown Value="{Binding Tolerance}" Minimum="0" Maximum="100" FormatString="0.0 '%'" />
 
                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                            <TextBlock Grid.Column="0" Text="Тэг режима управления (Ручной / Авто)" Foreground="#AAAAAA" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="Тэг режима управления (Ручной / Авто)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Content="🏷️ Выбрать..." Command="{Binding BrowseModeTagCommand}"
-                                    Background="#0E639C" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
+                                    Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="4" Padding="6,2" FontSize="11" FontWeight="SemiBold"
                                     ToolTip.Tip="Выбрать тег режима управления (ручной/авто) из базы" />
                         </Grid>
                         <ComboBox ItemsSource="{Binding AvailableConnections}" 
@@ -572,14 +586,14 @@
                                   PlaceholderText="Как у основного или выберите..." />
                         <TextBox Text="{Binding ModeAddress}" PlaceholderText="напр. 40003 или valve/mode" />
 
-                        <TextBlock Text="Размеры диалогового окна управления" Foreground="#00AAFF" FontSize="12" FontWeight="SemiBold" Margin="0,4,0,0" />
+                        <TextBlock Text="Размеры диалогового окна управления" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,4,0,0" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Ширина (px)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Ширина (px)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ControlWindowWidth}" Minimum="200" Maximum="800" FormatString="0 px" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Высота (px)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Высота (px)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ControlWindowHeight}" Minimum="200" Maximum="600" FormatString="0 px" />
                             </StackPanel>
                         </Grid>
@@ -587,18 +601,18 @@
                 </Border>
 
                 <!-- Pump Production & VFD Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowPumpSettings}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="Настройки насоса и ПЧ (VFD)" Foreground="#38BDF8" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки насоса и ПЧ (VFD)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
 
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Режим управления насосом" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Режим управления насосом" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding AvailablePumpControlModes}" SelectedItem="{Binding SelectedPumpControlMode}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4">
-                                <TextBlock Text="Поворот патрубка (град)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Поворот патрубка (град)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding SelectedRotation}" Minimum="0" Maximum="270" Increment="90" FormatString="0°" />
                             </StackPanel>
                         </Grid>
@@ -606,14 +620,14 @@
                         <!-- ModeSource & FeedbackSource -->
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Тег режима Ручной/Авто (ModeSource)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Тег режима Ручной/Авто (ModeSource)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBox Grid.Column="0" Text="{Binding ModeAddress}" PlaceholderText="Адрес..." />
                                     <Button Grid.Column="1" Command="{Binding BrowseModeTagCommand}" Content="🏷️" Margin="4,0,0,0" />
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4" IsVisible="{Binding IsPumpFeedbackMode}">
-                                <TextBlock Text="Тег обратной связи (FeedbackSource)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Тег обратной связи (FeedbackSource)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBox Grid.Column="0" Text="{Binding FeedbackAddress}" PlaceholderText="Адрес ОС..." />
                                     <Button Grid.Column="1" Command="{Binding BrowseFeedbackTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег обратной связи из базы" />
@@ -623,19 +637,19 @@
 
                         <!-- Combined VFD Tags & Bounds -->
                         <StackPanel Spacing="8" IsVisible="{Binding IsPumpVfdMode}">
-                            <Separator Background="#3E3E42" />
-                            <TextBlock Text="Каналы преобразователя частоты (ПЧ)" Foreground="#9CDCFE" FontSize="12" FontWeight="SemiBold" />
+                            <Separator Background="{DynamicResource ThemeSeparatorBrush}" />
+                            <TextBlock Text="Каналы преобразователя частоты (ПЧ)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
 
                             <Grid ColumnDefinitions="*,10,*">
                                 <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="Уставка частоты (SetpointSource)" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="Уставка частоты (SetpointSource)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBox Grid.Column="0" Text="{Binding PumpSetpointAddress}" PlaceholderText="Адрес уставки..." />
                                         <Button Grid.Column="1" Command="{Binding BrowsePumpSetpointTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег уставки частоты из базы" />
                                     </Grid>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="4">
-                                    <TextBlock Text="ОС частоты (FrequencyFeedback)" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="ОС частоты (FrequencyFeedback)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBox Grid.Column="0" Text="{Binding PumpFreqFeedbackAddress}" PlaceholderText="Адрес частоты..." />
                                         <Button Grid.Column="1" Command="{Binding BrowsePumpFreqFeedbackTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег обратной связи частоты из базы" />
@@ -645,14 +659,14 @@
 
                             <Grid ColumnDefinitions="*,10,*">
                                 <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="ОС тока (CurrentFeedback)" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="ОС тока (CurrentFeedback)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBox Grid.Column="0" Text="{Binding PumpCurrentFeedbackAddress}" PlaceholderText="Адрес тока..." />
                                         <Button Grid.Column="1" Command="{Binding BrowsePumpCurrentFeedbackTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег обратной связи тока из базы" />
                                     </Grid>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="4">
-                                    <TextBlock Text="Слово состояния (StatusWord)" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="Слово состояния (StatusWord)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBox Grid.Column="0" Text="{Binding PumpStatusWordAddress}" PlaceholderText="Адрес StatusWord..." />
                                         <Button Grid.Column="1" Command="{Binding BrowsePumpStatusWordTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег слова состояния из базы" />
@@ -662,23 +676,23 @@
 
                             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                                 <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Text="Ед. измерения" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="Ед. измерения" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <ComboBox ItemsSource="{Binding AvailableFrequencyUnits}" SelectedItem="{Binding PumpFrequencyUnit}" HorizontalAlignment="Stretch" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="4">
-                                    <TextBlock Text="Мин. частота" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="Мин. частота" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <NumericUpDown Value="{Binding PumpMinFrequency}" Minimum="0" Maximum="100" Increment="1" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="4">
-                                    <TextBlock Text="Макс. частота" Foreground="#AAAAAA" FontSize="11" />
+                                    <TextBlock Text="Макс. частота" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                     <NumericUpDown Value="{Binding PumpMaxFrequency}" Minimum="1" Maximum="400" Increment="5" />
                                 </StackPanel>
                             </Grid>
 
                             <!-- StatusWord Bitmask Editor -->
                             <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                                <TextBlock Grid.Column="0" Text="Таблица битов StatusWord" Foreground="#FFD700" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <Button Grid.Column="1" Command="{Binding AddStatusBitMappingCommand}" Content="+ Добавить бит" Padding="8,3" FontSize="11" Background="#007ACC" Foreground="White" />
+                                <TextBlock Grid.Column="0" Text="Таблица битов StatusWord" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Command="{Binding AddStatusBitMappingCommand}" Content="+ Добавить бит" Padding="8,3" FontSize="11" Background="{DynamicResource ThemeAccentBrush}" Foreground="White" />
                             </Grid>
 
                             <ItemsControl ItemsSource="{Binding PumpStatusWordMap}">
@@ -688,7 +702,7 @@
                                             <NumericUpDown Grid.Column="0" Value="{Binding BitIndex}" Minimum="0" Maximum="15" FormatString="0" />
                                             <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="Текст статуса..." />
                                             <ComboBox Grid.Column="2" ItemsSource="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).AvailableStatusSeverities}" SelectedItem="{Binding Severity}" HorizontalAlignment="Stretch" />
-                                            <Button Grid.Column="3" Command="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).RemoveStatusBitMappingCommand}" CommandParameter="{Binding}" Content="🗑" Padding="6,4" Background="#442222" Foreground="#FF6666" />
+                                            <Button Grid.Column="3" Command="{Binding $parent[Window].((vm:WidgetEditorViewModel)DataContext).RemoveStatusBitMappingCommand}" CommandParameter="{Binding}" Content="🗑" Padding="6,4" Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource HmiFaultBrush}" />
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -698,22 +712,22 @@
                 </Border>
 
                 <!-- Reactor Production Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowReactorSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки реактора и мешалки" Foreground="#00AAFF" FontSize="14" FontWeight="SemiBold" />
-                        <CheckBox Content="Отображать рубашку обогрева/охлаждения" IsChecked="{Binding ReactorHasJacket}" Foreground="LightGray" />
+                        <TextBlock Text="Настройки реактора и мешалки" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
+                        <CheckBox Content="Отображать рубашку обогрева/охлаждения" IsChecked="{Binding ReactorHasJacket}" Foreground="{DynamicResource ThemeForegroundBrush}" />
 
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Команда мешалки (AgitatorSource)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Команда мешалки (AgitatorSource)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBox Grid.Column="0" Text="{Binding ReactorAgitatorAddress}" PlaceholderText="Адрес пуска мешалки..." />
                                     <Button Grid.Column="1" Command="{Binding BrowseReactorAgitatorTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег мешалки" />
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4">
-                                <TextBlock Text="ОС мешалки (AgitatorFeedback)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="ОС мешалки (AgitatorFeedback)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBox Grid.Column="0" Text="{Binding ReactorAgitatorFeedbackAddress}" PlaceholderText="Адрес ОС мешалки..." />
                                     <Button Grid.Column="1" Command="{Binding BrowseReactorAgitatorFeedbackTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег ОС мешалки" />
@@ -723,14 +737,14 @@
 
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Температура (TempSource)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Температура (TempSource)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBox Grid.Column="0" Text="{Binding ReactorTempAddress}" PlaceholderText="Адрес температуры..." />
                                     <Button Grid.Column="1" Command="{Binding BrowseReactorTempTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег температуры" />
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4">
-                                <TextBlock Text="Уставка температуры (TempSetpoint)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Уставка температуры (TempSetpoint)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBox Grid.Column="0" Text="{Binding ReactorTempSetpointAddress}" PlaceholderText="Адрес уставки..." />
                                     <Button Grid.Column="1" Command="{Binding BrowseReactorTempSetpointTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег уставки" />
@@ -739,7 +753,7 @@
                         </Grid>
 
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Режим Ручной/Авто (ModeSource)" Foreground="#AAAAAA" FontSize="11" />
+                            <TextBlock Text="Режим Ручной/Авто (ModeSource)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBox Grid.Column="0" Text="{Binding ModeAddress}" PlaceholderText="Адрес режима (0=Ручн, 1=Авто)..." />
                                 <Button Grid.Column="1" Command="{Binding BrowseModeTagCommand}" Content="🏷️" Margin="4,0,0,0" ToolTip.Tip="Выбрать тег режима" />
@@ -748,26 +762,26 @@
 
                         <Grid ColumnDefinitions="*,8,*,8,*">
                             <StackPanel Grid.Column="0" Spacing="2">
-                                <TextBlock Text="Мин. T (°C)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Мин. T (°C)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ReactorMinTemp}" Minimum="-100" Maximum="1000" Increment="5" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="2">
-                                <TextBlock Text="Макс. T (°C)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Макс. T (°C)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ReactorMaxTemp}" Minimum="-100" Maximum="1000" Increment="5" />
                             </StackPanel>
                             <StackPanel Grid.Column="4" Spacing="2">
-                                <TextBlock Text="Авария T (°C)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Авария T (°C)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ReactorHighTempAlarm}" Minimum="-100" Maximum="1000" Increment="5" />
                             </StackPanel>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="2">
-                                <TextBlock Text="Верхний уровень аварии" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Верхний уровень аварии" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ReactorHighLevelAlarm}" Minimum="0" Maximum="10000" Increment="5" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="2">
-                                <TextBlock Text="Нижний уровень аварии" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Нижний уровень аварии" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ReactorLowLevelAlarm}" Minimum="0" Maximum="10000" Increment="5" />
                             </StackPanel>
                         </Grid>
@@ -775,59 +789,59 @@
                 </Border>
 
                 <!-- Tank Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowTankSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки ёмкости (Tank)" Foreground="#00AAFF" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки ёмкости (Tank)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Форма корпуса" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Форма корпуса" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding AvailableTankVesselStyles}" SelectedItem="{Binding TankVesselStyle}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,4">
-                                <CheckBox Content="Маркеры уставок Hi/Lo" IsChecked="{Binding TankShowAlarmMarkers}" Foreground="LightGray" />
-                                <CheckBox Content="Показывать значение" IsChecked="{Binding TankShowValue}" Foreground="LightGray" Margin="0,6,0,0" />
+                                <CheckBox Content="Маркеры уставок Hi/Lo" IsChecked="{Binding TankShowAlarmMarkers}" Foreground="{DynamicResource ThemeForegroundBrush}" />
+                                <CheckBox Content="Показывать значение" IsChecked="{Binding TankShowValue}" Foreground="{DynamicResource ThemeForegroundBrush}" Margin="0,6,0,0" />
                             </StackPanel>
                         </Grid>
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="2">
-                                <TextBlock Text="Верхняя уставка (AlarmHigh)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Верхняя уставка (AlarmHigh)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding TankAlarmHigh}" Minimum="-10000" Maximum="100000" Increment="5" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="2">
-                                <TextBlock Text="Нижняя уставка (AlarmLow)" Foreground="#AAAAAA" FontSize="11" />
-                                <NumericUpDown Value="{Binding TankAlarmLow}" Minimum="-10000" Maximum="100000" Increment="5" />
+                                <TextBlock Text="Нижняя уставка (AlarmLow)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
+                                <NumericUpDown x:Name="TankLowInput" Value="{Binding TankAlarmLow}" Minimum="-10000" Maximum="100000" Increment="5" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- LevelSensor Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowLevelSensorSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Настройки датчика уровня (LT)" Foreground="#00AAFF" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Настройки датчика уровня (LT)" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,8,*,8,*">
                             <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Тип датчика" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Тип датчика" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding AvailableLevelSensorTypes}" SelectedItem="{Binding LevelSensorType}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="4">
-                                <TextBlock Text="Позиция (TagNumber)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Позиция (TagNumber)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <TextBox Text="{Binding LevelTagNumber}" PlaceholderText="LT-101" />
                             </StackPanel>
                             <StackPanel Grid.Column="4" Spacing="4">
-                                <TextBlock Text="Ед. изм." Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Ед. изм." Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <TextBox Text="{Binding LevelUnit}" PlaceholderText="%" />
                             </StackPanel>
                         </Grid>
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0" Spacing="2">
-                                <TextBlock Text="Верхний порог (AlarmHigh)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Верхний порог (AlarmHigh)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding LevelAlarmHigh}" Minimum="-10000" Maximum="100000" Increment="5" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Spacing="2">
-                                <TextBlock Text="Нижний порог (AlarmLow)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Нижний порог (AlarmLow)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding LevelAlarmLow}" Minimum="-10000" Maximum="100000" Increment="5" />
                             </StackPanel>
                         </Grid>
@@ -835,17 +849,17 @@
                 </Border>
 
                 <!-- Industrial Color Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowIndustrialSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Цветовое кодирование мнемосхемы" Foreground="#FFD700" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Цветовое кодирование мнемосхемы" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Цвет «Активно / Открыто / Поток»" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет «Активно / Открыто / Поток»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding ActiveColor}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Цвет «Неактивно / Закрыто / Стоп»" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Цвет «Неактивно / Закрыто / Стоп»" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <scada:ColorPickerBox SelectedColorHex="{Binding InactiveColor}" />
                             </StackPanel>
                         </Grid>
@@ -853,17 +867,17 @@
                 </Border>
 
                 <!-- Container Settings -->
-                <Border Background="#2D2D30" CornerRadius="6" Padding="12" Margin="0,4"
+                <Border Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="12" Margin="0,4"
                         IsVisible="{Binding ShowContainerSettings}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Параметры контейнера подэкрана" Foreground="#00AAFF" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="Параметры контейнера подэкрана" Foreground="{DynamicResource ThemeTextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,10,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Размер сетки контейнера (px)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Размер сетки контейнера (px)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ContainerCellSize}" Minimum="10" Maximum="500" Increment="5" FormatString="0 px" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Масштаб контейнера (%)" Foreground="#AAAAAA" FontSize="11" />
+                                <TextBlock Text="Масштаб контейнера (%)" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="11" />
                                 <NumericUpDown Value="{Binding ContainerZoomPercent}" Minimum="20" Maximum="300" Increment="5" FormatString="0 '%'" />
                             </StackPanel>
                         </Grid>
@@ -874,23 +888,24 @@
         </ScrollViewer>
 
         <!-- Fixed bottom button bar -->
-        <Border Grid.Row="1" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="20,14">
+        <Border x:Name="PropertyActions" Grid.Row="1" Background="{DynamicResource ThemeToolbarBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="0,1,0,0" Padding="20,14">
             <Grid ColumnDefinitions="*,12,*">
                 <Button Grid.Column="0" 
                         Content="❌  Отмена" 
                         IsCancel="True"
                         Command="{Binding CancelCommand}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Background="#3E3E42" Foreground="White" CornerRadius="6" 
+                        Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" CornerRadius="6"
                         Padding="12,10" FontSize="14" />
                 <Button Grid.Column="2" 
                         Content="💾  Применить" 
                         Command="{Binding SaveCommand}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Background="#007ACC" Foreground="White" CornerRadius="6" 
+                        Background="{DynamicResource ThemeAccentBrush}" Foreground="White" CornerRadius="6"
                         Padding="12,10" FontSize="14" FontWeight="SemiBold" />
             </Grid>
         </Border>
 
-    </Grid>
+        </Grid>
+    </LayoutTransformControl>
 </Window>
