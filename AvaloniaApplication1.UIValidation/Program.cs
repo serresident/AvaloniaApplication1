@@ -264,7 +264,7 @@ public static partial class Program
                 }
                 window = new Window { Width = 720, Height = 320, Content = new DashboardView { DataContext = editor } };
             }
-            else if (targetView is "DrawingStudio" or "DrawingStudioLight" or "DrawingDynamics")
+            else if (targetView is "DrawingStudio" or "DrawingLibrary" or "DrawingStudioLight" or "DrawingDynamics")
             {
                 var scene = new HmiConfiguration();
                 scene.Dashboard.CellSize = 32;
@@ -684,6 +684,14 @@ public static partial class Program
                     throw new Exception($"Kolonna startup mismatch: mimic={mainVm.IsMimicActive}, window={window.Width}x{window.Height}");
             }
 
+            if (targetView == "DrawingLibrary")
+            {
+                var library = window.GetVisualDescendants().OfType<DrawingStudioView>().First();
+                library.FindControl<Expander>("LibraryPanel")!.IsExpanded = true;
+                TestSvg((DrawingStudio)library.DataContext!);
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick(3);
+            }
             if (targetView.Contains("FitMap"))
             {
                 var screen = mainVm.Dashboard!;
@@ -750,6 +758,7 @@ public static partial class Program
                     throw new Exception("Zoom anchor changed");
                 TestLayers(sp);
                 TestBatch(sp);
+                TestSvg(null);
                 if (targetView.StartsWith("MainWindowDesign") && mainVm.Dashboard is { } screen)
                 {
                     var menu = window.GetVisualDescendants().OfType<Menu>().First();
@@ -782,7 +791,7 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (55/55) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (56/56) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

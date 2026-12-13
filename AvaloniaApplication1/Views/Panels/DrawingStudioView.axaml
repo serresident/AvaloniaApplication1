@@ -61,13 +61,38 @@
             <Button Classes="tool" Content="Ломаная" Command="{Binding ChooseCommand}" CommandParameter="Polyline"/>
             <Button Classes="tool" Content="Многоугольник" Command="{Binding ChooseCommand}" CommandParameter="Polygon"/>
           </UniformGrid>
-          <Expander Header="Библиотека проекта" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+          <Expander x:Name="LibraryPanel" Header="Библиотека проекта" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="6">
               <TextBlock Text="Выделите фигуры на холсте и задайте имя символа." TextWrapping="Wrap"/>
               <TextBox Text="{Binding SymbolName, Mode=TwoWay}" PlaceholderText="Имя символа"/>
               <Button Content="Сохранить выделение" Command="{Binding StoreSymbolCommand}"/>
-              <ComboBox ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-              <Button Content="Вставить копию" Command="{Binding InsertSymbolCommand}"/>
+              <Button Content="Импорт SVG…" Click="ImportSvg"/>
+              <ItemsControl ItemsSource="{Binding SymbolCards}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SymbolCard">
+                    <Button Command="{Binding $parent[UserControl].((vm:DrawingStudio)DataContext).PlaceSymbolCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <canvas:GraphicSurface Width="42" Height="42" Layers="{Binding Layers}" ClipToBounds="True"/>
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="165"/>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="Виджеты" Classes="section"/>
+              <ItemsControl ItemsSource="{Binding WidgetCards}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WidgetCard">
+                    <Button Classes="tool" Command="{Binding $parent[UserControl].((vm:DrawingStudio)DataContext).InsertWidgetCommand}" CommandParameter="{Binding}">
+                      <StackPanel Spacing="4">
+                        <Viewbox Height="22" Width="26"><Path Data="{Binding Icon}" Fill="{DynamicResource ThemeInfoBrush}"/></Viewbox>
+                        <TextBlock Text="{Binding Title}" FontSize="11" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </StackPanel>
           </Expander>
           <StackPanel IsVisible="{Binding HasDraft}">

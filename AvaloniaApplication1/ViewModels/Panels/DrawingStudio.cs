@@ -282,6 +282,7 @@ public sealed partial class DrawingStudio : ObservableObject
         }
         _project.Symbols.Add(symbol);
         OnPropertyChanged(nameof(Symbols));
+        OnPropertyChanged(nameof(SymbolCards));
         SelectedSymbol = name;
         Status = "Символ добавлен в проект. Сохраните проект";
     }
