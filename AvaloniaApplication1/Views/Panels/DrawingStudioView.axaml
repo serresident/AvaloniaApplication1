@@ -2,17 +2,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:AvaloniaApplication1.ViewModels.Panels"
              xmlns:core="clr-namespace:AvaloniaApplication1.ViewModels.Core"
+             xmlns:scada="https://github.com/avaloniaapplication1/controls"
              xmlns:canvas="clr-namespace:AvaloniaApplication1.Views.Canvas"
              x:Class="AvaloniaApplication1.Views.Panels.DrawingStudioView"
              x:DataType="vm:DrawingStudio" x:CompileBindings="True">
-  <UserControl.Resources>
-    <DataTemplate x:Key="PropertyRow" x:DataType="core:InspectorField">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="{x:Type core:ColorInspectorField}" x:DataType="core:ColorInspectorField">
+      <Grid x:Name="ColorRow" ColumnDefinitions="100,*" Margin="0,2">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+        <scada:ColorPickerBox Grid.Column="1"
+            SelectedColorHex="{Binding #ColorRow.((core:ColorInspectorField)DataContext).Value, Mode=TwoWay}"/>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type core:InspectorField}" x:DataType="core:InspectorField">
       <Grid ColumnDefinitions="100,*" Margin="0,2">
         <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
         <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" MinHeight="28" Padding="7,4"/>
       </Grid>
     </DataTemplate>
-  </UserControl.Resources>
+  </UserControl.DataTemplates>
   <UserControl.Styles>
     <Style Selector="TextBlock.section">
       <Setter Property="FontWeight" Value="SemiBold"/>
@@ -56,12 +64,12 @@
           </Expander>
           <StackPanel IsVisible="{Binding HasDraft}">
             <TextBlock Text="Объект · сетка" Classes="section"/>
-            <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource PropertyRow}"/>
+            <ItemsControl ItemsSource="{Binding Fields}"/>
           </StackPanel>
           <StackPanel IsVisible="{Binding HasLayers}" Spacing="5">
             <TextBlock Text="Слой" Classes="section"/>
             <ComboBox ItemsSource="{Binding Layers}" SelectedIndex="{Binding LayerIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-            <ItemsControl ItemsSource="{Binding PartFields}" ItemTemplate="{StaticResource PropertyRow}"/>
+            <ItemsControl ItemsSource="{Binding PartFields}"/>
             <TextBlock Text="Динамика слоя" Classes="section"/>
             <ComboBox ItemsSource="{Binding Actions}" SelectedIndex="{Binding ActionIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
             <AutoCompleteBox ItemsSource="{Binding Tags}" Text="{Binding Tag, Mode=TwoWay}" PlaceholderText="Идентификатор тега"/>

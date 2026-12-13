@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaApplication1.Controls.Common;
 using AvaloniaApplication1.Models;
 using AvaloniaApplication1.Models.Config;
 using AvaloniaApplication1.Services;
@@ -109,7 +110,24 @@ public static partial class Program
             var copy = (GraphicViewModel)vm.Widgets.Last();
             if (copy.Layers.Count != 2 || copy.Id == project.Symbols[0].Id) throw new Exception("Insert failed.");
             studio.LayerIndex = 1;
-            studio.PartFields.Single(f => f.Label == "Заливка").Value = "#ABCDEF";
+            window.UpdateLayout();
+            var fill = studio.PartFields.Single(f => f.Label == "Заливка");
+            var picker = window.GetVisualDescendants().OfType<ColorPickerBox>()
+                .Single(p => ReferenceEquals(p.Parent?.DataContext, fill));
+            fill.Value = "#123456";
+            if (picker.SelectedColorHex != fill.Value) throw new Exception("Не обновилась палитра слоя");
+            var anchor = picker.FindControl<Button>("SwatchButton")!;
+            var palette = (Flyout)anchor.Flyout!;
+            palette.ShowAt(anchor);
+            Dispatcher.UIThread.RunJobs();
+            var swatch = ((Control)palette.Content!).GetVisualDescendants().OfType<Button>()
+                .First(b => b.Tag is string);
+            swatch.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            palette.Hide();
+            if (fill.Value != (string)swatch.Tag!) throw new Exception("Не выбран образец палитры");
+            var hex = picker.GetVisualDescendants().OfType<TextBox>().Single();
+            hex.SetCurrentValue(TextBox.TextProperty, "#ABCDEF");
+            if (fill.Value != "#ABCDEF") throw new Exception("Не обновилась заливка слоя");
             studio.Apply();
             if (copy.Layers[1].Part.Fill != "#ABCDEF" || project.Symbols[0].Parts[1].Fill == "#ABCDEF")
                 throw new Exception("Instance properties leaked into the library.");

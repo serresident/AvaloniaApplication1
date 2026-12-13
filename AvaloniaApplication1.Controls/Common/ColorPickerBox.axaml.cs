@@ -112,6 +112,16 @@ namespace AvaloniaApplication1.Controls.Common
         private bool _busy;
 
         // ══════════════════ Constructor ══════════════════
+        static ColorPickerBox()
+        {
+            // React to external SelectedColorHex changes (VM → control)
+            SelectedColorHexProperty.Changed.AddClassHandler<ColorPickerBox>((x, e) =>
+            {
+                if (!x._busy && e.NewValue is string hex)
+                    x.SyncFromHex(hex);
+            });
+        }
+
         public ColorPickerBox()
         {
             DataContext = this;          // <── must come before Load!
@@ -120,13 +130,6 @@ namespace AvaloniaApplication1.Controls.Common
             // Populate swatches imperatively
             if (this.FindControl<ItemsControl>("SwatchesItemsControl") is { } ic)
                 ic.ItemsSource = Swatches;
-
-            // React to external SelectedColorHex changes (VM → control)
-            SelectedColorHexProperty.Changed.AddClassHandler<ColorPickerBox>((x, e) =>
-            {
-                if (!x._busy && e.NewValue is string hex)
-                    x.SyncFromHex(hex);
-            });
 
             SyncFromHex(SelectedColorHex);
         }
@@ -137,7 +140,11 @@ namespace AvaloniaApplication1.Controls.Common
 
         private void SyncFromHex(string? hex)
         {
-            if (!TryParseHex(hex, out var c)) return;
+            if (!TryParseHex(hex, out var c))
+            {
+                SelectedBrush = new SolidColorBrush(Colors.Transparent);
+                return;
+            }
             _busy = true;
             try
             {
@@ -160,7 +167,7 @@ namespace AvaloniaApplication1.Controls.Common
                 var color = Color.FromRgb(r, g, b);
                 SelectedBrush = new SolidColorBrush(color);
                 var hex = $"#{r:X2}{g:X2}{b:X2}";
-                SetValue(SelectedColorHexProperty, hex);   // propagate to VM
+                SetCurrentValue(SelectedColorHexProperty, hex);   // propagate to VM
                 Notify(nameof(SelectedColorHex));
                 var (h, _, _) = RgbToHsv(r, g, b);
                 _hue = Math.Round(h); Notify(nameof(Hue)); Notify(nameof(HueText));
@@ -183,7 +190,7 @@ namespace AvaloniaApplication1.Controls.Common
                 var color = Color.FromRgb(r, g, b);
                 SelectedBrush = new SolidColorBrush(color);
                 var hex = $"#{r:X2}{g:X2}{b:X2}";
-                SetValue(SelectedColorHexProperty, hex);
+                SetCurrentValue(SelectedColorHexProperty, hex);
                 Notify(nameof(SelectedColorHex));
             }
             finally { _busy = false; }
@@ -197,7 +204,7 @@ namespace AvaloniaApplication1.Controls.Common
         {
             if (sender is Button { Tag: string hex })
             {
-                SetValue(SelectedColorHexProperty, hex);
+                SetCurrentValue(SelectedColorHexProperty, hex);
                 SyncFromHex(hex);
                 Notify(nameof(SelectedColorHex));
             }
@@ -220,7 +227,7 @@ namespace AvaloniaApplication1.Controls.Common
                 if (TryParseHex(hex, out _))
                 {
                     if (!hex.StartsWith('#')) hex = '#' + hex;
-                    SetValue(SelectedColorHexProperty, hex);
+                    SetCurrentValue(SelectedColorHexProperty, hex);
                     SyncFromHex(hex);
                     Notify(nameof(SelectedColorHex));
                 }

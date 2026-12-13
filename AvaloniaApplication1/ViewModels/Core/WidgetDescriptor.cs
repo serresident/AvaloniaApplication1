@@ -8,7 +8,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AvaloniaApplication1.ViewModels.Core;
 
-public sealed partial class InspectorField(string label, string initial, Action<string> write) : ObservableObject
+public sealed class ColorInspectorField(string label, string initial, Action<string> write)
+    : InspectorField(label, initial, write) { }
+
+public partial class InspectorField(string label, string initial, Action<string> write) : ObservableObject
 {
     public string Label { get; } = label;
     [ObservableProperty] private string _value = initial;
@@ -32,7 +35,7 @@ public sealed record WidgetDescriptor(Type ConfigType, string Key,
     private static string ColorValue(string raw) =>
         Color.TryParse(raw, out _) ? raw : throw new FormatException("Введите цвет #RRGGBB");
 
-    private static InspectorField OptionalColor(string label, string value, Action<string> set) =>
+    private static ColorInspectorField OptionalColor(string label, string value, Action<string> set) =>
         new(label, value, raw => set(raw.Length == 0 ? "" : ColorValue(raw)));
 
     private static InspectorField Angle(int value, Action<int> set) =>
@@ -93,10 +96,10 @@ public sealed record WidgetDescriptor(Type ConfigType, string Key,
         if (part.Kind == GraphicKind.Text)
             yield return new("Текст", part.Text, s => part.Text = s);
         if (part.Kind is not (GraphicKind.Line or GraphicKind.Polyline))
-            yield return new("Заливка", part.Fill, s => part.Fill = ColorValue(s));
+            yield return new ColorInspectorField("Заливка", part.Fill, s => part.Fill = ColorValue(s));
         if (part.Kind != GraphicKind.Text)
         {
-            yield return new("Контур", part.Stroke, s => part.Stroke = ColorValue(s));
+            yield return new ColorInspectorField("Контур", part.Stroke, s => part.Stroke = ColorValue(s));
             yield return new("Толщина", part.Thickness.ToString(), s => part.Thickness = Number(s, 0, 40));
         }
         if (part.Points.Count > 0)
@@ -119,6 +122,6 @@ public sealed record WidgetDescriptor(Type ConfigType, string Key,
         yield return new("От", part.Minimum.ToString(), s => part.Minimum = Number(s,-1e12,1e12));
         yield return new("До", part.Maximum.ToString(), s => part.Maximum = Number(s,-1e12,1e12));
         yield return new("Ход / угол", part.Amplitude.ToString(), s => part.Amplitude = Number(s,-3600,3600));
-        yield return new("Цвет ВКЛ", part.ActiveFill, s => part.ActiveFill = ColorValue(s));
+        yield return new ColorInspectorField("Цвет ВКЛ", part.ActiveFill, s => part.ActiveFill = ColorValue(s));
     }
 }
