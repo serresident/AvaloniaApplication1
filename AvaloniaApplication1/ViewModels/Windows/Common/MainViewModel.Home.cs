@@ -39,6 +39,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task OpenRecentAsync()
     {
+        if (!Permit("OpenRecentAsync",AvaloniaApplication1.Services.UserRole.Administrator)) return;
         var path = RecentPath;
         if (path == null || _catalog?.Exists(path) != true)
             path = await _dialogService.ShowOpenProjectDialogAsync();
@@ -55,6 +56,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task NewFromTemplateAsync()
     {
+        if (!Permit("NewFromTemplateAsync",AvaloniaApplication1.Services.UserRole.Administrator)) return;
         if (string.IsNullOrWhiteSpace(NewName) || !await CanLeaveProjectAsync()) return;
         var path = await _dialogService.ShowSaveProjectAsDialogAsync("project.json");
         if (string.IsNullOrWhiteSpace(path)) return;

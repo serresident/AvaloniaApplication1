@@ -108,7 +108,7 @@ public partial class MainViewModel
 
     private async Task<bool> SaveProjectAsync(bool choosePath)
     {
-        if (_currentConfig == null || _saving) return false;
+        if (!Permit("Сохранение проекта") || _currentConfig == null || _saving) return false;
         _saving = true;
         try
         {
@@ -132,6 +132,7 @@ public partial class MainViewModel
                 CurrentProjectName = Path.GetFileName(path);
                 await RememberProjectAsync();
             }
+            _user?.Record("Конфигурация сохранена",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data)));
             MarkSaved(data);
             if (!HasChanges) await UpdateDraftAsync(original, null);
             ShowToast(HasChanges ? "Есть новые несохранённые изменения" : $"Проект сохранён • {CurrentProjectName}");

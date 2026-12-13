@@ -43,13 +43,15 @@ namespace AvaloniaApplication1.Services
         private CancellationTokenSource? _cts;
         private CompositeDisposable _disposables = new();
 
+        private readonly UserSession? _user;
         public DataCoreService(
             IConfigurationService configService, 
             IProtocolDriverFactory driverFactory,
             ITagManagerService? tagManager = null,
             IAlarmNotificationService? alarmService = null,
-            IApplicationLogger? logger = null)
+            IApplicationLogger? logger = null, UserSession? user = null)
         {
+            _user = user;
             _configService = configService;
             _driverFactory = driverFactory;
             _logger = logger;
@@ -171,6 +173,7 @@ namespace AvaloniaApplication1.Services
 
         public void WriteCommand(string connId, string address, object value)
         {
+            if (_user?.Rights.Write==false) { _user.Record("Запись","Отказ"); return; }
             if (_drivers.TryGetValue(connId, out var driver))
             {
                 ExecuteDriverWriteAsync(driver, connId, address, value)
@@ -187,6 +190,7 @@ namespace AvaloniaApplication1.Services
 
         public Task<WriteOutcome> WriteCheckedAsync(string connId, string address, object value)
         {
+            if (_user?.Rights.Write==false) { _user.Record("Запись","Отказ"); return Task.FromResult(WriteOutcome.Rejected); }
             var drivers = SimulationDrivers ?? _drivers;
             if (!drivers.TryGetValue(connId, out var driver) || !driver.IsConnected)
                 return Task.FromResult(WriteOutcome.Offline);

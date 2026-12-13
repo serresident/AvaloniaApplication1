@@ -122,7 +122,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             IHmiClipboardService? hmiClipboardService = null,
             IThemeService? themeService = null,
             IApplicationLogger? logger = null,
-            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null, ProjectCatalog? catalog = null)
+            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null, ProjectCatalog? catalog = null, UserSession? user = null)
         {
             _configurationService = configurationService;
             _dataCoreService = dataCoreService;
@@ -135,6 +135,8 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _alarms = alarms;
             _recovery = recovery;
             _catalog = catalog;
+            _user=user;
+            if (user!=null) OperatorName=user.User;
             ProjectContext = projectContext;
 
             if (_themeService != null)
@@ -262,6 +264,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task ToggleDesignModeAsync()
         {
+            if (!Permit("ToggleDesignModeAsync")) return;
             try
             {
                 if (!ProjectContext.IsDesignMode)
@@ -324,6 +327,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task OpenSettingsAsync()
         {
+            if (!Permit("OpenSettingsAsync",UserRole.Administrator)) return;
             if (_currentConfig == null) return;
             await _dialogService.ShowSettingsAsync(_currentConfig, _configurationService);
             SetDensity(_currentConfig.Project.InterfaceDensity);
@@ -337,6 +341,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task LoadDemoProjectAsync()
         {
+            if (!Permit("LoadDemoProjectAsync")) return;
             var demoPath = Path.Combine(AppContext.BaseDirectory, "config_scada_demo.json");
             if (!File.Exists(demoPath))
             {
@@ -363,6 +368,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task ToggleSimulationAsync()
         {
+            if (!Permit("ToggleSimulationAsync")) return;
             if (IsSimulationRunning)
             {
                 await _simulationService.StopSimulationAsync();
@@ -378,6 +384,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private void ResetSimulation()
         {
+            if (!Permit("ResetSimulation")) return;
             _simulationService.ResetSimulation();
         }
 
@@ -391,6 +398,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private void ShowMimic()
         {
+            if (!Permit("ShowMimic",UserRole.Operator,_user?.Rights.Mimic!=false)) return;
             IsMimicActive = true;
             Dashboard = _mimicDashboard;
         }
@@ -398,6 +406,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task OpenProjectAsync()
         {
+            if (!Permit("OpenProjectAsync")) return;
             var filePath = await _dialogService.ShowOpenProjectDialogAsync();
             if (string.IsNullOrWhiteSpace(filePath) || !await CanLeaveProjectAsync()) return;
 
@@ -426,6 +435,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task OpenConnectionManagerAsync()
         {
+            if (!Permit("OpenConnectionManagerAsync",UserRole.Administrator)) return;
             if (_currentConfig == null) return;
             await _dialogService.ShowConnectionManagerAsync(_currentConfig);
         }
@@ -433,6 +443,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         [RelayCommand]
         private async Task OpenTagManagerAsync()
         {
+            if (!Permit("OpenTagManagerAsync")) return;
             if (_currentConfig == null) return;
             var before = Snapshot();
             await _dialogService.ShowTagManagerAsync(_currentConfig);
@@ -446,6 +457,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         public ChildWindowViewModel? OpenChildWindow(string title, object content)
         {
             if (content == null) return null;
+            if (content is DashboardConfig && !Permit("Дочерний экран",UserRole.Operator,_user?.Rights.ChildScreens!=false)) return null;
             _logger?.Information("MainViewModel", $"OpenChildWindow: title={title}, hasConfig={_currentConfig != null}, content={content.GetType().Name}");
             if (_currentConfig == null) return null;
 
@@ -505,7 +517,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         public async Task LoadConfigAsync(string? filePath = null)
         {
-            if (await CanLeaveProjectAsync()) await LoadCoreAsync(filePath);
+            if ((filePath==null || Permit("Открытие проекта")) && await CanLeaveProjectAsync()) await LoadCoreAsync(filePath);
         }
 
         private async Task LoadCoreAsync(string? filePath)
@@ -581,7 +593,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             SetDensity(project.IsCompactMode ? "Compact" : project.InterfaceDensity);
             WindowWidth = project.WindowWidth > 0 ? project.WindowWidth : 1400;
             WindowHeight = project.WindowHeight > 0 ? project.WindowHeight : 900;
-            IsMimicActive = string.Equals(project.StartupView, "Mimic", StringComparison.OrdinalIgnoreCase);
+            IsMimicActive = _user?.Rights.Mimic!=false && string.Equals(project.StartupView, "Mimic", StringComparison.OrdinalIgnoreCase);
 
             // Start background polling for Modbus/MQTT drivers
             _dataCoreService.StartAsync().FireAndForget(_logger, context: "MainViewModel.LoadConfig");

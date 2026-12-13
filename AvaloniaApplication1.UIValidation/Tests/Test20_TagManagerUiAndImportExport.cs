@@ -81,6 +81,18 @@ public static partial class Program
                     throw new Exception("Accepted truncated archive");
                 }
                 catch (InvalidDataException) { }
+                var roleFolder = Directory.CreateTempSubdirectory("hmi-roles");
+                var policy = Path.Combine(roleFolder.FullName,"users.json");
+                var audit = Path.Combine(roleFolder.FullName,"audit.jsonl");
+                File.WriteAllText(policy, """{"engineer":{"Role":"Engineer","Write":true}}""");
+                var engineer = new UserSession("engineer",policy,audit);
+                var visitor = new UserSession("visitor",policy,audit);
+                if (!engineer.Allows(UserRole.Engineer) || engineer.Allows(UserRole.Administrator) ||
+                    visitor.Allows(UserRole.Engineer) || visitor.Rights.Write || visitor.Rights.Mimic ||
+                    visitor.Recent().Length!=2) throw new Exception("Role policy");
+                File.Delete(policy);
+                File.Delete(audit);
+                roleFolder.Delete();
                 // 20.1 TagDefinition Scaling Y = A * X + B
                 var scaledDef = new TagDefinition
                 {

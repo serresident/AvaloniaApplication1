@@ -24,7 +24,7 @@ public partial class MainViewModel
                   w.Source?.ConnId == connection && w.Source.Address == address);
             if (target == null) continue;
             if (screen == _mainDashboard) ShowDashboard();
-            else if (screen == _mimicDashboard) ShowMimic();
+            else if (screen == _mimicDashboard) { if (_user?.Rights.Mimic==false) return null; ShowMimic(); }
             else ActiveChildWindows.First(x => x.Content == screen).BringToFrontAction?.Invoke();
             screen.ClearSelection();
             target.IsSelected = true;

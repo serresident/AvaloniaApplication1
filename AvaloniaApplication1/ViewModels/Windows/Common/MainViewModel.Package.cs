@@ -22,6 +22,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task ExportPackageAsync()
     {
+        if (!Permit("ExportPackageAsync",AvaloniaApplication1.Services.UserRole.Administrator)) return;
         if (_currentConfig == null) return;
         var path = await _dialogService.ShowSaveProjectAsDialogAsync("project.zip");
         if (string.IsNullOrWhiteSpace(path)) return;
@@ -32,6 +33,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task ComparePackageAsync()
     {
+        if (!Permit("ComparePackageAsync",AvaloniaApplication1.Services.UserRole.Administrator)) return;
         _pendingPackage=null;
         Comparison="";
         var path = await _dialogService.ShowOpenProjectDialogAsync();
@@ -48,6 +50,7 @@ public partial class MainViewModel
     [RelayCommand]
     private async Task ImportPackageAsync()
     {
+        if (!Permit("ImportPackageAsync",AvaloniaApplication1.Services.UserRole.Administrator)) return;
         if (_pendingPackage is not {} package) { ShowToast("Сначала выберите пакет"); return; }
         if (!await CanLeaveProjectAsync()) return;
         var path=await _dialogService.ShowSaveProjectAsDialogAsync("import.json");

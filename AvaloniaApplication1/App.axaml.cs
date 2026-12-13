@@ -124,6 +124,10 @@ namespace AvaloniaApplication1
             services.AddSingleton(new ProjectRecovery(System.IO.Path.Combine(
                 System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
                 "AvaloniaApplication1", "Recovery")));
+            services.AddSingleton(new UserSession(System.Environment.UserName,
+                System.IO.Path.Combine(System.AppContext.BaseDirectory,"users.json"),
+                System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+                    "AvaloniaApplication1","audit.jsonl")));
             services.AddSingleton(new ProjectCatalog(System.IO.Path.Combine(
                 System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "AvaloniaApplication1")));
             services.AddSingleton<IConfigurationService, ConfigurationService>();

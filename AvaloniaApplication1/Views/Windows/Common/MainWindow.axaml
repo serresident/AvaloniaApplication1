@@ -107,6 +107,7 @@
             <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
                 <Menu VerticalAlignment="Center" Background="Transparent">
                     <MenuItem Header="_Файл">
+                        <MenuItem Header="Доступ и журнал" Command="{Binding AccessCommand}"/>
                         <MenuItem Header="Команды и справка…" Command="{Binding PaletteCommand}"/>
                         <MenuItem Header="Перенос и сравнение…" Command="{Binding PackageCommand}"/>
                         <MenuItem Header="Стартовая страница" Command="{Binding HomeCommand}"/>
@@ -438,6 +439,23 @@
                             <Button Content="Записать профиль" Click="SaveSlot"/>
                             <Button Content="Загрузить профиль" Click="LoadSlot"/>
                         </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding AccessVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideAccessCommand}"/>
+                    <TextBlock Text="Доступ и журнал" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding SessionDetails}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Учётная запись системы. Для назначения ролей используется users.json рядом с приложением." TextWrapping="Wrap"/>
+                        <ListBox MaxHeight="320" ItemsSource="{Binding AuditRows}" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
