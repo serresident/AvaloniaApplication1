@@ -738,6 +738,7 @@ namespace AvaloniaApplication1.Views.Canvas
                 }
             }
 
+            if (clickedVm is { CanSelect: false }) { e.Handled = true; return; }
             if (clickedChild != null && clickedVm != null)
             {
                 var dashboardVm = GetDashboardViewModel();

@@ -49,6 +49,7 @@
         <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveConfigCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveConfigAsCommand}" />
+        <KeyBinding Gesture="Ctrl+B" Command="{Binding Dashboard.ToggleTreeCommand}"/>
         <KeyBinding Gesture="Ctrl+I" Command="{Binding Dashboard.ToggleInspectorCommand}"/>
         <KeyBinding Gesture="Ctrl+H" Command="{Binding Dashboard.ToggleHistoryPanelCommand}"/>
         <KeyBinding Gesture="Ctrl+0" Command="{Binding Dashboard.ResetZoomCommand}"/>
@@ -116,6 +117,7 @@
                         <MenuItem Header="История" Command="{Binding Dashboard.ToggleHistoryPanelCommand}" InputGesture="Ctrl+H"/>
                     </MenuItem>
                     <MenuItem Header="_Вид">
+                        <MenuItem Header="Дерево объектов" Command="{Binding Dashboard.ToggleTreeCommand}" InputGesture="Ctrl+B"/>
                         <MenuItem Header="Свойства и графика" Command="{Binding Dashboard.ToggleInspectorCommand}" InputGesture="Ctrl+I"/>
                         <MenuItem Header="Инструменты холста" Command="{Binding Dashboard.ToggleCanvasToolsCommand}"/>
                         <MenuItem Header="Масштаб 100%" Command="{Binding Dashboard.ResetZoomCommand}" InputGesture="Ctrl+0"/>
@@ -157,6 +159,7 @@
                     <Button Content="{Binding Dashboard.HistoryStepsBadgeText}" Command="{Binding Dashboard.ToggleHistoryPanelCommand}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1">
+                    <Button Content="Слои" Command="{Binding Dashboard.ToggleTreeCommand}"/>
                     <Button Content="Обзор" Command="{Binding ShowDashboardCommand}" Classes="header-tab" Classes.active="{Binding !IsMimicActive}"/>
                     <Button Content="Мнемосхема" Command="{Binding ShowMimicCommand}" Classes="header-tab" Classes.active="{Binding IsMimicActive}"/>
                 </StackPanel>

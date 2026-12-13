@@ -30,6 +30,7 @@ namespace AvaloniaApplication1.Views.Panels
         public DashboardView()
         {
             InitializeComponent();
+            DataContextChanged += (_, _) => BindLayerNavigation(DataContext as DashboardViewModel);
             PointerMoved += (_, e) =>
             {
                 if (DataContext is not DashboardViewModel { ProjectContext.IsDesignMode: true } vm ||
@@ -298,9 +299,26 @@ namespace AvaloniaApplication1.Views.Panels
                 }
             }
         }
+        private DashboardViewModel? _layerScreen;
+        private void BindLayerNavigation(DashboardViewModel? vm)
+        {
+            if (_layerScreen != null) _layerScreen.LocateRequested -= Locate;
+            _layerScreen = vm;
+            if (vm != null) vm.LocateRequested += Locate;
+        }
+
+        private void Locate(AvaloniaApplication1.ViewModels.Core.WidgetViewModelBase target)
+        {
+            if (_layerScreen is not { } vm || this.FindControl<ScrollViewer>("DashboardScrollViewer") is not { } viewer) return;
+            viewer.Offset = new Avalonia.Vector(
+                (target.Col + target.SizeX / 2.0) * vm.CellWidth * vm.ZoomScale - viewer.Viewport.Width / 2,
+                (target.Row + target.SizeY / 2.0) * vm.CellHeight * vm.ZoomScale - viewer.Viewport.Height / 2);
+        }
+
         protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
+            BindLayerNavigation(DataContext as DashboardViewModel);
             var window = Avalonia.Controls.TopLevel.GetTopLevel(this) as Window;
             if (window != null)
             {
@@ -331,6 +349,7 @@ namespace AvaloniaApplication1.Views.Panels
 
         protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
         {
+            BindLayerNavigation(null);
             base.OnDetachedFromVisualTree(e);
             var window = Avalonia.Controls.TopLevel.GetTopLevel(this) as Window;
             if (window != null)

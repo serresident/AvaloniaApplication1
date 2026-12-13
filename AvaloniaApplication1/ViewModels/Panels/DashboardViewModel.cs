@@ -129,11 +129,19 @@ namespace AvaloniaApplication1.ViewModels.Panels
 
             _historyService = historyService ?? new HistoryService(projectContext);
             _historyService.SetSnapshotProvider(() => CreateSnapshot());
-            _historyService.StepRestored += (s, step) => RestoreSnapshot(step.Snapshot);
+            _historyService.StepRestored += (s, step) =>
+            {
+                RestoreSnapshot(step.Snapshot);
+                OnPropertyChanged(nameof(Layers));
+            };
             _historyService.HistoryChanged += (s, ev) => UpdateHistoryState();
             HistoryPanel = new HistoryPanelViewModel(_historyService, this);
 
-            Widgets.CollectionChanged += (_, _) => SceneChanged?.Invoke();
+            Widgets.CollectionChanged += (_, _) =>
+            {
+                SceneChanged?.Invoke();
+                if (TreeOpen) OnPropertyChanged(nameof(Layers));
+            };
             PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName is nameof(CellWidth) or nameof(CellHeight)) SceneChanged?.Invoke();

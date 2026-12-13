@@ -627,6 +627,7 @@ public static partial class Program
 
             if (targetView.StartsWith("MainWindowDesign"))
             {
+                if (targetView.Contains("Tree") && mainVm.Dashboard != null) mainVm.Dashboard.TreeOpen = true;
                 if (targetView.Contains("Touch")) mainVm.SetDensityCommand.Execute("Touch");
                 if (targetView.Contains("Compact")) mainVm.SetDensityCommand.Execute("Compact");
                 if (targetView.Contains("Small")) { window.Width = 1024; window.Height = 600; }
@@ -726,6 +727,7 @@ public static partial class Program
                 TestCommandFeedback();
                 TestTrendQuality();
                 LayoutAudit.Test();
+                TestLayers(sp);
                 if (targetView.StartsWith("MainWindowDesign") && mainVm.Dashboard is { } screen)
                 {
                     var menu = window.GetVisualDescendants().OfType<Menu>().First();
@@ -758,7 +760,7 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (52/52) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (53/53) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

@@ -48,8 +48,21 @@ namespace AvaloniaApplication1.ViewModels.Core
         [ObservableProperty]
         private DataSourceConfig? _source;
 
-        [ObservableProperty]
         private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set => SetProperty(ref _isSelected, value && CanSelect);
+        }
+
+        public bool LayerVisible => !OriginalConfig.LayerHidden;
+        public bool CanSelect => !OriginalConfig.LayerLocked && LayerVisible;
+        public void RefreshLayer()
+        {
+            if (!CanSelect) IsSelected = false;
+            OnPropertyChanged(nameof(CanSelect));
+            OnPropertyChanged(nameof(LayerVisible));
+        }
 
         [ObservableProperty]
         private double _fontSize;
@@ -323,6 +336,10 @@ namespace AvaloniaApplication1.ViewModels.Core
                 OriginalConfig.LabelPosition = newConfig.LabelPosition;
                 OriginalConfig.CompactMode = newConfig.CompactMode;
                 OriginalConfig.GroupId = newConfig.GroupId;
+                OriginalConfig.EditorLayer = newConfig.EditorLayer;
+                OriginalConfig.LayerLocked = newConfig.LayerLocked;
+                OriginalConfig.LayerHidden = newConfig.LayerHidden;
+                RefreshLayer();
             }
 
             if (newConfig.Source != null && (Source == null || Source.TagId != newConfig.Source.TagId || Source.Address != newConfig.Source.Address || Source.ConnId != newConfig.Source.ConnId))

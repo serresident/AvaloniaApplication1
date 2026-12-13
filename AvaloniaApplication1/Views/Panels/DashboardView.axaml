@@ -41,6 +41,47 @@
          </Style>
      </UserControl.Styles>
 
+     <DockPanel>
+       <Grid DockPanel.Dock="Left" IsVisible="{Binding ProjectContext.IsDesignMode}">
+         <Border IsVisible="{Binding TreeOpen}" Background="{DynamicResource ThemeSurfaceBrush}" Padding="10" MaxWidth="270" MinWidth="248">
+           <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+             <Grid ColumnDefinitions="*,Auto">
+               <TextBlock Text="Слои и объекты" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+               <Button Grid.Column="1" Content="Скрыть" Command="{Binding ToggleTreeCommand}"/>
+             </Grid>
+             <TextBox Grid.Row="1" Text="{Binding ObjectSearch}" PlaceholderText="Найти слой или объект"/>
+             <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+               <ItemsControl ItemsSource="{Binding Layers}">
+                 <ItemsControl.ItemTemplate>
+                   <DataTemplate x:DataType="vmPanels:SceneLayer">
+                     <StackPanel Margin="0,5,0,8" Spacing="5">
+                       <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                       <StackPanel Orientation="Horizontal" Spacing="4">
+                         <Button Content="{Binding VisibilityCaption}" Command="{Binding $parent[UserControl].((vmPanels:DashboardViewModel)DataContext).ToggleLayerVisibilityCommand}" CommandParameter="{Binding}"/>
+                         <Button Content="{Binding LockCaption}" Command="{Binding $parent[UserControl].((vmPanels:DashboardViewModel)DataContext).ToggleLayerLockCommand}" CommandParameter="{Binding}"/>
+                       </StackPanel>
+                       <ItemsControl ItemsSource="{Binding Members}">
+                         <ItemsControl.ItemTemplate>
+                           <DataTemplate x:DataType="vmCore:WidgetViewModelBase">
+                             <Button Classes.accent="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                     Margin="0,1" Command="{Binding $parent[UserControl].((vmPanels:DashboardViewModel)DataContext).SelectObjectCommand}" CommandParameter="{Binding}">
+                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxWidth="210" ToolTip.Tip="{Binding Type}"/>
+                             </Button>
+                           </DataTemplate>
+                         </ItemsControl.ItemTemplate>
+                       </ItemsControl>
+                     </StackPanel>
+                   </DataTemplate>
+                 </ItemsControl.ItemTemplate>
+               </ItemsControl>
+             </ScrollViewer>
+             <StackPanel Grid.Row="3" Spacing="4">
+               <TextBox Text="{Binding LayerName}" PlaceholderText="Название слоя"/>
+               <Button Content="Перенести выделенные" Command="{Binding MoveToLayerCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+             </StackPanel>
+           </Grid>
+         </Border>
+       </Grid>
      <Grid ColumnDefinitions="*,Auto">
          <Grid Grid.Column="1" IsVisible="{Binding ProjectContext.IsDesignMode}">
              <panels:DrawingStudioView IsVisible="{Binding IsOpen}" DataContext="{Binding Studio}" />
@@ -59,6 +100,7 @@
                              <Setter Property="canvas:DashboardPanel.Row" Value="{Binding Row, Mode=TwoWay}" />
                              <Setter Property="canvas:DashboardPanel.SizeX" Value="{Binding SizeX, Mode=TwoWay}" />
                              <Setter Property="canvas:DashboardPanel.SizeY" Value="{Binding SizeY, Mode=TwoWay}" />
+                             <Setter Property="IsVisible" Value="{Binding LayerVisible}" />
                              <Setter Property="Opacity" Value="{Binding EffectiveOpacity}" />
                              <Setter Property="ToolTip.Tip" Value="{Binding QualityToolTip}" />
                          </Style>
@@ -881,4 +923,5 @@
                                  ZIndex="1100"
                                  IsVisible="{Binding IsOpen}" />
      </Grid>
+     </DockPanel>
  </UserControl>
