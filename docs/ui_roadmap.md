@@ -75,3 +75,5 @@
 [Результат 03](https://github.com/serresident/AvaloniaApplication1/commit/895d9b1). Перед шагом 04.
 
 13.12.2026 — шаг 04 от 8d4afb1. Качество значений и разрывы трендов. Время последней выборки в подсказке, пропуски в статистике, контроль нуля. Debug 0/0, 48/48, MainWindow 1400×900 Dark. Реальное оборудование и матрица DPI не проверялись.
+
+[Результат 04](https://github.com/serresident/AvaloniaApplication1/commit/c35d716). Перед шагом 05.
