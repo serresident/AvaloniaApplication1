@@ -71,6 +71,16 @@ public static partial class Program
                 var projectCopy = ProjectCatalog.Template("A",true);
                 projectCopy.Dashboard.Widgets.Clear();
                 if (ProjectCatalog.Template("B",true).Dashboard.Widgets.Count!=2) throw new Exception("Template shared");
+                var packed = ProjectPackage.Pack(graph);
+                using (var input = new MemoryStream(packed))
+                    if (ProjectPackage.Unpack(input).Mimic.Widgets.Count!=1) throw new Exception("Package");
+                try
+                {
+                    using var corrupt = new MemoryStream(packed[..^20]);
+                    ProjectPackage.Unpack(corrupt);
+                    throw new Exception("Accepted truncated archive");
+                }
+                catch (InvalidDataException) { }
                 // 20.1 TagDefinition Scaling Y = A * X + B
                 var scaledDef = new TagDefinition
                 {

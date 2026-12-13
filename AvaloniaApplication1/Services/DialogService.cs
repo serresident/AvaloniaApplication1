@@ -476,9 +476,9 @@ namespace AvaloniaApplication1.Services
             var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = "Сохранить проект HMI как...",
-                DefaultExtension = "json",
+                DefaultExtension = defaultFileName == "project.zip" ? "zip" : "json",
                 SuggestedFileName = string.IsNullOrWhiteSpace(defaultFileName) ? "config.json" : defaultFileName,
-                FileTypeChoices = new List<FilePickerFileType>
+                FileTypeChoices = defaultFileName == "project.zip" ? new List<FilePickerFileType> { new("Пакет HMI") { Patterns = new[] { "*.zip" } } } : new List<FilePickerFileType>
                 {
                     new("Файлы проекта HMI (*.json)")
                     {

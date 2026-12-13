@@ -53,6 +53,8 @@ namespace AvaloniaApplication1.Services
                     return config;
                 }
 
+                if (config.SchemaVersion is < 1 or > ConfigMigrationService.CurrentSchemaVersion)
+                    throw new InvalidDataException("Неподдерживаемая версия формата проекта");
                 if (ConfigMigrationService.NeedsMigration(config))
                 {
                     config = ConfigMigrationService.Migrate(config, path, _logger);
