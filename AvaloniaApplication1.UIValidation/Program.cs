@@ -204,7 +204,7 @@ public static partial class Program
                 alarms.Raise("valve:1", "Ошибка рассогласования [V-01]", "Управление = ОТКРЫТ, обратная связь = ЗАКРЫТ");
                 window = new AlarmJournalWindow { DataContext = new AlarmJournalViewModel(alarms) };
             }
-            else if (string.Equals(targetView, "MainWindowDesign", StringComparison.OrdinalIgnoreCase))
+            else if (targetView.StartsWith("MainWindowDesign", StringComparison.OrdinalIgnoreCase))
             {
                 mainVm.ProjectContext.IsDesignMode = true;
                 mainVm.ShowMimicCommand.Execute(null);
@@ -625,6 +625,14 @@ public static partial class Program
                 };
             }
 
+            if (targetView.StartsWith("MainWindowDesign"))
+            {
+                if (targetView.Contains("Small")) { window.Width = 1024; window.Height = 600; }
+                if (targetView.Contains("Laptop")) { window.Width = 1366; window.Height = 768; }
+                if (targetView.Contains("Full")) { window.Width = 1920; window.Height = 1080; }
+                sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
+                    targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
+            }
             window.Show();
 
             Dispatcher.UIThread.RunJobs();
@@ -696,6 +704,7 @@ public static partial class Program
                 TestAlarmWindow(mainVm);
                 TestCommandFeedback();
                 TestTrendQuality();
+                LayoutAudit.Test();
                 var changeTest = TestProjectChanges();
                 if (!changeTest.IsCompletedSuccessfully) throw changeTest.Exception?.GetBaseException() ?? new Exception("Project test pending");
             }
@@ -706,7 +715,7 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (50/50) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (51/51) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

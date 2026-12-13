@@ -55,7 +55,7 @@
     <Grid RowDefinitions="Auto,Auto,*">
         <!-- Row 0: Top Header Status & Navigation Bar (Always Visible) -->
         <Border Grid.Row="0" Background="{DynamicResource ThemeHeaderBrush}" Padding="10,5">
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <Grid x:Name="StatusGroups" ColumnDefinitions="Auto,*,Auto">
                 <!-- Left Section: Title, Windows Count, Tabs (in Design) -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="HMI SCADA" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0" />
@@ -164,7 +164,7 @@
                 BorderThickness="0,0,0,1" 
                 Padding="10,4"
                 IsVisible="{Binding ProjectContext.IsDesignMode}">
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <Grid x:Name="DesignGroups" ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <!-- Group 1: Project File Operations -->
                     <TextBlock Text="Проект:" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,4,0" />

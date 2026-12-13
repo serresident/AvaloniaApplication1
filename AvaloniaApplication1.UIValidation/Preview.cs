@@ -76,6 +76,8 @@ internal sealed class Preview(string folder, string view, string[] args)
         var previous = Path.Combine(history, key + ".png");
         if (args.Contains("--diff"))
             lines.Insert(1, File.Exists(previous) ? Compare(previous, crop) : "Initial baseline saved.");
+        var layout = LayoutAudit.Check(window);
+        lines.InsertRange(1, new[] { $"Layout warnings: {layout.Count}" }.Concat(layout.Take(12)));
         var summary = Path.Combine(folder, "ui_summary.txt");
         File.WriteAllLines(summary, lines);
         Console.WriteLine(string.Join(Environment.NewLine, lines.Take(4)));

@@ -85,3 +85,5 @@
 13.12.2026 — шаг 06 от 130aec1. Черновики и резервные версии. LocalApplicationData/AvaloniaApplication1/Recovery, интервал 15 с, 10 версий, восстановление отдельной копией. 50/50, Debug 0/0, RecoveryPrompt Dark. Реальное оборудование и матрица DPI не проверялись.
 
 [Результат 06](https://github.com/serresident/AvaloniaApplication1/commit/38c70e5). Перед шагом 07.
+
+13.12.2026 — шаг 07 от cbd7d37. Проверка границ и перекрытий панелей. LayoutAudit и Preview, тест 51, Debug 0/0, 51/51. В MainWindowDesignSmall 7 дефектов, текстовых предупреждений 0. Исправления запланированы на 08. Реальные панели и DPI не проверялись.
