@@ -54,6 +54,15 @@ public static partial class Program
             // =========================================================================
             Console.WriteLine("[UIValidation] Testing Industrial Tag Manager UI, CRUD, Scaling & Import/Export (Test 20)...");
             {
+                var graph = new HmiConfiguration();
+                var symbol = new GraphicConfig { Parts = { new GraphicPart { TagId="A" } } };
+                var trend = new RealTimeTrendConfig { Pens = { new TrendPenConfig { Source = new() { TagId="A", Address="old" } } } };
+                graph.Mimic.Widgets.Add(new ContainerButtonConfig { Children = { trend, symbol } });
+                var index = new TagReferences(graph);
+                var revert = TagReferences.Replace(index.Find("A"),new TagDefinition { TagId="B", Address="new" });
+                if (index.Find("B").Length != 2 || trend.Pens.Last().Source.Address!="new") throw new Exception("Tag replacement");
+                revert();
+                if (index.Find("A").Length != 2 || trend.Pens.Last().Source.Address!="old") throw new Exception("Tag undo");
                 // 20.1 TagDefinition Scaling Y = A * X + B
                 var scaledDef = new TagDefinition
                 {

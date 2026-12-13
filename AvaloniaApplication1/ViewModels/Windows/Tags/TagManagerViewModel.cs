@@ -367,6 +367,15 @@ namespace AvaloniaApplication1.ViewModels.Windows.Tags
                 _ => stream.OrderBy(t => t.TagId ?? string.Empty, StringComparer.OrdinalIgnoreCase),
             };
 
+            if (UnusedOnly || DuplicatesOnly)
+            {
+                var used = new TagReferences(_config).Links.Select(l => l.Read().Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var duplicates = Tags.GroupBy(t => (t.Definition.ConnId,t.Definition.Address))
+                    .Where(g => !string.IsNullOrWhiteSpace(g.Key.Address) && g.Count()>1)
+                    .SelectMany(g => g).ToHashSet();
+                if (UnusedOnly) stream = stream.Where(t => !used.Contains(t.TagId));
+                if (DuplicatesOnly) stream = stream.Where(duplicates.Contains);
+            }
             if (OnlyOverrides) stream = stream.Where(t => t.IsOverridden);
             if (GroupConnections) stream = stream.OrderBy(t => t.ConnId, StringComparer.OrdinalIgnoreCase);
             string? group = null;

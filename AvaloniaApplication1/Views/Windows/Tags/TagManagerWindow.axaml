@@ -195,6 +195,25 @@
               </Flyout>
             </Button.Flyout>
           </Button>
+          <Button Content="Связи" Command="{Binding PreviewLinksCommand}">
+            <Button.Flyout>
+              <Flyout>
+                <StackPanel Spacing="6" MinWidth="350" MaxWidth="480">
+                  <CheckBox Content="Неиспользуемые" IsChecked="{Binding UnusedOnly}"/>
+                  <CheckBox Content="Дубли адресов" IsChecked="{Binding DuplicatesOnly}"/>
+                  <TextBox Text="{Binding Replacement}" PlaceholderText="ID нового тега"/>
+                  <ScrollViewer MaxHeight="240">
+                    <TextBlock Text="{Binding Report}" TextWrapping="Wrap"/>
+                  </ScrollViewer>
+                  <WrapPanel>
+                    <Button Content="Просмотр" Command="{Binding PreviewLinksCommand}"/>
+                    <Button Content="Заменить все" Command="{Binding ReplaceLinksCommand}"/>
+                    <Button Content="Отменить замену" Command="{Binding UndoLinksCommand}"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button Content="Копировать адрес" Click="CopyAddress"/>
           <Button Content="Копировать значение" Click="CopyValue"/>
           <Border Width="140" Background="{DynamicResource ThemeSurfaceBrush}" ClipToBounds="True" ToolTip.Tip="До 40 последних достоверных значений">

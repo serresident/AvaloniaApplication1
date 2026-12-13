@@ -427,7 +427,13 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         private async Task OpenTagManagerAsync()
         {
             if (_currentConfig == null) return;
+            var before = Snapshot();
             await _dialogService.ShowTagManagerAsync(_currentConfig);
+            if (!before.AsSpan().SequenceEqual(Snapshot()))
+            {
+                _mainDashboard?.RestoreSnapshot(_mainDashboard.CreateSnapshot());
+                _mimicDashboard?.RestoreSnapshot(_mimicDashboard.CreateSnapshot());
+            }
         }
 
         public ChildWindowViewModel? OpenChildWindow(string title, object content)
