@@ -99,3 +99,5 @@
 [Результат 09](https://github.com/serresident/AvaloniaApplication1/commit/6744272). Перед шагом 10.
 
 13.12.2026 — шаг 10 от 7b51a35. Плотность команд и доступность. Компактная 30, обычная 34 и сенсорная 46 DIP для команд оболочки и основных диалогов, SVG PathIcon и доступные подписи. Debug 0/0, 52/52, MainWindowDesignSmallTouch без предупреждений. Встроенные виджеты проекта не масштабировались. Реальные панели и DPI не проверялись.
+
+[Результат 10](https://github.com/serresident/AvaloniaApplication1/commit/28921da). Перед шагом 11.
