@@ -641,13 +641,14 @@ public static partial class Program
                 TestViewport(sp);
                 TestDrawingStudio(sp, edited);
                 TestWidgetEditor(sp);
+                TestAlarmSummary();
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
             if (edited != null)
             {
                 await VerifySavedSceneAsync(edited);
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (43/43) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (44/44) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

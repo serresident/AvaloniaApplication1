@@ -127,7 +127,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public bool IsRegulating => string.Equals(ValveType, "Regulating", StringComparison.OrdinalIgnoreCase);
 
         private readonly DispatcherTimer _alarmTimer;
-        private bool _wasAlarmActive;
+        private string AlarmKey => $"valve:{Id}";
 
         private double? _lastPopupX;
         private double? _lastPopupY;
@@ -403,6 +403,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         {
             if (!HasFeedbackSource && !HasClosedFeedbackSource)
             {
+                AlarmService?.Resolve(AlarmKey);
                 IsAlarmActive = false;
                 IsAlarmFlashing = false;
                 ShowStaticAlarmIcon = false;
@@ -431,22 +432,16 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             IsAlarmFlashing = IsAlarmActive && !AlarmDisabled;
             ShowStaticAlarmIcon = IsAlarmActive && AlarmDisabled;
 
-            // Trigger Toast Notification on transition from inactive to active
-            if (IsAlarmActive && !_wasAlarmActive)
+            if (!IsAlarmActive || AlarmDisabled)
             {
-                _wasAlarmActive = true;
-                if (!AlarmDisabled)
-                {
-                    string ctrlStr = IsRegulating ? $"{Setpoint:F0}%" : (Setpoint > 0 ? "ОТКРЫТ" : "ЗАКРЫТ");
-                    string fbStr = IsRegulating ? $"{Feedback:F0}%" : DisplayValue;
-                    
-                    AlarmService?.ShowAlarm($"Ошибка рассогласования [{Title}]", $"управление = {ctrlStr}, обратная связь = {fbStr}");
-                }
+                AlarmService?.Resolve(AlarmKey);
+                return;
             }
-            else if (!IsAlarmActive)
-            {
-                _wasAlarmActive = false;
-            }
+
+            string ctrlStr = IsRegulating ? $"{Setpoint:F0}%" : (Setpoint > 0 ? "ОТКРЫТ" : "ЗАКРЫТ");
+            string fbStr = IsRegulating ? $"{Feedback:F0}%" : DisplayValue;
+            AlarmService?.Raise(AlarmKey, $"Ошибка рассогласования [{Title}]",
+                $"управление = {ctrlStr}, обратная связь = {fbStr}");
         }
 
         private ChildWindowViewModel? _controlWindow;
@@ -568,6 +563,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         public override void Dispose()
         {
             _alarmTimer.Stop();
+            AlarmService?.Resolve(AlarmKey);
             base.Dispose();
         }
     }

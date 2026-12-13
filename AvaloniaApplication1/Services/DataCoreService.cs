@@ -185,15 +185,19 @@ namespace AvaloniaApplication1.Services
 
         private async Task ExecuteDriverWriteAsync(IProtocolDriver driver, string connId, string address, object value)
         {
+            var alarmKey = $"write:{connId.Length}:{connId}:{address}";
             try
             {
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                 await driver.WriteAsync(address, value, cts.Token);
+                if (_drivers.TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
+                    _alarmService?.Resolve(alarmKey);
             }
             catch (Exception ex)
             {
                 _logger?.Error("DataCoreService", $"WriteCommand failed for {connId}:{address}.", ex);
-                _alarmService?.ShowAlarm("Ошибка записи команды", $"Не удалось записать {value} в {connId}:{address}: {ex.Message}");
+                if (_drivers.TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
+                    _alarmService?.Raise(alarmKey, "Ошибка записи команды", $"Не удалось записать {value} в {connId}:{address}: {ex.Message}");
             }
         }
 

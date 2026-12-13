@@ -96,10 +96,12 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
         private string _currentDateText = DateTime.Now.ToString("dd.MM.yyyy");
 
         [ObservableProperty]
-        private string _connectionStatusText = "🟢 Онлайн";
+        private string _connectionStatusText = "Проверка связи";
 
         [ObservableProperty]
-        private string _activeAlarmsText = "🔔 0 Аварий";
+        private string _activeAlarmsText = default(AlarmSummary).Text;
+
+        private readonly IAlarmNotificationService? _alarms;
 
         [ObservableProperty]
         private bool _hasActiveAlarms = false;
@@ -119,7 +121,8 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             IWidgetFactory widgetFactory,
             IHmiClipboardService? hmiClipboardService = null,
             IThemeService? themeService = null,
-            IApplicationLogger? logger = null)
+            IApplicationLogger? logger = null,
+            IAlarmNotificationService? alarms = null)
         {
             _configurationService = configurationService;
             _dataCoreService = dataCoreService;
@@ -129,6 +132,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _hmiClipboardService = hmiClipboardService;
             _themeService = themeService;
             _logger = logger;
+            _alarms = alarms;
             ProjectContext = projectContext;
 
             if (_themeService != null)
@@ -174,6 +178,10 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
         private void UpdateConnectionStatus()
         {
+            var summary = _alarms?.GetSummary(IsSimulationRunning, _currentConfig?.Connections?.Count ?? 0,
+                _dataCoreService.TotalDriverCount, _dataCoreService.ConnectedDriverCount) ?? default;
+            ActiveAlarmsText = summary.Text;
+            HasActiveAlarms = summary.Count > 0;
             if (IsSimulationRunning)
             {
                 ConnectionStatusText = "🟡 Симуляция";
@@ -549,6 +557,10 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 cw.Dispose();
             ActiveChildWindows.Clear();
 
+            _alarms?.Reset();
+            ConnectionStatusText = "Проверка связи";
+            ActiveAlarmsText = default(AlarmSummary).Text;
+            HasActiveAlarms = false;
             _currentConfig = loadedConfig;
             if (_currentConfig == null) return;
 
