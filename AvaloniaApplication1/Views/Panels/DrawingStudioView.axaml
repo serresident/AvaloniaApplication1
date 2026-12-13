@@ -21,7 +21,7 @@
     <DataTemplate DataType="{x:Type core:InspectorField}" x:DataType="core:InspectorField">
       <Grid ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto" Margin="0,2" IsVisible="{Binding Matches}">
         <TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip.Tip="{Binding Hint}" VerticalAlignment="Center"/>
-        <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" MinHeight="28" Padding="7,4"/>
+        <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="{Binding Placeholder}" MinHeight="28" Padding="7,4"/>
         <Button Grid.Column="2" Content="↶" Padding="5,2" IsVisible="{Binding Changed}" Command="{Binding ResetCommand}"
                 AutomationProperties.Name="Сбросить значение" ToolTip.Tip="Вернуть исходное значение"/>
         <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="12"
@@ -71,6 +71,10 @@
             </StackPanel>
           </Expander>
           <StackPanel IsVisible="{Binding HasDraft}">
+            <UniformGrid Columns="2">
+              <Button Classes="tool" Content="Копировать стиль" Command="{Binding CopyStyleCommand}"/>
+              <Button Classes="tool" Content="Вставить стиль" Command="{Binding PasteStyleCommand}"/>
+            </UniformGrid>
             <TextBox Text="{Binding PropertySearch}" PlaceholderText="Найти свойство…"/>
             <Expander Header="Объект и сетка" IsExpanded="{Binding ObjectExpanded, Mode=TwoWay}" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
               <ItemsControl ItemsSource="{Binding Fields}"/>

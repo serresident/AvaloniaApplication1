@@ -16,6 +16,7 @@ public partial class InspectorField(string label, string initial, Action<string>
 {
     public string Label { get; } = label;
     [ObservableProperty] private string _value = initial;
+    public string Placeholder { get; init; } = "";
     public string Initial { get; } = initial;
     public string Hint => Label switch
     {
@@ -75,6 +76,9 @@ public sealed record WidgetDescriptor(Type ConfigType, string Key,
     public IEnumerable<InspectorField> Fields(WidgetConfig draft)
     {
         yield return new("Название", draft.Title, s => draft.Title = s);
+        yield return new("Шрифт", draft.FontSize.ToString(), s => draft.FontSize = Number(s, 0, 300));
+        if (draft is ValueDisplayConfig value)
+            yield return OptionalColor("Цвет текста", value.ValueColor, s => value.ValueColor = s);
         var pos = draft.Position;
         if (draft is PipeConfig) yield break;
         yield return new("X", pos.Col.ToString(), s => pos.Col = Number(s, 0, 100000));

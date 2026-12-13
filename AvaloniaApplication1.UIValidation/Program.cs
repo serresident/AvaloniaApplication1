@@ -728,6 +728,7 @@ public static partial class Program
                 TestTrendQuality();
                 LayoutAudit.Test();
                 TestLayers(sp);
+                TestBatch(sp);
                 if (targetView.StartsWith("MainWindowDesign") && mainVm.Dashboard is { } screen)
                 {
                     var menu = window.GetVisualDescendants().OfType<Menu>().First();
@@ -760,7 +761,7 @@ public static partial class Program
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
                 await TestRecoveryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (53/53) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (54/54) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

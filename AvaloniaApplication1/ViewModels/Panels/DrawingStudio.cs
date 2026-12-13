@@ -58,7 +58,9 @@ public sealed partial class DrawingStudio : ObservableObject
     internal void SyncSelection()
     {
         if (!IsOpen || Tool != "Select") return;
-        var selected = _dashboard.Widgets.Where(w => w.IsSelected).Take(2).ToArray();
+        var selected = _dashboard.Widgets.Where(w => w.IsSelected).ToArray();
+        if (selected.Length > 1) { InspectGroup(selected); return; }
+        _batch = [];
         if (selected.Length == 1)
         {
             if (selected[0] != _target) Open(selected[0]);
@@ -105,7 +107,7 @@ public sealed partial class DrawingStudio : ObservableObject
     };
     public double PreviewWidth => Math.Max(1, _target?.SizeX ?? 1) * _dashboard.CellWidth;
     public double PreviewHeight => Math.Max(1, _target?.SizeY ?? 1) * _dashboard.CellHeight;
-    public bool HasDraft => _draft != null;
+    public bool HasDraft => _draft != null || _batch.Length > 1;
     public bool HasLayers => Layers.Length != 0;
     private GraphicPart? Part => (_draft as GraphicConfig)?.Parts.ElementAtOrDefault(LayerIndex);
 
@@ -124,7 +126,7 @@ public sealed partial class DrawingStudio : ObservableObject
     partial void OnIsOpenChanged(bool value)
     {
         if (!value) Choose("Select");
-        else if (_dashboard.Widgets.Count(w => w.IsSelected) == 1) Inspect();
+        else SyncSelection();
     }
 
     public void Draw(GraphicKind kind, WidgetPosition position, List<Vertex> points)
@@ -142,12 +144,14 @@ public sealed partial class DrawingStudio : ObservableObject
     {
         Choose("Select");
         var selected = _dashboard.Widgets.Where(w => w.IsSelected).ToArray();
+        if (selected.Length > 1) { InspectGroup(selected); return; }
         if (selected.Length != 1) { Status = "Выберите один объект"; return; }
         Open(selected[0]);
     }
 
     internal void Open(WidgetViewModelBase widget)
     {
+        _batch = [];
         _target = widget;
         _original = JsonSerializer.Serialize(widget.OriginalConfig);
         _draft = JsonSerializer.Deserialize<WidgetConfig>(_original)!;
@@ -210,6 +214,7 @@ public sealed partial class DrawingStudio : ObservableObject
     [RelayCommand]
     public void Apply()
     {
+        if (_batch.Length > 1) { ApplyGroup(); return; }
         if (!_dashboard.ProjectContext.IsDesignMode || _target == null || _draft == null ||
             !_dashboard.Widgets.Contains(_target) || !_target.IsSelected)
         {
