@@ -16,7 +16,8 @@
         Title="{Binding WindowTitle}"
         Icon="/Assets/app_icon.png"
         Width="{Binding WindowWidth}" Height="{Binding WindowHeight}"
-        MinWidth="1024" MinHeight="600"
+        MinWidth="820" MinHeight="480"
+        CanResize="True" WindowDecorations="Full"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ThemeBackgroundBrush}">
 
@@ -255,11 +256,11 @@
                         <!-- Child Window Frame -->
                         <Border Background="{DynamicResource ThemeSurfaceBrush}" 
                                 BorderBrush="{DynamicResource ThemeBorderBrush}" 
-                                BorderThickness="0"
+                                BorderThickness="1"
                                 CornerRadius="6"
                                 Width="{Binding Width}" 
                                 Height="{Binding Height}"
-                                BoxShadow="0 3 14 0 #42000000"
+                                BoxShadow="0 5 18 0 #55000000"
                                 ClipToBounds="True">
                             <Grid RowDefinitions="Auto,*">
                                 <!-- Title Bar (Draggable) -->
@@ -322,7 +323,7 @@
                                 </Grid>
 
                                 <!-- Panel Content Area -->
-                                <Grid Grid.Row="1" Background="{DynamicResource ThemeBackgroundBrush}" IsVisible="{Binding !IsMinimized}">
+                                <Grid Grid.Row="1" Background="{DynamicResource ThemeSurfaceBrush}" IsVisible="{Binding !IsMinimized}">
                                     <ContentControl Content="{Binding Content}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                                         <ContentControl.DataTemplates>
                                             <DataTemplate DataType="{x:Type vmPanels:DashboardViewModel}">

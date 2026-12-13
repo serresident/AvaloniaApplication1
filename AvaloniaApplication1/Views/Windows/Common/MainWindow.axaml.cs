@@ -77,7 +77,11 @@ namespace AvaloniaApplication1.Views.Windows.Common
         private void FullscreenClick(object? sender, RoutedEventArgs args)
         {
             if (WindowState == WindowState.FullScreen) WindowState = _previousState;
-            else { _previousState = WindowState; WindowState = WindowState.FullScreen; }
+            else if (DataContext is MainViewModel { ProjectContext.IsDesignMode: false })
+            {
+                _previousState = WindowState;
+                WindowState = WindowState.FullScreen;
+            }
         }
 
         private void ShellKeyDown(object? sender, KeyEventArgs e)
@@ -132,7 +136,12 @@ namespace AvaloniaApplication1.Views.Windows.Common
                     else if (!KeyBindings.Contains(key)) KeyBindings.Add(key);
                 }
             }
-            void ModeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => UpdateKeys();
+            void ModeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+            {
+                if (DataContext is MainViewModel { ProjectContext.IsDesignMode: true } && WindowState == WindowState.FullScreen)
+                    WindowState = _previousState;
+                UpdateKeys();
+            }
 
             MainViewModel? attached = null;
             void Attach(MainViewModel? vm)

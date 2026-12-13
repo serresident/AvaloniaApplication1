@@ -7,7 +7,7 @@
              mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="380"
              x:Class="AvaloniaApplication1.Views.Popups.ValveControlPopupView"
              x:DataType="vm:ValveControlPopupViewModel"
-             Background="{DynamicResource ThemeBackgroundBrush}">
+             Background="{DynamicResource ThemeSurfaceBrush}">
 
     <UserControl.Resources>
         <c:HexToBrushConverter x:Key="HexToBrush" />

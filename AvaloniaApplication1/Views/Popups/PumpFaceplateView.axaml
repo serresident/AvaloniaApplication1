@@ -6,8 +6,7 @@
              xmlns:c="clr-namespace:AvaloniaApplication1.Converters"
              x:Class="AvaloniaApplication1.Views.Popups.PumpFaceplateView"
              x:DataType="vm:PumpFaceplateViewModel"
-             x:CompileBindings="True"
-             MinWidth="340" MaxWidth="420">
+             x:CompileBindings="True">
 
     <UserControl.Resources>
         <c:HexToBrushConverter x:Key="HexToBrush" />
