@@ -183,22 +183,36 @@ namespace AvaloniaApplication1.Services
             }
         }
 
-        private async Task ExecuteDriverWriteAsync(IProtocolDriver driver, string connId, string address, object value)
+        internal volatile IReadOnlyDictionary<string, IProtocolDriver>? SimulationDrivers;
+
+        public Task<WriteOutcome> WriteCheckedAsync(string connId, string address, object value)
+        {
+            var drivers = SimulationDrivers ?? _drivers;
+            if (!drivers.TryGetValue(connId, out var driver) || !driver.IsConnected)
+                return Task.FromResult(WriteOutcome.Offline);
+            return ExecuteDriverWriteAsync(driver, connId, address, value);
+        }
+
+        private async Task<WriteOutcome> ExecuteDriverWriteAsync(IProtocolDriver driver, string connId, string address, object value)
         {
             var alarmKey = $"write:{connId.Length}:{connId}:{address}";
             try
             {
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                 await driver.WriteAsync(address, value, cts.Token);
-                if (_drivers.TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
+                if ((SimulationDrivers ?? _drivers).TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
                     _alarmService?.Resolve(alarmKey);
+                else return WriteOutcome.Offline;
+                return WriteOutcome.Accepted;
             }
             catch (Exception ex)
             {
                 _logger?.Error("DataCoreService", $"WriteCommand failed for {connId}:{address}.", ex);
-                if (_drivers.TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
+                if ((SimulationDrivers ?? _drivers).TryGetValue(connId, out var current) && ReferenceEquals(current, driver))
                     _alarmService?.Raise(alarmKey, "Ошибка записи команды", $"Не удалось записать {value} в {connId}:{address}: {ex.Message}",
                         connection: connId, address: address);
+                return ex is OperationCanceledException or TimeoutException ? WriteOutcome.Timeout :
+                    driver.IsConnected ? WriteOutcome.Rejected : WriteOutcome.Offline;
             }
         }
 

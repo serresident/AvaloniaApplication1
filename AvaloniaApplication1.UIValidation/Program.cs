@@ -225,6 +225,29 @@ public static partial class Program
                     Height = isKolonna ? mainVm.WindowHeight : 768
                 };
             }
+            else if (targetView.StartsWith("CommandFeedback"))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
+                    targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
+                var scene = new HmiConfiguration();
+                scene.Dashboard.CellSize = 32;
+                var statuses = new[] { "Отправка…", "Жду подтверждения", "Подтверждено", "Нет связи", "Отклонено", "Нет подтверждения" };
+                for (int i = 0; i < statuses.Length; i++)
+                    scene.Dashboard.Widgets.Add(new CommandButtonConfig { Title = $"P-{101+i}", ButtonMode = "Latching",
+                        LabelOff = $"P-{101+i}", LabelOn = $"P-{101+i}",
+                        Position = new WidgetPosition { Col = 1 + i%3*7, Row = 1 + i/3*4, SizeX = 6, SizeY = 3 } });
+                var context = new ProjectContextService { IsDesignMode = false };
+                var core = new MockDataCoreService();
+                var factory = new WidgetFactory(core, context, new AlarmNotificationService());
+                var editor = new DashboardViewModel(scene.Dashboard, core, context, scene, null, factory);
+                for (int i = 0; i < statuses.Length; i++)
+                {
+                    var button = (CommandButtonViewModel)editor.Widgets[i];
+                    button.IsActive = i == 2;
+                    button.WriteStatus = statuses[i];
+                }
+                window = new Window { Width = 720, Height = 320, Content = new DashboardView { DataContext = editor } };
+            }
             else if (targetView is "DrawingStudio" or "DrawingStudioLight" or "DrawingDynamics")
             {
                 var scene = new HmiConfiguration();
@@ -655,6 +678,7 @@ public static partial class Program
                 TestWidgetEditor(sp);
                 TestAlarmSummary();
                 TestAlarmWindow(mainVm);
+                TestCommandFeedback();
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
@@ -662,7 +686,7 @@ public static partial class Program
             {
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (46/46) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (47/47) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

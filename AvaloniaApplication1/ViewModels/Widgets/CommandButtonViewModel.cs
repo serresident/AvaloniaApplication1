@@ -150,57 +150,129 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 brush = new SolidColorBrush(c);
         }
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasWriteStatus))]
+        private string _writeStatus = string.Empty;
+        public bool HasWriteStatus => WriteStatus.Length > 0;
+        private bool? _expected;
+        private DateTime _sent;
+        private readonly Avalonia.Threading.DispatcherTimer _timeout = new() { Interval = TimeSpan.FromSeconds(5) };
+        private bool _disposed;
+        private TaskCompletionSource<bool>? _release;
+        public bool IsMomentary => TypedConfig.ButtonMode == "Momentary";
+
+        public void BeginPress()
+        {
+            if (!IsMomentary || _release != null || !ExecuteCommandCommand.CanExecute(null)) return;
+            _release = new();
+            ExecuteCommandCommand.Execute(null);
+        }
+
+        public void EndPress()
+        {
+            var release = _release;
+            _release = null;
+            release?.TrySetResult(true);
+        }
+
+        private static bool? ReadState(object? value) => value switch
+        {
+            bool b => b,
+            _ when bool.TryParse(value?.ToString(), out var b) => b,
+            _ when double.TryParse(value?.ToString(), out var n) && double.IsFinite(n) => n != 0,
+            _ => null
+        };
+
         protected override void OnTagValueUpdated(object newValue)
         {
             base.OnTagValueUpdated(newValue);
-            if (TypedConfig.ButtonMode == "Latching" || TypedConfig.ButtonMode == "ToggleSwitch")
+            if (Quality == TagQuality.Good && !IsOverridden && ReadState(newValue) is bool active)
+                IsActive = active;
+        }
+
+        protected override void OnTagSnapshotUpdated(TagSnapshot snapshot)
+        {
+            if (snapshot.Quality == TagQuality.Uninitialized && _expected != null) return;
+            if (snapshot.IsOverridden || snapshot.Quality != TagQuality.Good)
             {
-                if (newValue is bool b)
-                {
-                    IsActive = b;
-                }
-                else if (newValue is int i)
-                {
-                    IsActive = i != 0;
-                }
-                else if (bool.TryParse(newValue?.ToString(), out var parsedBool))
-                {
-                    IsActive = parsedBool;
-                }
+                FinishFeedback(snapshot.IsOverridden ? "Ручное значение" : "Нет связи");
+                return;
             }
+            if (_expected != null && snapshot.Timestamp.ToUniversalTime() >= _sent &&
+                ReadState(snapshot.Value) == _expected)
+                FinishFeedback("Подтверждено");
+            else if (_expected == null && WriteStatus is "Нет связи" or "Ручное значение" or "Подтверждено")
+                WriteStatus = "";
+        }
+
+        private void FinishFeedback(string status)
+        {
+            _expected = null;
+            _timeout.Stop();
+            WriteStatus = status;
+        }
+
+        private void TimeoutElapsed(object? sender, EventArgs args) => FinishFeedback("Нет подтверждения");
+
+        private async Task<WriteOutcome> SendAsync(string connection, string address, bool target)
+        {
+            _timeout.Stop();
+            _expected = null;
+            _sent = DateTime.UtcNow;
+            WriteStatus = "Отправка…";
+            var outcome = await DataService.WriteCheckedAsync(connection, address, target);
+            if (_disposed) return outcome;
+            if (outcome != WriteOutcome.Accepted)
+            {
+                FinishFeedback(outcome switch
+                {
+                    WriteOutcome.Offline => "Нет связи",
+                    WriteOutcome.Timeout => "Тайм-аут записи",
+                    _ => "Отклонено"
+                });
+                return outcome;
+            }
+            if (IsOverridden) { FinishFeedback("Ручное значение"); return outcome; }
+            _expected = target;
+            WriteStatus = "Жду подтверждения";
+            _timeout.Tick -= TimeoutElapsed;
+            _timeout.Tick += TimeoutElapsed;
+            _timeout.Start();
+            var feedback = DataService.GetTagSnapshot(connection, address);
+            if (feedback.Quality != TagQuality.Uninitialized && feedback.Timestamp != default && feedback.Timestamp.ToUniversalTime() >= _sent) ApplySnapshot(feedback);
+            return outcome;
+        }
+
+        public override void Dispose()
+        {
+            _disposed = true;
+            EndPress();
+            _timeout.Stop();
+            _timeout.Tick -= TimeoutElapsed;
+            base.Dispose();
         }
 
         [RelayCommand]
         private async Task ExecuteCommandAsync()
         {
-            if (ProjectContext?.IsDesignMode == true || Source == null) return;
+            if (_disposed || ProjectContext?.IsDesignMode == true || Source == null) return;
 
             var cfg = TypedConfig;
-            string tagId = Source.TagId ?? ConfigMigrationService.GenerateTagId(Source.ConnId, Source.Address);
-
-            // Safety & Operator Override check when communication quality is degraded
-            if (IsStale || HasCommError)
-            {
-                if (DialogService != null)
-                {
-                    bool confirmed = await DialogService.ShowConfirmAsync(
-                        "Подтверждение переопределения команды",
-                        $"Качество связи нарушено ({Quality}). Вы уверены, что хотите принудительно отправить команду на {Source.ConnId}:{Source.Address}?");
-                    if (!confirmed)
-                    {
-                        return;
-                    }
-                }
-
-                IsOverridden = true;
-                Quality = TagQuality.Overridden;
-                DataService.ForceOverride(tagId, true);
-            }
+            var connection = Source.ConnId;
+            var address = Source.Address;
+            var pulse = IsMomentary;
+            var release = _release;
+            var target = pulse || !(ReadState(DataService.GetCurrentValue(connection, address)) ?? IsActive);
+            var manual = IsStale || HasCommError || IsOverridden;
+            if (manual && (DialogService == null || !await DialogService.ShowConfirmAsync(
+                "Качество связи нарушено", $"Отправить команду вручную на {connection}:{address}?")))
+                return;
 
             // Operator Confirmation safety check (ISA-101 / Concepts Brief)
+            if (cfg.RequireConfirmation && DialogService == null) { WriteStatus = "Нет подтверждения"; return; }
             if (cfg.RequireConfirmation && DialogService != null)
             {
-                string targetState = (!IsActive) ? (cfg.LabelOn ?? "ВКЛ") : (cfg.LabelOff ?? "ВЫКЛ");
+                string targetState = target ? (cfg.LabelOn ?? "ВКЛ") : (cfg.LabelOff ?? "ВЫКЛ");
                 bool confirmed = await DialogService.ShowConfirmAsync(
                     "Подтверждение переключения",
                     $"Вы уверены, что хотите переключить '{Title}' в состояние '{targetState}' ({Source.ConnId}:{Source.Address})?");
@@ -210,27 +282,35 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 }
             }
 
-            switch (cfg.ButtonMode)
+            if (_disposed || ProjectContext?.IsDesignMode == true || Source?.ConnId != connection ||
+                Source.Address != address || release?.Task.IsCompleted == true) return;
+            if (manual && !pulse)
             {
-                case "Latching":
-                case "ToggleSwitch":
-                    IsActive = !IsActive;
-                    DataService.WriteCommand(Source.ConnId, Source.Address, IsActive);
-                    break;
-
-                case "Momentary":
-                    DataService.WriteCommand(Source.ConnId, Source.Address, true);
-                    break;
-
-                default: // Toggle
-                    var current = DataService.GetCurrentValue(Source.ConnId, Source.Address);
-                    bool newState = true;
-                    if (current is bool b) newState = !b;
-                    else if (current is int i) newState = i == 0;
-                    DataService.WriteCommand(Source.ConnId, Source.Address, newState);
-                    break;
+                var tag = Source.TagId ?? ConfigMigrationService.GenerateTagId(connection, address);
+                if (DataService.TagManager.GetTagDefinition(tag) != null)
+                    DataService.ForceOverride(tag, target, writeToPlc: false);
+                IsOverridden = true;
+                Quality = TagQuality.Overridden;
             }
-            await Task.CompletedTask;
+            if (!pulse)
+            {
+                await SendAsync(connection, address, target);
+                return;
+            }
+
+            try
+            {
+                var result = await SendAsync(connection, address, true);
+                if (result == WriteOutcome.Accepted && release != null)
+                    await release.Task;
+            }
+            finally
+            {
+                _release = null;
+                var reset = await DataService.WriteCheckedAsync(connection, address, false);
+                if (!_disposed)
+                    FinishFeedback(reset == WriteOutcome.Accepted ? "Сброс отправлен" : "Сброс не подтверждён");
+            }
         }
 
         public override void UpdateFromConfig(WidgetConfig newConfig)

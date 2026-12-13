@@ -62,6 +62,14 @@ public class MockDataCoreService : IDataCoreService, IDisposable
     public IObservable<TagData> TagUpdates => _subject;
     public IObservable<TagSnapshot> SnapshotUpdates => TagManager.SnapshotUpdates;
 
+    public Func<string, string, object, Task<WriteOutcome>>? CheckedWrite { get; set; }
+    public Task<WriteOutcome> WriteCheckedAsync(string connId, string address, object value)
+    {
+        if (CheckedWrite != null) return CheckedWrite(connId, address, value);
+        WriteCommand(connId, address, value);
+        return Task.FromResult(WriteOutcome.Accepted);
+    }
+
     public void WriteCommand(string connId, string address, object value) 
     {
         _values[$"{connId}:{address}"] = value;

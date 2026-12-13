@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -55,6 +56,10 @@ namespace AvaloniaApplication1.Services
                     sim.StartAsync(_simCts.Token).FireAndForget(_logger, context: "SimulationService.Start");
                 }
 
+                if (_dataCore is DataCoreService core)
+                    core.SimulationDrivers = _backgroundSimulators.ToDictionary(
+                        sim => sim.ConnectionId, sim => (IProtocolDriver)sim, StringComparer.OrdinalIgnoreCase);
+
                 // Forward UI WriteCommand / TagUpdates back into MockProtocolDriver for closed-loop control
                 var cmdSub = _dataCore.TagUpdates.Subscribe(tag =>
                 {
@@ -74,6 +79,7 @@ namespace AvaloniaApplication1.Services
 
         public async Task StopSimulationAsync()
         {
+            if (_dataCore is DataCoreService core) core.SimulationDrivers = null;
             _simCts?.Cancel();
             _simCts?.Dispose();
             _simCts = null;

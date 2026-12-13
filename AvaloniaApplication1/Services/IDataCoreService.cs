@@ -5,6 +5,8 @@ using AvaloniaApplication1.Models;
 
 namespace AvaloniaApplication1.Services
 {
+    public enum WriteOutcome { Accepted, Rejected, Offline, Timeout }
+
     public interface IDataCoreService : IAsyncDisposable
     {
         Task StartAsync();
@@ -22,6 +24,7 @@ namespace AvaloniaApplication1.Services
         IObservable<TagSnapshot> SnapshotUpdates { get; }
         
         // Method for UI to "write" a command back to the PLC or MQTT
+        Task<WriteOutcome> WriteCheckedAsync(string connId, string address, object value);
         void WriteCommand(string connId, string address, object value);
         
         object? GetCurrentValue(string connId, string address);

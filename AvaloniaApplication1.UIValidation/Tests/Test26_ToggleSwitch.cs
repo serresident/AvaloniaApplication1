@@ -55,6 +55,10 @@ public static partial class Program
             Console.WriteLine("[UIValidation] Testing ToggleSwitch Multi-Style (Pill, Rocker, Lever) & Dual-Orientation (Horizontal, Vertical) (Test 26)...");
             {
                 var tsMockCore = new MockDataCoreService();
+                tsMockCore.TagManager.Initialize([new TagDefinition
+                {
+                    TagId = ConfigMigrationService.GenerateTagId("plc1", "40010"), ConnId = "plc1", Address = "40010"
+                }]);
                 var tsProjContext = new ProjectContextService { IsDesignMode = false };
 
                 // Test all 6 combinations (3 styles x 2 orientations)

@@ -209,6 +209,26 @@ namespace AvaloniaApplication1.Views.Panels
             }
         }
 
+        private static void PulsePressed(object? sender, PointerPressedEventArgs e)
+        {
+            if (sender is not Border { DataContext: CommandButtonViewModel vm } border ||
+                !e.GetCurrentPoint(border).Properties.IsLeftButtonPressed) return;
+            e.Pointer.Capture(border);
+            vm.BeginPress();
+            e.Handled = true;
+        }
+
+        private static void PulseReleased(object? sender, PointerReleasedEventArgs e)
+        {
+            if (sender is Border { DataContext: CommandButtonViewModel vm }) vm.EndPress();
+            e.Pointer.Capture(null);
+        }
+
+        private static void PulseLost(object? sender, PointerCaptureLostEventArgs e)
+        {
+            if (sender is Border { DataContext: CommandButtonViewModel vm }) vm.EndPress();
+        }
+
         private void OnPanTimerTick(object? sender, EventArgs e)
         {
             var scrollViewer = this.FindControl<ScrollViewer>("DashboardScrollViewer");

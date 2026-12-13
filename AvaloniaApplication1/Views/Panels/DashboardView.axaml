@@ -122,6 +122,7 @@
                       <!-- CommandButton -->
                       <DataTemplate DataType="{x:Type vmWidgets:CommandButtonViewModel}">
                           <canvasOverlays:WidgetChrome CardPadding="0">
+                              <Grid>
                               <scada:CommandButtonControl Command="{Binding ExecuteCommandCommand}"
                                                           Title="{Binding Title}"
                                                           ShowTitle="{Binding ShowTitle}"
@@ -144,6 +145,15 @@
                                                           InactiveShoulderBg="{Binding InactiveShoulderBg}"
                                                           OnLabelBrush="{Binding OnLabelBrush}"
                                                           OffLabelBrush="{Binding OffLabelBrush}" />
+                              <Border IsVisible="{Binding IsMomentary}" Background="Transparent"
+                                      PointerPressed="PulsePressed" PointerReleased="PulseReleased"
+                                      PointerCaptureLost="PulseLost"/>
+                              <Border IsVisible="{Binding HasWriteStatus}" Background="#ED202733" IsHitTestVisible="False"
+                                      VerticalAlignment="Bottom" Padding="3,1" CornerRadius="3">
+                                <TextBlock Text="{Binding WriteStatus}" Foreground="#FFE2A1" FontSize="11"
+                                           TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                              </Border>
+                              </Grid>
                           </canvasOverlays:WidgetChrome>
                       </DataTemplate>
 
