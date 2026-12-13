@@ -235,7 +235,7 @@
                                               <TextBlock Text="{Binding Title}" Foreground="Gray" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                                           </Viewbox>
                                           <Viewbox Grid.Column="2" MaxHeight="14" Stretch="Uniform" HorizontalAlignment="Right">
-                                              <TextBlock Text="{Binding LatestValueDisplay}" Foreground="#00FFCC" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+                                              <TextBlock Text="{Binding LatestValueDisplay}" ToolTip.Tip="{Binding SampleInfo}" Foreground="#00FFCC" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
                                           </Viewbox>
                                       </Grid>
 
@@ -334,7 +334,7 @@
                                                       <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,0,10,2" IsVisible="{Binding IsVisible}">
                                                           <Border Grid.Column="0" Width="8" Height="8" CornerRadius="2" Background="{Binding PenBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
                                                           <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="#BBBBBB" FontSize="9" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                          <TextBlock Grid.Column="2" Text="{Binding LatestFormatted}"
+                                                          <TextBlock Grid.Column="2" Text="{Binding LatestFormatted}" ToolTip.Tip="{Binding SampleInfo}"
                                                                      IsVisible="{Binding $parent[Border].((vmWidgets:RealTimeTrendViewModel)DataContext).ShowLegendLatestValue}"
                                                                      Foreground="White" FontSize="9" FontWeight="Bold" Margin="0,0,3,0" VerticalAlignment="Center" />
                                                           <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2"

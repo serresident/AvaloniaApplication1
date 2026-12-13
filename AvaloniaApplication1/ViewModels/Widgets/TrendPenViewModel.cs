@@ -18,7 +18,24 @@ namespace AvaloniaApplication1.ViewModels.Widgets
         private readonly CompositeDisposable _disposables = new();
         private readonly SerialDisposable _subscriptionDisposable = new();
         private readonly RingBuffer<double> _buffer;
-        private double _latestRawValue;
+        private readonly object _sampleGate = new();
+        private double _latestRawValue = double.NaN;
+        private DateTime? _lastValid;
+        private TagQuality _sampleQuality = TagQuality.Uninitialized;
+        [ObservableProperty] private string _sampleInfo = "Нет данных";
+
+        private void Receive(object? value, TagQuality quality, DateTime? timestamp)
+        {
+            lock (_sampleGate)
+            {
+                _sampleQuality = quality;
+                _latestRawValue = double.NaN;
+                if (quality != TagQuality.Good || !TryConvertDouble(value, out var number) || !double.IsFinite(number)) return;
+                _latestRawValue = number;
+                _lastValid = timestamp ?? DateTime.UtcNow;
+            }
+        }
+
 
         public TrendPenConfig Config { get; private set; }
         public IDataCoreService DataService { get; }
@@ -130,45 +147,17 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
         private void InitializeInitialValue()
         {
-            double initialVal = 0.0;
-            string? connId = Config.Source?.ConnId;
-            string? address = Config.Source?.Address;
-            string? tagId = Config.Source?.TagId;
-
-            if (!string.IsNullOrEmpty(tagId) && DataService.TagManager != null)
+            var source = Config.Source;
+            if (source != null)
             {
-                var snap = DataService.GetTagSnapshot(tagId);
-                if (snap.Value != null && TryConvertDouble(snap.Value, out double sVal))
-                {
-                    initialVal = sVal;
-                }
-                else
-                {
-                    var tagDef = DataService.TagManager.GetTagDefinition(tagId);
-                    if (tagDef != null)
-                    {
-                        if (string.IsNullOrEmpty(connId)) connId = tagDef.ConnId;
-                        if (string.IsNullOrEmpty(address)) address = tagDef.Address;
-                    }
-                }
+                var snapshot = !string.IsNullOrEmpty(source.TagId)
+                    ? DataService.GetTagSnapshot(source.TagId)
+                    : DataService.GetTagSnapshot(source.ConnId, source.Address);
+                Receive(snapshot.Value, snapshot.Quality, snapshot.Timestamp);
             }
+            _buffer.PreFill(double.NaN);
+            PushSample();
 
-            if (initialVal == 0.0 && !string.IsNullOrEmpty(connId) && !string.IsNullOrEmpty(address))
-            {
-                var val = DataService.GetCurrentValue(connId, address);
-                if (val != null && TryConvertDouble(val, out double dVal))
-                {
-                    initialVal = dVal;
-                }
-            }
-
-            _latestRawValue = initialVal;
-            LatestValue = initialVal;
-            StatMin = initialVal;
-            StatMax = initialVal;
-
-            _buffer.PreFill(initialVal);
-            UpdateStatistics();
         }
 
         private void SubscribeToDataService()
@@ -196,13 +185,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 var tagSub = DataService.TagUpdates
                     .Where(t => string.Equals(t.ConnId, connId, StringComparison.OrdinalIgnoreCase) &&
                                 string.Equals(t.Address, address, StringComparison.OrdinalIgnoreCase))
-                    .Subscribe(tag =>
-                    {
-                        if (TryConvertDouble(tag.Value, out double val))
-                        {
-                            _latestRawValue = val;
-                        }
-                    });
+                    .Subscribe(tag => Receive(tag.Value, tag.Quality, tag.Timestamp));
                 composite.Add(tagSub);
             }
 
@@ -210,13 +193,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             {
                 var snapSub = DataService.SnapshotUpdates
                     .Where(s => string.Equals(s.TagId, tagId, StringComparison.OrdinalIgnoreCase))
-                    .Subscribe(s =>
-                    {
-                        if (s.Value != null && TryConvertDouble(s.Value, out double val))
-                        {
-                            _latestRawValue = val;
-                        }
-                    });
+                    .Subscribe(s => Receive(s.Value, s.Quality, s.Timestamp));
                 composite.Add(snapSub);
             }
 
@@ -225,13 +202,20 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
         public void PushSample()
         {
-            double val = _latestRawValue;
+            double val;
+            DateTime? last;
+            TagQuality quality;
+            lock (_sampleGate) { val = _latestRawValue; last = _lastValid; quality = _sampleQuality; }
+            SampleInfo = last == null ? "Нет достоверных данных" :
+                $"Последняя достоверная выборка {last.Value.ToLocalTime():dd.MM HH:mm:ss} · {quality}";
             _buffer.Push(val);
             LatestValue = val;
-            UpdateStatistics();
+            UpdateStatistics(quality);
         }
 
-        public void UpdateStatistics()
+        public void UpdateStatistics() => UpdateStatistics(_sampleQuality);
+
+        private void UpdateStatistics(TagQuality quality)
         {
             if (_buffer.Count == 0) return;
 
@@ -244,15 +228,23 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 if (v > max) max = v;
             }
 
-            StatMin = min;
-            StatMax = max;
-            LatestFormatted = FormatValue(LatestValue);
+            StatMin = min > max ? double.NaN : min;
+            StatMax = min > max ? double.NaN : max;
+            LatestFormatted = double.IsFinite(LatestValue) ? FormatValue(LatestValue) :
+                quality switch
+                {
+                    TagQuality.Stale => "Устарело",
+                    TagQuality.Overridden => "Вручную",
+                    TagQuality.CommFailure or TagQuality.Timeout => "Нет связи",
+                    _ => "—"
+                };
             MinFormatted = FormatValue(StatMin);
             MaxFormatted = FormatValue(StatMax);
         }
 
         public string FormatValue(double value)
         {
+            if (!double.IsFinite(value)) return "—";
             try
             {
                 return string.Format(CultureInfo.InvariantCulture, Format, value);

@@ -104,6 +104,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
         public string Format => string.IsNullOrEmpty(TypedConfig.Format) ? "{0:F1}" : TypedConfig.Format;
 
+        public string SampleInfo => Pens.Count > 0 ? Pens[0].SampleInfo : "Нет данных";
         public string LatestValueDisplay => Pens.Count > 0 ? Pens[0].LatestFormatted : "---";
 
         public bool ShowSetpoint => TypedConfig.ShowSetpoint;
@@ -178,6 +179,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             UpdateAxesScales();
             OnPropertyChanged(nameof(Values));
             OnPropertyChanged(nameof(LatestValueDisplay));
+            OnPropertyChanged(nameof(SampleInfo));
 
             if (IsCrosshairActive && SelectedSliceIndex >= 0)
             {
@@ -210,7 +212,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
                 double pMin = pen.MinValue;
                 double pMax = pen.MaxValue;
-                if (pen.AutoScale)
+                if (pen.AutoScale && double.IsFinite(pen.StatMin) && double.IsFinite(pen.StatMax))
                 {
                     pMin = pen.StatMin;
                     pMax = pen.StatMax;

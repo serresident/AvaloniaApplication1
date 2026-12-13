@@ -688,6 +688,7 @@ namespace AvaloniaApplication1.Controls.Indication
                 double currX = stepX * i;
                 double currY = h - ((currVal - pMin) * invRange * h);
 
+                if (!double.IsFinite(prevY) || !double.IsFinite(currY)) { prevX = currX; prevY = currY; continue; }
                 if (isStep)
                 {
                     // Orthogonal staircase (for discrete 0/1 signals)
@@ -747,7 +748,8 @@ namespace AvaloniaApplication1.Controls.Indication
                 double currX = stepX * i;
                 double currY = h - ((currVal - minY) * invRange * h);
 
-                context.DrawLine(pen, new Point(prevX, prevY), new Point(currX, currY));
+                if (double.IsFinite(prevY) && double.IsFinite(currY))
+                    context.DrawLine(pen, new Point(prevX, prevY), new Point(currX, currY));
 
                 prevX = currX;
                 prevY = currY;
@@ -777,6 +779,7 @@ namespace AvaloniaApplication1.Controls.Indication
 
                     var (pMin, pMax) = GetPenRange(pen);
                     double invRange = 1.0 / (pMax - pMin);
+                    if (!double.IsFinite(pen.Values[sliceIdx])) continue;
                     double val = Math.Clamp(pen.Values[sliceIdx], pMin, pMax);
                     double ptY = h - ((val - pMin) * invRange * h);
 

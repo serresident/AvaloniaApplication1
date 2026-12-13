@@ -679,6 +679,7 @@ public static partial class Program
                 TestAlarmSummary();
                 TestAlarmWindow(mainVm);
                 TestCommandFeedback();
+                TestTrendQuality();
             }
             Console.WriteLine("[UIValidation] SUCCESS: Artifacts generated successfully.");
             }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60));
@@ -686,7 +687,7 @@ public static partial class Program
             {
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (47/47) PASSED SUCCESSFULLY!");
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (48/48) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

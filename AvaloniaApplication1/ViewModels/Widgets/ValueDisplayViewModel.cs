@@ -49,7 +49,7 @@ namespace AvaloniaApplication1.ViewModels.Widgets
 
         protected override void OnTagSnapshotUpdated(TagSnapshot snapshot)
         {
-            if (HasCommError)
+            if (HasCommError || Quality is TagQuality.Uninitialized or TagQuality.OutOfRange or TagQuality.Timeout)
             {
                 DisplayValue = "---";
             }
@@ -67,12 +67,17 @@ namespace AvaloniaApplication1.ViewModels.Widgets
                 return;
             }
 
-            if (HasCommError)
+            if (HasCommError || Quality is TagQuality.Uninitialized or TagQuality.OutOfRange or TagQuality.Timeout)
             {
                 DisplayValue = "---";
                 return;
             }
 
+            if (IsStale)
+            {
+                DisplayValue = "Устарело";
+                return;
+            }
             if (Source == null) return;
             val ??= DataService.GetCurrentValue(Source.ConnId, Source.Address);
 
