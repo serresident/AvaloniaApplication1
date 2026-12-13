@@ -176,6 +176,16 @@ public static partial class Program
                 || targetView.StartsWith("ComponentStudio.", StringComparison.OrdinalIgnoreCase);
             if (studio)
                 window = ComponentStudio.Create(targetView);
+            else if (targetView.StartsWith("RecoveryPrompt"))
+            {
+                sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
+                    targetView.Contains("Gray") ? "IndustrialGray" : "Dark");
+                window = new ConfirmPromptWindow { DataContext = new ConfirmPromptViewModel
+                {
+                    Title = "Восстановление проекта",
+                    Message = "Обнаружен черновик Ректификационная колонна 511.json. Открыть его в отдельной копии? Оригинал останется без изменений."
+                }};
+            }
             else if (targetView.StartsWith("SavePrompt"))
             {
                 sp.GetRequiredService<IThemeService>().SetTheme(targetView.Contains("Light") ? "Light" :
@@ -695,7 +705,8 @@ public static partial class Program
             {
                 await VerifySavedSceneAsync(edited);
                 await TestAlarmHistoryAsync();
-                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (49/49) PASSED SUCCESSFULLY!");
+                await TestRecoveryAsync();
+                Console.WriteLine("[UIValidation] ALL AUTOMATED VALIDATIONS (50/50) PASSED SUCCESSFULLY!");
             }
             Environment.Exit(0);
         }

@@ -122,7 +122,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             IHmiClipboardService? hmiClipboardService = null,
             IThemeService? themeService = null,
             IApplicationLogger? logger = null,
-            IAlarmNotificationService? alarms = null)
+            IAlarmNotificationService? alarms = null, ProjectRecovery? recovery = null)
         {
             _configurationService = configurationService;
             _dataCoreService = dataCoreService;
@@ -133,6 +133,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
             _themeService = themeService;
             _logger = logger;
             _alarms = alarms;
+            _recovery = recovery;
             ProjectContext = projectContext;
 
             if (_themeService != null)
@@ -168,6 +169,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                 CurrentTimeText = DateTime.Now.ToString("HH:mm:ss");
                 CurrentDateText = DateTime.Now.ToString("dd.MM.yyyy");
                 CheckChanges();
+                CheckDraft();
                 UpdateConnectionStatus();
                 UpdateWindowTitle();
             };
@@ -497,6 +499,9 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
             var loadedConfig = await _configurationService.LoadConfigurationAsync(filePath);
             if (version != _loadVersion) return;
+            var restored = await OfferRecoveryAsync(_configurationService.CurrentFilePath);
+            if (restored != null) loadedConfig = restored;
+            if (version != _loadVersion) return;
             await _dataCoreService.StopAsync();
 
             if (version != _loadVersion)
@@ -566,6 +571,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
 
             Dashboard = IsMimicActive ? _mimicDashboard : _mainDashboard;
             MarkSaved(Snapshot());
+            _draftExists = false;
         }
 
         public void Dispose()

@@ -4,12 +4,65 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using AvaloniaApplication1.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using AvaloniaApplication1.Models.Config;
 
 namespace AvaloniaApplication1.ViewModels.Windows.Common;
 
 public partial class MainViewModel
 {
+    private readonly ProjectRecovery? _recovery;
+    private bool _draftExists;
+    private int _seconds;
     private byte[]? _baseline;
+
+    private void CheckDraft()
+    {
+        if (_recovery == null || _saving || _prompting || _baseline == null) return;
+        if (!HasChanges && _draftExists)
+            UpdateDraftAsync(_configurationService.CurrentFilePath, null).FireAndForget(_logger, context: "RemoveDraft");
+        else if (HasChanges && ++_seconds >= 15)
+        {
+            _seconds = 0;
+            try { UpdateDraftAsync(_configurationService.CurrentFilePath, Snapshot()).FireAndForget(_logger, context: "WriteDraft"); }
+            catch (Exception ex) { ShowToast($"Черновик не создан • {ex.Message}"); }
+        }
+    }
+
+    private async Task UpdateDraftAsync(string path, byte[]? data)
+    {
+        if (_recovery == null) return;
+        _draftExists = data != null;
+        try { await _recovery.StoreAsync(path, data); }
+        catch (Exception ex) { ShowToast($"Ошибка черновика • {ex.Message}"); }
+    }
+
+    private async Task<bool> DiscardDraftAsync()
+    {
+        await UpdateDraftAsync(_configurationService.CurrentFilePath, null);
+        return true;
+    }
+
+    private async Task<HmiConfiguration?> OfferRecoveryAsync(string path)
+    {
+        if (_recovery == null) return null;
+        try
+        {
+            var draft = await _recovery.ReadAsync(path);
+            if (draft == null) return null;
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => { }, Avalonia.Threading.DispatcherPriority.Loaded);
+            if (!await _dialogService.ShowConfirmAsync("Восстановление проекта",
+                $"Обнаружен черновик {Path.GetFileName(path)}. Открыть его в отдельной копии? Оригинал останется без изменений."))
+                return null;
+            var copy = await _dialogService.ShowSaveProjectAsDialogAsync(Path.GetFileNameWithoutExtension(path) + "-восстановлен.json");
+            if (string.IsNullOrWhiteSpace(copy) || string.Equals(Path.GetFullPath(path), Path.GetFullPath(copy), StringComparison.OrdinalIgnoreCase))
+                return null;
+            await _configurationService.SaveConfigurationAsync(draft, copy);
+            await UpdateDraftAsync(path, null);
+            return draft;
+        }
+        catch (Exception ex) { ShowToast($"Ошибка восстановления • {ex.Message}"); return null; }
+    }
+
     private bool _prompting;
     private bool _saving;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ProjectCaption))]
@@ -44,7 +97,7 @@ public partial class MainViewModel
         {
             return await _dialogService.AskSaveAsync(CurrentProjectName) switch
             {
-                SaveDecision.Discard => true,
+                SaveDecision.Discard => await DiscardDraftAsync(),
                 SaveDecision.Save => await SaveProjectAsync(false),
                 SaveDecision.SaveAs => await SaveProjectAsync(true),
                 _ => false
@@ -70,6 +123,7 @@ public partial class MainViewModel
                 _currentConfig.Theme = _themeService.CurrentTheme;
                 if (_currentConfig.Project != null) _currentConfig.Project.Theme = _themeService.CurrentTheme;
             }
+            var original = _configurationService.CurrentFilePath;
             var data = Snapshot();
             await _configurationService.SaveConfigurationAsync(_currentConfig, path);
             if (path != null)
@@ -78,6 +132,7 @@ public partial class MainViewModel
                 CurrentProjectName = Path.GetFileName(path);
             }
             MarkSaved(data);
+            if (!HasChanges) await UpdateDraftAsync(original, null);
             ShowToast(HasChanges ? "Есть новые несохранённые изменения" : $"Проект сохранён • {CurrentProjectName}");
             return !HasChanges;
         }

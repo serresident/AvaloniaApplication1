@@ -121,6 +121,9 @@ namespace AvaloniaApplication1
             services.AddSingleton<IApplicationLogger, FileApplicationLogger>();
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IProjectContextService, ProjectContextService>();
+            services.AddSingleton(new ProjectRecovery(System.IO.Path.Combine(
+                System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+                "AvaloniaApplication1", "Recovery")));
             services.AddSingleton<IConfigurationService, ConfigurationService>();
             
             // Factory for protocol drivers

@@ -13,9 +13,11 @@ namespace AvaloniaApplication1.Services
         private readonly IApplicationLogger? _logger;
         private string _configFilePath = "config.json";
 
-        public ConfigurationService(IApplicationLogger? logger = null)
+        private readonly ProjectRecovery? _recovery;
+        public ConfigurationService(IApplicationLogger? logger = null, ProjectRecovery? recovery = null)
         {
             _logger = logger;
+            _recovery = recovery;
         }
         public string CurrentFilePath
         {
@@ -108,7 +110,10 @@ namespace AvaloniaApplication1.Services
                     await output.FlushAsync();
                 }
                 if (!createOnly && File.Exists(target))
+                {
+                    if (_recovery != null) await _recovery.BackupAsync(target);
                     File.Replace(temp, target, null);
+                }
                 else
                     File.Move(temp, target);
                 pending = false;

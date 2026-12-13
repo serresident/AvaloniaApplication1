@@ -8,7 +8,7 @@
         x:DataType="vm:ConfirmPromptViewModel"
         x:CompileBindings="True"
         Title="{Binding Title}"
-        Width="420" Height="220"
+        Width="420" SizeToContent="Height" MaxHeight="500"
         MinWidth="380" MinHeight="180"
         WindowStartupLocation="CenterOwner"
         CanResize="False"
@@ -21,7 +21,9 @@
                 <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
 
-            <TextBlock Grid.Row="1" Text="{Binding Message}" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,4,12" />
+            <ScrollViewer Grid.Row="1" MaxHeight="300">
+            <TextBlock Text="{Binding Message}" Foreground="{DynamicResource ThemeForegroundBrush}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,4,12" />
+            </ScrollViewer>
 
             <Grid Grid.Row="2" ColumnDefinitions="*,12,*">
                 <Button Grid.Column="0" Content="Отмена" Command="{Binding CancelCommand}"
