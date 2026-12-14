@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AvaloniaApplication1.Controls.Indication.ValueDisplayControl"
+             x:Name="Root"
+             x:CompileBindings="False">
+    <Grid>
+        <Grid RowDefinitions="Auto,*" IsVisible="{Binding #Root.StandardLayout}">
+            <Viewbox Grid.Row="0" MaxHeight="14" Stretch="Uniform" HorizontalAlignment="Center" IsVisible="{Binding #Root.ShowTitle}">
+                <TextBlock Text="{Binding #Root.Title}" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="12" HorizontalAlignment="Center" />
+            </Viewbox>
+            <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,1">
+                <TextBlock Text="{Binding #Root.DisplayValue}"
+                           Foreground="{Binding #Root.ValueBrush}"
+                           FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Viewbox>
+        </Grid>
+        <Border IsVisible="{Binding #Root.CompactLayout}"
+                Background="#E0FFFF"
+                BorderBrush="Gray"
+                BorderThickness="1"
+                CornerRadius="1"
+                Padding="5,0,0,0">
+            <Grid RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0"
+                           Text="{Binding #Root.Title}"
+                           Foreground="Gray"
+                           FontSize="13"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Left" />
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" VerticalAlignment="Bottom">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding #Root.CompactValue}"
+                               Foreground="{Binding #Root.ValueBrush}"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding #Root.CompactUnit}"
+                               Foreground="{Binding #Root.ValueBrush}"
+                               FontSize="12"
+                               Margin="5,0,2,2"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

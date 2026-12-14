@@ -1,0 +1,562 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:AvaloniaApplication1.ViewModels.Windows.Common"
+        xmlns:vmCore="clr-namespace:AvaloniaApplication1.ViewModels.Core"
+        xmlns:vmPanels="clr-namespace:AvaloniaApplication1.ViewModels.Panels"
+        xmlns:vmPopups="clr-namespace:AvaloniaApplication1.ViewModels.Popups"
+        xmlns:vPanels="clr-namespace:AvaloniaApplication1.Views.Panels"
+        xmlns:vPopups="clr-namespace:AvaloniaApplication1.Views.Popups"
+        xmlns:c="clr-namespace:AvaloniaApplication1.Converters"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="AvaloniaApplication1.Views.Windows.Common.MainWindow"
+        x:DataType="vm:MainViewModel"
+        x:CompileBindings="True"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/app_icon.png"
+        Width="{Binding WindowWidth}" Height="{Binding WindowHeight}"
+        MinWidth="820" MinHeight="480"
+        CanResize="True" WindowDecorations="Full"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ThemeBackgroundBrush}">
+
+    <Window.Resources>
+        <c:BoolToBrushConverter x:Key="BoolToColor" TrueBrush="#E51400" FalseBrush="#0050EF" />
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Grid#StatusGroups Button:not(.accent), WrapPanel#DesignGroups Button:not(.header-tab), WrapPanel#BottomGroups Button:not(.accent)">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="8,3"/>
+        </Style>
+        <Style Selector="Grid#StatusGroups Button:not(.accent):pointerover /template/ ContentPresenter, WrapPanel#DesignGroups Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ThemeSubtleBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="WrapPanel#DesignGroups Button:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMutedTextBrush}"/>
+            <Setter Property="Opacity" Value="0.65"/>
+        </Style>
+        <Style Selector="Button.header-tab">
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMutedTextBrush}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.header-tab.active">
+            <Setter Property="Background" Value="{DynamicResource ThemeActionBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="WrapPanel#DesignGroups Button">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+    </Window.Styles>
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="F10" Command="{Binding OpenCalculatorCommand}" />
+        <KeyBinding Gesture="F1" Command="{Binding PaletteCommand}" />
+        <KeyBinding Gesture="Ctrl+E" Command="{Binding ToggleDesignModeCommand}" />
+        <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveConfigCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveConfigAsCommand}" />
+        <KeyBinding Gesture="Ctrl+B" Command="{Binding Dashboard.ToggleTreeCommand}"/>
+        <KeyBinding Gesture="Ctrl+I" Command="{Binding Dashboard.ToggleInspectorCommand}"/>
+        <KeyBinding Gesture="Ctrl+H" Command="{Binding Dashboard.ToggleHistoryPanelCommand}"/>
+        <KeyBinding Gesture="Ctrl+0" Command="{Binding Dashboard.ResetZoomCommand}"/>
+        <KeyBinding Gesture="Ctrl+T" Command="{Binding OpenTagManagerCommand}" />
+        <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding Dashboard.UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding Dashboard.RedoCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding Dashboard.RedoCommand}" />
+    </Window.KeyBindings>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Row 0: Top Header Status & Navigation Bar (Always Visible) -->
+        <Border Grid.Row="0" Background="{DynamicResource ThemeHeaderBrush}" Padding="12,4">
+            <Grid x:Name="StatusGroups" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="HMI" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" BorderBrush="{DynamicResource ThemeSeparatorBrush}" BorderThickness="1,0,0,0" Padding="10,0,0,0">
+                        <Panel>
+                            <TextBlock Text="Редактор" IsVisible="{Binding ProjectContext.IsDesignMode}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Исполнение" IsVisible="{Binding !ProjectContext.IsDesignMode}" VerticalAlignment="Center"/>
+                        </Panel>
+                    </Border>
+                    <TextBlock Grid.Column="2" Text="{Binding ProjectCaption}" Foreground="{DynamicResource ThemeMutedTextBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectCaption}" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentTimeText}" ToolTip.Tip="{Binding CurrentDateText}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ConnectionStatusText}" VerticalAlignment="Center" IsVisible="{Binding !ProjectContext.IsDesignMode}"/>
+                    <Button IsVisible="{Binding ProjectContext.IsDesignMode}" Command="{Binding OpenConnectionManagerCommand}" Content="{Binding ConnectionStatusText}" ToolTip.Tip="Подключения"/>
+                    <Button Click="OpenAlarmJournal" Content="{Binding ActiveAlarmsText}" ToolTip.Tip="Открыть журнал аварий"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Сервис ▾">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Header="Системные инструменты…" Command="{Binding ShowSystemToolsCommand}"/>
+                                <MenuItem Header="{Binding ActiveChildWindows.Count, StringFormat='Открыто окон · {0}'}" IsEnabled="False"/>
+                                                <Separator/>
+                                <MenuItem Header="{Binding DensityCaption, StringFormat='Плотность · {0}'}">
+                                    <MenuItem Header="Компактная" Command="{Binding SetDensityCommand}" CommandParameter="Compact"/>
+                                    <MenuItem Header="Обычная" Command="{Binding SetDensityCommand}" CommandParameter="Comfortable"/>
+                                    <MenuItem Header="Сенсорная" Command="{Binding SetDensityCommand}" CommandParameter="Touch"/>
+                                </MenuItem>
+                                <MenuItem Header="Сменить тему" Command="{Binding ToggleThemeCommand}"/>
+                                <MenuItem Header="Калькулятор (F10)" Command="{Binding OpenCalculatorCommand}"/>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Command="{Binding ToggleDesignModeCommand}" Classes="accent" Background="{DynamicResource ThemeActionBrush}" Foreground="White" Padding="12,3" FontSize="13" ToolTip.Tip="Переключить режим (Ctrl+E)">
+                        <StackPanel>
+                            <TextBlock Text="К исполнению" IsVisible="{Binding ProjectContext.IsDesignMode}"/>
+                            <TextBlock Text="В редактор" IsVisible="{Binding !ProjectContext.IsDesignMode}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border Grid.Row="1" Padding="8,2" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ThemeBorderBrush}" Background="{DynamicResource ThemeToolbarBrush}"
+                IsVisible="{Binding ProjectContext.IsDesignMode}">
+            <WrapPanel x:Name="DesignGroups" Orientation="Horizontal">
+                <Menu VerticalAlignment="Center" Background="Transparent">
+                    <MenuItem Header="_Файл">
+                                <MenuItem Header="Открыть демопроект" IsVisible="{Binding ProjectContext.IsDesignMode}" Command="{Binding LoadDemoProjectCommand}"/>
+                        <MenuItem Header="Перенос и сравнение…" Command="{Binding PackageCommand}"/>
+                        <MenuItem Header="Стартовая страница" Command="{Binding HomeCommand}"/>
+                        <MenuItem Header="Открыть…" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O"/>
+                        <MenuItem Header="Сохранить" Command="{Binding SaveConfigCommand}" InputGesture="Ctrl+S"/>
+                        <MenuItem Header="Сохранить как…" Command="{Binding SaveConfigAsCommand}" InputGesture="Ctrl+Shift+S"/>
+                    </MenuItem>
+                    <MenuItem Header="_Правка">
+                        <MenuItem Header="Отменить" Command="{Binding Dashboard.UndoCommand}" IsEnabled="{Binding Dashboard.CanUndo}" InputGesture="Ctrl+Z"/>
+                        <MenuItem Header="Повторить" Command="{Binding Dashboard.RedoCommand}" IsEnabled="{Binding Dashboard.CanRedo}" InputGesture="Ctrl+Y"/>
+                        <MenuItem Header="История" Command="{Binding Dashboard.ToggleHistoryPanelCommand}" InputGesture="Ctrl+H"/>
+                    </MenuItem>
+                    <MenuItem Header="_Вид">
+                        <MenuItem Header="Команды и справка…" Command="{Binding PaletteCommand}"/>
+                        <MenuItem Header="Дерево объектов" Command="{Binding Dashboard.ToggleTreeCommand}" InputGesture="Ctrl+B"/>
+                        <MenuItem Header="Свойства и графика" Command="{Binding Dashboard.ToggleInspectorCommand}" InputGesture="Ctrl+I"/>
+                        <MenuItem Header="Инструменты холста" Command="{Binding Dashboard.ToggleCanvasToolsCommand}"/>
+                        <MenuItem Header="Масштаб 100%" Command="{Binding Dashboard.ResetZoomCommand}" InputGesture="Ctrl+0"/>
+                        <MenuItem Header="Сменить тему" Command="{Binding ToggleThemeCommand}"/>
+                    </MenuItem>
+                    <MenuItem Header="_Проект">
+                        <MenuItem Header="Доступ и журнал" Command="{Binding AccessCommand}"/>
+                        <MenuItem Header="Диагностика" Command="{Binding NoticesCommand}"/>
+                        <MenuItem Header="AI-ассистент" Command="{Binding AssistantCommand}"/>
+                        <MenuItem Header="Проверить проект" Command="{Binding CheckProjectCommand}"/>
+                        <MenuItem Header="Теги" Command="{Binding OpenTagManagerCommand}" InputGesture="Ctrl+T"/>
+                        <MenuItem Header="Подключения" Command="{Binding OpenConnectionManagerCommand}"/>
+                        <MenuItem Header="Настройки" Command="{Binding OpenSettingsCommand}"/>
+                    </MenuItem>
+                </Menu>
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,5,1">
+                    <Border Width="1" Margin="5,5" Background="{DynamicResource ThemeSeparatorBrush}"/>
+                    <Button AutomationProperties.Name="Открыть…" Command="{Binding OpenProjectCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Width="14" Height="14" Data="M1,4 H7 L9,6 H19 V8 H4 L1,17 Z M5,10 H21 L18,18 H2 Z"/>
+                            <TextBlock VerticalAlignment="Center" Text="Открыть…"/>
+                        </StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Сохранить" Command="{Binding SaveConfigCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Width="14" Height="14" Data="M2,2 H16 L20,6 V20 H2 Z M5,3 V9 H15 V3 Z M5,12 V19 H17 V12 Z"/>
+                            <TextBlock VerticalAlignment="Center" Text="Сохранить"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1,5,1">
+                    <Border Width="1" Margin="5,5" Background="{DynamicResource ThemeSeparatorBrush}"/>
+                    <Button AutomationProperties.Name="Отменить" Command="{Binding Dashboard.UndoCommand}" IsEnabled="{Binding Dashboard.CanUndo}" ToolTip.Tip="Отменить (Ctrl+Z)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Width="14" Height="14" Data="M1,9 L9,2 V7 C18,7 21,12 21,20 C18,14 15,12 9,12 V17 Z"/>
+                        </StackPanel>
+                    </Button>
+                    <Button AutomationProperties.Name="Повторить" Command="{Binding Dashboard.RedoCommand}" IsEnabled="{Binding Dashboard.CanRedo}" ToolTip.Tip="Повторить (Ctrl+Y)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Width="14" Height="14" Data="M21,9 L13,2 V7 C4,7 1,12 1,20 C4,14 7,12 13,12 V17 Z"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Content="{Binding Dashboard.HistoryStepsBadgeText}" Command="{Binding Dashboard.ToggleHistoryPanelCommand}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,1">
+                    <Button Content="Слои" Command="{Binding Dashboard.ToggleTreeCommand}"/>
+                    <Border Width="1" Margin="8,5" Background="{DynamicResource ThemeSeparatorBrush}"/>
+                    <Button Content="Обзор" Command="{Binding ShowDashboardCommand}" Classes="header-tab" Classes.active="{Binding !IsMimicActive}"/>
+                    <Button Content="Мнемосхема" Command="{Binding ShowMimicCommand}" Classes="header-tab" Classes.active="{Binding IsMimicActive}"/>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="1" Background="{DynamicResource ThemeToolbarBrush}" Padding="10,3" IsVisible="{Binding !ProjectContext.IsDesignMode}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Classes="header-tab dialogAction" Classes.active="{Binding !IsMimicActive}" Content="Обзор и тренды" Command="{Binding ShowDashboardCommand}"/>
+                    <Button Classes="header-tab dialogAction" Classes.active="{Binding IsMimicActive}" Content="Мнемосхема" Command="{Binding ShowMimicCommand}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding SourceDetails}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourceDetails}"/>
+                <Button Grid.Column="2" Classes="dialogAction" Content="Полный экран · F11" Background="Transparent" BorderThickness="0" Click="FullscreenClick"/>
+            </Grid>
+        </Border>
+        <Border Grid.Row="3" Background="{DynamicResource ThemeHeaderBrush}" Padding="10,4" IsVisible="{Binding !ProjectContext.IsDesignMode}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16">
+                <Button Classes="dialogAction" Click="OpenAlarmJournal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        ToolTip.Tip="Журнал и переход к объекту">
+                    <TextBlock Text="{Binding AlarmBanner}" TextTrimming="CharacterEllipsis"/>
+                </Button>
+                <TextBlock Grid.Column="1" Text="{Binding OperatorName, StringFormat='Оператор · {0}'}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="Архив измерений · не подключён" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+        <Border Grid.Row="3" Background="{DynamicResource ThemeHeaderBrush}" Padding="12,4" IsVisible="{Binding ProjectContext.IsDesignMode}">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
+                <TextBlock Text="Редактор" FontWeight="SemiBold"/>
+                <TextBlock Grid.Column="1" Text="{Binding Dashboard.PointerCoordinates}" MinWidth="120"/>
+                <TextBlock Grid.Column="2" Text="{Binding Dashboard.SelectedWidgetsCount, StringFormat='Выбрано · {0}'}"/>
+                <TextBlock Grid.Column="3" Text="{Binding Dashboard.SelectedWidgetsSummary}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="4" Text="{Binding Dashboard.ZoomScale, StringFormat='Масштаб · {0:P0}'}"/>
+            </Grid>
+        </Border>
+        <!-- Row 2: Main Workspace Canvas & Child Windows -->
+        <Grid Grid.Row="2">
+            <!-- Main Dashboard -->
+            <ContentControl Content="{Binding Dashboard}">
+                <ContentControl.DataTemplates>
+                    <DataTemplate DataType="{x:Type vmPanels:DashboardViewModel}">
+                        <vPanels:DashboardView />
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+
+            <!-- Child Windows Overlay -->
+            <ItemsControl ItemsSource="{Binding ActiveChildWindows}" ZIndex="100" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemContainerTheme>
+                    <ControlTheme TargetType="ContentPresenter" x:DataType="vmCore:ChildWindowViewModel">
+                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                        <Setter Property="ZIndex" Value="{Binding ZIndex}" />
+                    </ControlTheme>
+                </ItemsControl.ItemContainerTheme>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vmCore:ChildWindowViewModel}">
+                        <!-- Child Window Frame -->
+                        <Border Background="{DynamicResource ThemeSurfaceBrush}" 
+                                BorderBrush="{DynamicResource ThemeBorderBrush}" 
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Width="{Binding Width}" 
+                                Height="{Binding Height}"
+                                BoxShadow="0 5 18 0 #55000000"
+                                ClipToBounds="True">
+                            <Grid RowDefinitions="Auto,*">
+                                <!-- Title Bar (Draggable) -->
+                                <Grid Grid.Row="0" 
+                                      ColumnDefinitions="*,Auto,Auto" 
+                                      Background="{DynamicResource ThemeHeaderBrush}" 
+                                      Height="36"
+                                      PointerPressed="OnTitleBarPointerPressed"
+                                      PointerMoved="OnTitleBarPointerMoved"
+                                      PointerReleased="OnTitleBarPointerReleased">
+                                    
+                                    <TextBlock Grid.Column="0" 
+                                               Text="{Binding Title}" 
+                                               Foreground="{DynamicResource ThemeTextPrimaryBrush}" 
+                                               FontSize="14" 
+                                               FontWeight="Bold" 
+                                               VerticalAlignment="Center" 
+                                               Margin="12,0" 
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <!-- Minimize Button -->
+                                    <Button Grid.Column="1" 
+                                            Command="{Binding ToggleMinimizeCommand}"
+                                            Content="🗕" 
+                                            Background="Transparent" 
+                                            Foreground="{DynamicResource ThemeTextSecondaryBrush}" 
+                                            Width="36" Height="36" 
+                                            CornerRadius="0"
+                                            VerticalContentAlignment="Center" 
+                                            HorizontalContentAlignment="Center"
+                                            BorderThickness="0"
+                                            ToolTip.Tip="Свернуть окно">
+                                        <Button.Styles>
+                                            <Style Selector="Button:pointerover">
+                                                <Setter Property="Background" Value="{DynamicResource ThemeSubtleBrush}"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </Style>
+                                        </Button.Styles>
+                                    </Button>
+                                    
+                                    <!-- Close Button -->
+                                    <Button Grid.Column="2" 
+                                            Command="{Binding CloseCommand}"
+                                            Content="✕" 
+                                            Background="Transparent" 
+                                            Foreground="{DynamicResource ThemeTextSecondaryBrush}" 
+                                            Width="36" Height="36" 
+                                            CornerRadius="0"
+                                            VerticalContentAlignment="Center" 
+                                            HorizontalContentAlignment="Center"
+                                            BorderThickness="0"
+                                            ToolTip.Tip="Закрыть окно">
+                                        <Button.Styles>
+                                            <Style Selector="Button:pointerover">
+                                                <Setter Property="Background" Value="#E81123"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </Style>
+                                        </Button.Styles>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Panel Content Area -->
+                                <Grid Grid.Row="1" Background="{DynamicResource ThemeSurfaceBrush}" IsVisible="{Binding !IsMinimized}">
+                                    <ContentControl Content="{Binding Content}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                        <ContentControl.DataTemplates>
+                                            <DataTemplate DataType="{x:Type vmPanels:DashboardViewModel}">
+                                                <vPanels:DashboardView />
+                                            </DataTemplate>
+                                            <DataTemplate DataType="{x:Type vmPopups:ValveControlPopupViewModel}">
+                                                <vPopups:ValveControlPopupView />
+                                            </DataTemplate>
+                                            <DataTemplate DataType="{x:Type vmPopups:PumpFaceplateViewModel}">
+                                                <vPopups:PumpFaceplateView />
+                                            </DataTemplate>
+                                            <DataTemplate DataType="{x:Type vmPopups:NumpadViewModel}">
+                                                <vPopups:NumpadView />
+                                            </DataTemplate>
+                                            <DataTemplate DataType="{x:Type vmPopups:CalculatorViewModel}">
+                                                <vPopups:CalculatorView />
+                                            </DataTemplate>
+                                        </ContentControl.DataTemplates>
+                                    </ContentControl>
+
+                                    <!-- Bottom-right Resize Handle -->
+                                    <Border HorizontalAlignment="Right" 
+                                            VerticalAlignment="Bottom" 
+                                            Width="16" Height="16" 
+                                            Background="Transparent"
+                                            Cursor="BottomRightCorner"
+                                            PointerPressed="OnResizeHandlePointerPressed"
+                                            PointerMoved="OnResizeHandlePointerMoved"
+                                            PointerReleased="OnResizeHandlePointerReleased">
+                                        <Path Data="M 12 4 L 12 12 L 4 12 Z M 12 8 L 12 12 L 8 12 Z" 
+                                              Fill="#66FFFFFF" 
+                                              HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"
+                                              Width="8" Height="8"/>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Global Toast Notification overlay -->
+            <Border HorizontalAlignment="Center" 
+                    VerticalAlignment="Bottom" 
+                    Margin="0,0,0,50" 
+                    Background="{DynamicResource ThemeSurfaceBrush}" 
+                    BorderBrush="{DynamicResource ThemeBorderBrush}" 
+                    BorderThickness="1.5" 
+                    CornerRadius="6" 
+                    Padding="16,10" 
+                    IsVisible="{Binding IsToastVisible}"
+                    BoxShadow="0 4 12 0 #88000000"
+                    ZIndex="9999"
+                    IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="i" FontSize="16" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ToastMessage}" MaxWidth="660" TextWrapping="Wrap" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Border Grid.RowSpan="4" ZIndex="9000" Margin="24" Padding="14" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="860" MaxHeight="480" IsVisible="{Binding CheckVisible}">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                <TextBlock Text="{Binding CheckTitle}" FontWeight="Bold" TextWrapping="Wrap"/>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Issues}" DoubleTapped="OnIssueTapped"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                <WrapPanel Grid.Row="2">
+                    <Button Content="Проверить снова" Command="{Binding CheckProjectCommand}"/>
+                    <Button Content="Закрыть" Command="{Binding HideCheckCommand}"/>
+                </WrapPanel>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding HomeVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideHomeCommand}"/>
+                    <TextBlock Text="Стартовая страница" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding ProjectDetails}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Создать проект" FontWeight="Bold"/>
+                        <TextBox Text="{Binding NewName}" PlaceholderText="Название проекта"/>
+                        <CheckBox IsChecked="{Binding TankTemplate}" Content="Добавить ёмкость и индикатор уровня"/>
+                        <Button Content="Создать в новом файле…" Command="{Binding NewFromTemplateCommand}"/>
+                        <TextBlock Text="Последние проекты" FontWeight="Bold"/>
+                        <ListBox MaxHeight="130" ItemsSource="{Binding RecentPaths}" SelectedItem="{Binding RecentPath}" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                        <Button Content="Открыть или найти перемещённый файл…" Command="{Binding OpenRecentCommand}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding PackageVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HidePackageCommand}"/>
+                    <TextBlock Text="Перенос проекта" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Пакет ZIP содержит проект, символы, настройки подключений и пароли в открытом виде. Храните его в защищённом месте." TextWrapping="Wrap"/>
+                        <Button Content="Экспорт в новый ZIP…" Command="{Binding ExportPackageCommand}"/>
+                        <Button Content="Выбрать ZIP и сравнить…" Command="{Binding ComparePackageCommand}"/>
+                        <TextBlock Text="{Binding Comparison}" TextWrapping="Wrap"/>
+                        <Button Content="Импортировать и открыть в новом файле…" Command="{Binding ImportPackageCommand}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding PaletteVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HidePaletteCommand}"/>
+                    <TextBlock Text="Команды и справка" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Ctrl+P и Ctrl+Shift+P — поиск команд. F11 — полный экран. Выберите команду для запуска или смены клавиш." TextWrapping="Wrap"/>
+                        <TextBox Name="CommandSearch" Text="{Binding Query}" PlaceholderText="Найти команду"/>
+                        <ListBox MaxHeight="130" ItemsSource="{Binding Matches}" SelectedItem="{Binding ChosenCommand}" SelectionChanged="CommandPicked"/>
+                        <WrapPanel>
+                            <Button Content="Выполнить" Click="RunChosen"/>
+                            <TextBox MinWidth="150" Text="{Binding KeyText}" PlaceholderText="Ctrl+K"/>
+                            <Button Content="Назначить" Click="AssignKey"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding KeyHint}" TextWrapping="Wrap"/>
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding ProfileNames}" SelectedIndex="{Binding Slot}"/>
+                            <Button Content="Записать профиль" Click="SaveSlot"/>
+                            <Button Content="Загрузить профиль" Click="LoadSlot"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding AccessVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideAccessCommand}"/>
+                    <TextBlock Text="Доступ и журнал" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding SessionDetails}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Учётная запись системы. Для назначения ролей используется users.json рядом с приложением." TextWrapping="Wrap"/>
+                        <ListBox MaxHeight="320" ItemsSource="{Binding AuditRows}" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding NoticesVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideNoticesCommand}"/>
+                    <TextBlock Text="Диагностика и уведомления" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding ConnectionsSummary}" TextWrapping="Wrap"/>
+                        <TextBlock Text="События текущего сеанса • до 250 групп" FontWeight="Bold"/>
+                        <ListBox ItemsSource="{Binding Events}" MaxHeight="310" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9100" Margin="24" Padding="16" CornerRadius="8"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1" MaxWidth="800" MaxHeight="490" IsVisible="{Binding AssistantVisible}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideAssistantCommand}"/>
+                    <TextBlock Text="AI • выбранные объекты" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="8">
+                        <TextBox Text="{Binding Endpoint}" PlaceholderText="URL Chat Completions"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <TextBox Text="{Binding ModelName}" PlaceholderText="Имя модели"/>
+                            <TextBox Grid.Column="1" Text="{Binding ModelKey}" PasswordChar="●" PlaceholderText="Ключ на время сеанса"/>
+                        </Grid>
+                        <TextBox Text="{Binding Question}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="90"/>
+                        <TextBlock Text="Текст для отправки • до 100 выделенных объектов. Не вводите секреты в запрос." TextWrapping="Wrap"/>
+                        <TextBox Text="{Binding ContextPreview,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="100"/>
+                        <WrapPanel>
+                            <Button Content="Формат графики" Command="{Binding RequestDrawingCommand}"/>
+                            <Button Content="Обновить выбор" Command="{Binding CollectContextCommand}"/>
+                            <Button Content="Отправить" Command="{Binding SendModelCommand}"/>
+                            <Button Content="Отмена" Command="{Binding SendModelCancelCommand}"/>
+                        </WrapPanel>
+                        <TextBox Text="{Binding ModelResult}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="160" PlaceholderText="Ответ модели"/>
+                        <Button Content="Проверить и показать изменения" Command="{Binding ReviewDrawingCommand}"/>
+                        <TextBlock Text="{Binding ProposalText}" TextWrapping="Wrap"/>
+                        <Button Content="Подтвердить и применить" Command="{Binding AcceptDrawingCommand}" IsVisible="{Binding ProposalReady}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <Border Grid.RowSpan="4" ZIndex="9200" Margin="20" Padding="16" CornerRadius="6" MaxWidth="480"
+                HorizontalAlignment="Center" VerticalAlignment="Center" BorderThickness="1" BoxShadow="0 5 18 0 #55000000"
+                Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}"
+                IsVisible="{Binding SystemToolsVisible}">
+            <StackPanel Spacing="10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Закрыть" Command="{Binding HideSystemToolsCommand}"/>
+                    <TextBlock Text="Системные инструменты" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                </DockPanel>
+                <TextBlock Text="{Binding SystemToolsPlatform}"/>
+                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+                    <TextBlock Text="Браузер" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button Grid.Column="1" Content="Открыть" Command="{Binding OpenSystemBrowserCommand}"/>
+                    <Button Grid.Column="2" Content="Закрыть" Command="{Binding CloseSystemBrowserCommand}"/>
+                    <TextBlock Grid.Row="1" Text="Диспетчер задач" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button Grid.Row="1" Grid.Column="1" Content="Открыть" Command="{Binding OpenSystemMonitorCommand}"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="Закрыть" Command="{Binding CloseSystemMonitorCommand}"/>
+                </Grid>
+                <Separator/>
+                <Button Content="Перезагрузить компьютер…" Command="{Binding RebootSystemCommand}"
+                        Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"/>
+                <TextBlock Text="{Binding SystemToolsStatus}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

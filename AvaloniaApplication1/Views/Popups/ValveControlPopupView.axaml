@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:AvaloniaApplication1.ViewModels.Popups"
+             xmlns:c="clr-namespace:AvaloniaApplication1.Converters"
+             mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="380"
+             x:Class="AvaloniaApplication1.Views.Popups.ValveControlPopupView"
+             x:DataType="vm:ValveControlPopupViewModel"
+             Background="{DynamicResource ThemeSurfaceBrush}">
+
+    <UserControl.Resources>
+        <c:HexToBrushConverter x:Key="HexToBrush" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Button.mode">
+            <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="6,3"/>
+        </Style>
+        <Style Selector="Button.mode:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ThemeActionBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="*,Auto" Margin="12,9">
+        <ScrollViewer Name="ValveScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="5" IsVisible="{Binding HasModeTag}">
+                    <TextBlock Text="Режим" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <Button Grid.Column="1" Classes="mode" Content="Ручной" Command="{Binding ToggleManualCommand}" IsEnabled="{Binding !IsManualMode}"/>
+                    <Button Grid.Column="2" Classes="mode" Content="Авто" Command="{Binding ToggleAutoCommand}" IsEnabled="{Binding IsManualMode}"/>
+                </Grid>
+                <!-- Regulating Inputs (Setpoint slider + numeric input field) -->
+                <StackPanel Spacing="8" IsVisible="{Binding IsRegulating}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Уставка" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="13" VerticalAlignment="Center"/>
+                        
+                        <!-- Clickable Setpoint Input Field -->
+                        <Button Grid.Column="1" 
+                                Command="{Binding ToggleKeypadCommand}" 
+                                IsEnabled="{Binding IsManualMode}"
+                                Background="{DynamicResource ThemeSurfaceBrush}"
+                                BorderBrush="{DynamicResource ThemeActionBrush}"
+                                BorderThickness="1.5" 
+                                CornerRadius="4" 
+                                Padding="14,6"
+                                Cursor="Hand">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Text="{Binding TempSetpoint, StringFormat=\{0:F0\}}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="18" FontWeight="Bold" />
+                                <TextBlock Text="%" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock Text="✏️" Foreground="{DynamicResource ThemeMutedTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="5,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Slider -->
+                    <Slider x:Name="SetpointSlider" 
+                            Minimum="0" Maximum="100" 
+                            Value="{Binding TempSetpoint, Mode=TwoWay}" 
+                            IsEnabled="{Binding IsManualMode}"
+                            TickFrequency="1" IsSnapToTickEnabled="True"
+                            ToolTip.Tip="{Binding SliderTooltipText}"
+                            Padding="10,0"
+                            Height="38" />
+                </StackPanel>
+
+                <!-- Write Button (for Regulating only) -->
+                <Button Content="Записать значение" 
+                        Command="{Binding WriteSetpointCommand}"
+                        IsVisible="{Binding IsRegulating}"
+                        IsEnabled="{Binding IsManualMode}"
+                        Background="{DynamicResource ThemeActionBrush}" Foreground="White"
+                        Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        FontWeight="Bold" FontSize="13" CornerRadius="4" />
+
+                <!-- Action Buttons (Open/Close, visible for both regulating and cutoff) -->
+                <Grid ColumnDefinitions="*,*" IsEnabled="{Binding IsManualMode}">
+                    <Button Grid.Column="0" 
+                            Content="{Binding OpenButtonText}" 
+                            Command="{Binding WriteCutoffOpenCommand}"
+                            Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"
+                            MinHeight="34" Margin="0,0,4,0"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            FontWeight="Bold" FontSize="13" CornerRadius="4"/>
+                    <Button Grid.Column="1" 
+                            Content="{Binding CloseButtonText}" 
+                            Command="{Binding WriteCutoffCloseCommand}"
+                            Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"
+                            MinHeight="34" Margin="4,0,0,0"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            FontWeight="Bold" FontSize="13" CornerRadius="4"/>
+                </Grid>
+
+                <!-- Real-time Indicators Section -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Команда" FontSize="12" Foreground="{DynamicResource ThemeMutedTextBrush}"/>
+                        <TextBlock Text="{Binding ValveViewModel.Setpoint, StringFormat=\{0:F1\}%}" IsVisible="{Binding IsRegulating}" FontWeight="SemiBold"/>
+                        <TextBlock IsVisible="{Binding !IsRegulating}" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}">
+                            <TextBlock.Text>
+                                <Binding Path="ValveViewModel.Setpoint">
+                                    <Binding.Converter>
+                                        <c:BoolToStringConverter TrueString="Открыть" FalseString="Закрыть"/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="Обратная связь" FontSize="12" Foreground="{DynamicResource ThemeMutedTextBrush}"/>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <Ellipse Width="10" Height="10" VerticalAlignment="Center" Stroke="{DynamicResource ThemeBorderBrush}" Fill="{Binding ValveViewModel.CurrentColor, Converter={StaticResource HexToBrush}}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding ValveViewModel.Feedback, StringFormat=\{0:F1\}%}" IsVisible="{Binding IsRegulating}" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1" Text="{Binding ValveViewModel.DisplayValue}" IsVisible="{Binding !IsRegulating}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+                <ProgressBar Name="FeedbackScale" Minimum="0" Maximum="100" Value="{Binding ValveViewModel.Feedback}" MinWidth="0" Height="6"
+                             Foreground="{Binding ValveViewModel.CurrentColor, Converter={StaticResource HexToBrush}}" Background="{DynamicResource ThemeBorderBrush}"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding HasClosedFeedbackSource}">
+                    <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource ThemeMutedTextBrush}"/>
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource ThemeSuccessBrush}" IsVisible="{Binding IsOpenLimitSwitch}"/>
+                        <TextBlock Grid.Column="1" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="12" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                                <Binding Path="IsOpenLimitSwitch">
+                                    <Binding.Converter>
+                                        <c:BoolToStringConverter TrueString="SQH открыт · 1" FalseString="SQH открыт · 0"/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Grid>
+                    <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource ThemeMutedTextBrush}"/>
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource ThemeSuccessBrush}" IsVisible="{Binding IsClosedLimitSwitch}"/>
+                        <TextBlock Grid.Column="1" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontSize="12" TextWrapping="Wrap">
+                            <TextBlock.Text>
+                                <Binding Path="IsClosedLimitSwitch">
+                                    <Binding.Converter>
+                                        <c:BoolToStringConverter TrueString="SQL закрыт · 1" FalseString="SQL закрыт · 0"/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Grid>
+                </Grid>
+                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ThemeSeparatorBrush}" Padding="0,7,0,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Рассогласование" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ThemeMutedTextBrush}"/>
+                            <TextBlock Text="{Binding AlarmStateText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" IsVisible="{Binding !ValveViewModel.IsAlarmActive}"/>
+                            <TextBlock Text="{Binding AlarmStateText}" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource ThemeFailureBrush}" IsVisible="{Binding ValveViewModel.IsAlarmActive}"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Отключить" Command="{Binding DisableAlarmCommand}" IsVisible="{Binding !ValveViewModel.AlarmDisabled}"/>
+                        <Button Grid.Column="1" Content="Сброс / включить" Command="{Binding ResetAlarmCommand}" IsVisible="{Binding ValveViewModel.AlarmDisabled}"/>
+                    </Grid>
+                </Border>
+                <CheckBox Name="AlarmOption" IsChecked="{Binding ValveViewModel.AlarmDisabled, Mode=TwoWay}">
+                    <TextBlock Text="Отключить сигнализацию рассогласования" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                </CheckBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Column 1: Right Side - Virtual Numeric Keypad Panel -->
+        <Border Grid.Column="1" 
+                IsVisible="{Binding IsKeypadVisible}"
+                Background="{DynamicResource ThemeSurfaceBrush}"
+                BorderBrush="{DynamicResource ThemeBorderBrush}"
+                BorderThickness="1.5" 
+                CornerRadius="6" 
+                Padding="10" 
+                Width="190"
+                Margin="10,0,0,0">
+            <Grid RowDefinitions="Auto,*">
+                <!-- Numpad Display -->
+                <Border Grid.Row="0" Background="{DynamicResource ThemeBackgroundBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4" Margin="0,0,0,8" Height="40">
+                    <TextBlock Text="{Binding SetpointInputText}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0"/>
+                </Border>
+
+                <!-- Numpad Grid -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*,*" RowDefinitions="*,*,*,*,*" Margin="-2">
+                    <Grid.Styles>
+                        <Style Selector="Button">
+                            <Setter Property="FontSize" Value="18"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="Margin" Value="2"/>
+                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                            <Setter Property="VerticalAlignment" Value="Stretch"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="Background" Value="{DynamicResource ThemeSubtleBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                        </Style>
+                    </Grid.Styles>
+
+                    <Button Grid.Row="0" Grid.Column="0" Content="7" Command="{Binding NumpadAppendCommand}" CommandParameter="7"/>
+                    <Button Grid.Row="0" Grid.Column="1" Content="8" Command="{Binding NumpadAppendCommand}" CommandParameter="8"/>
+                    <Button Grid.Row="0" Grid.Column="2" Content="9" Command="{Binding NumpadAppendCommand}" CommandParameter="9"/>
+
+                    <Button Grid.Row="1" Grid.Column="0" Content="4" Command="{Binding NumpadAppendCommand}" CommandParameter="4"/>
+                    <Button Grid.Row="1" Grid.Column="1" Content="5" Command="{Binding NumpadAppendCommand}" CommandParameter="5"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="6" Command="{Binding NumpadAppendCommand}" CommandParameter="6"/>
+
+                    <Button Grid.Row="2" Grid.Column="0" Content="1" Command="{Binding NumpadAppendCommand}" CommandParameter="1"/>
+                    <Button Grid.Row="2" Grid.Column="1" Content="2" Command="{Binding NumpadAppendCommand}" CommandParameter="2"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="3" Command="{Binding NumpadAppendCommand}" CommandParameter="3"/>
+
+                    <Button Grid.Row="3" Grid.Column="0" Content="0" Command="{Binding NumpadAppendCommand}" CommandParameter="0"/>
+                    <Button Grid.Row="3" Grid.Column="1" Content="00" Command="{Binding NumpadAppendCommand}" CommandParameter="00"/>
+                    <Button Grid.Row="3" Grid.Column="2" Content="⌫" Command="{Binding NumpadBackspaceCommand}" Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"/>
+
+                    <Button Grid.Row="4" Grid.Column="0" Content="C" Command="{Binding NumpadClearCommand}" Background="{DynamicResource ThemeDangerActionBrush}" Foreground="White"/>
+                    <Button Grid.Row="4" Grid.Column="1" Content="Esc" Command="{Binding NumpadCancelCommand}" FontSize="12" Background="{DynamicResource ThemeBorderBrush}"/>
+                    <Button Grid.Row="4" Grid.Column="2" Content="Ent" Command="{Binding NumpadConfirmCommand}" Background="{DynamicResource ThemePositiveActionBrush}" Foreground="White"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

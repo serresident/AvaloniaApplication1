@@ -1,0 +1,283 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:AvaloniaApplication1.ViewModels.Windows.Common"
+        xmlns:cfg="clr-namespace:AvaloniaApplication1.Models.Config"
+        xmlns:c="clr-namespace:AvaloniaApplication1.Converters"
+        mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="550"
+        x:Class="AvaloniaApplication1.Views.Windows.Common.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        x:CompileBindings="True"
+        Title="Настройки системы и мнемосхемы"
+        Width="700" Height="550"
+        MinWidth="600" MinHeight="450"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource ThemeBackgroundBrush}">
+
+    <Window.Resources>
+        <c:BoolToStringConverter x:Key="BoolToSimText" TrueString="⏹️ Остановить симуляцию" FalseString="▶️ Запустить симуляцию" />
+        <c:BoolToBrushConverter x:Key="BoolToSimBg" TrueBrush="#D50000" FalseBrush="#00897B" />
+    </Window.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{DynamicResource ThemeSurfaceBrush}" CornerRadius="6" Padding="14,10" Margin="0,0,0,12" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" Text="⚙️" FontSize="24" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Настройки мнемосхемы и проекта" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ThemeForegroundBrush}" />
+                    <TextBlock Text="Конфигурация технологической схемы, параметров защиты и коммуникаций" FontSize="12" Foreground="{DynamicResource ThemeMutedTextBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Tab Control -->
+        <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}" Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+            <!-- TAB 1: Проект -->
+            <TabItem Header="Проект и файл" FontSize="13">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" Margin="10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Название технологического проекта:" Foreground="{DynamicResource ThemeForegroundBrush}" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding ProjectName, Mode=TwoWay}"
+                                     Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeInfoBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" Height="32" CornerRadius="4" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Версия проекта:" Foreground="{DynamicResource ThemeForegroundBrush}" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding ProjectVersion, Mode=TwoWay}"
+                                     Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeInfoBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" Height="32" CornerRadius="4" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Тема оформления интерфейса:" Foreground="{DynamicResource ThemeForegroundBrush}" FontWeight="SemiBold" />
+                            <ComboBox SelectedItem="{Binding Theme, Mode=TwoWay}" HorizontalAlignment="Stretch" Height="32">
+                                <x:String>Dark</x:String>
+                                <x:String>Light</x:String>
+                                <x:String>IndustrialGray</x:String>
+                            </ComboBox>
+                            <TextBlock Text="Переключение темы: Dark (темная), Light (светлая) или IndustrialGray (ISA-101 серый)."
+                                       FontSize="11" Foreground="{DynamicResource ThemeMutedTextBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Текущий файл конфигурации (JSON):" Foreground="{DynamicResource ThemeForegroundBrush}" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding CurrentFilePath}"
+                                     IsReadOnly="True"
+                                     Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeWarningBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" Height="32" CornerRadius="4" />
+                        </StackPanel>
+
+                        <Border Background="{DynamicResource ThemeSubtleBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,0">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Плотность интерфейса" FontWeight="SemiBold"/>
+                                <ComboBox SelectedIndex="{Binding DensityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem>Компактная · 30 DIP</ComboBoxItem>
+                                    <ComboBoxItem>Обычная · 34 DIP</ComboBoxItem>
+                                    <ComboBoxItem>Сенсорная · 46 DIP</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: Мнемосхема -->
+            <TabItem Header="Мнемосхема" FontSize="13">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="16" Margin="10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Размер ячейки сетки мнемосхемы (пикселей):" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                <Slider Grid.Column="0"
+                                        Minimum="5" Maximum="40"
+                                        Value="{Binding MimicCellSize, Mode=TwoWay}"
+                                        VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding MimicCellSize, StringFormat='{}{0} px'}"
+                                           Foreground="{DynamicResource ThemeSuccessBrush}" FontWeight="Bold" FontSize="14"
+                                           VerticalAlignment="Center" Margin="12,0,0,0" Width="60" />
+                            </Grid>
+                            <TextBlock Text="Рекомендуемый шаг: 10 px для схемы 1024x768" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Масштаб по умолчанию (Zoom Scale):" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                <Slider Grid.Column="0"
+                                        Minimum="0.5" Maximum="2.0"
+                                        Value="{Binding MimicZoomScale, Mode=TwoWay}"
+                                        VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding MimicZoomScale, StringFormat='{}{0:P0}'}"
+                                           Foreground="{DynamicResource ThemeSuccessBrush}" FontWeight="Bold" FontSize="14"
+                                           VerticalAlignment="Center" Margin="12,0,0,0" Width="60" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 3: Безопасность -->
+            <TabItem Header="Безопасность" FontSize="13">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="16" Margin="10">
+                        <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <StackPanel Spacing="10">
+                                <CheckBox IsChecked="{Binding RequirePassword, Mode=TwoWay}"
+                                          Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontWeight="SemiBold">
+                                    <TextBlock Text="Запрашивать пароль при входе в режим редактирования (Design Mode)"
+                                               TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </CheckBox>
+                                <TextBlock Text="Защищает мнемосхему от случайного изменения оператором в процессе технологического процесса."
+                                           FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="28,0,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Spacing="6" IsVisible="{Binding RequirePassword}">
+                            <TextBlock Text="Пароль администратора для режима редактирования:" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding DesignPassword, Mode=TwoWay}"
+                                     PasswordChar="●"
+                                     Background="{DynamicResource ThemeBackgroundBrush}" Foreground="{DynamicResource ThemeAccentBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" Height="36" CornerRadius="4" />
+                            <TextBlock Text="По умолчанию: 1234. Поддерживаются любые символы и цифры." FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 4: Связь -->
+            <TabItem Header="Связь и драйверы" FontSize="13">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" Margin="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Сконфигурированные подключения:" Foreground="{DynamicResource ThemeTextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1"
+                                    Content="Менеджер подключений..."
+                                    Command="{Binding OpenConnectionsManagerCommand}"
+                                    Background="{DynamicResource ThemeManualActionBrush}" Foreground="White"
+                                    Padding="10,6" CornerRadius="4" />
+                        </Grid>
+
+                        <ListBox ItemsSource="{Binding Connections}"
+                                 Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="4"
+                                 MinHeight="140">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="cfg:ConnectionConfig">
+                                    <Border Padding="6,4" BorderBrush="#2D2D30" BorderThickness="0,0,0,1">
+                                        <Grid ColumnDefinitions="100,120,*,80">
+                                            <TextBlock Grid.Column="0" Text="{Binding Id}" FontWeight="Bold" Foreground="{DynamicResource ThemeSuccessBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Type}" Foreground="{DynamicResource ThemeWarningBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Host}" Foreground="{DynamicResource ThemeInfoBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding PollIntervalMs, StringFormat='{}{0} ms'}" Foreground="{DynamicResource ThemeTextSecondaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 5: Симуляция -->
+            <TabItem Header="Симуляция" FontSize="13">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="16" Margin="10">
+                        <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Управление программным симулятором техпроцесса" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" FontSize="14" />
+                                <TextBlock Text="Симулятор генерирует тестовые значения расхода, температуры, уровня и давления при отсутствии физического подключения к ПЛК."
+                                           FontSize="12" Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+                                    <Button Content="{Binding IsSimulationRunning, Converter={StaticResource BoolToSimText}}"
+                                            Command="{Binding ToggleSimulationCommand}"
+                                            Background="{Binding IsSimulationRunning, Converter={StaticResource BoolToSimBg}}"
+                                            Foreground="White" FontWeight="Bold" Padding="16,8" CornerRadius="6" />
+
+                                    <Button Content="Сброс параметров"
+                                            Command="{Binding ResetSimulationCommand}"
+                                            Background="{DynamicResource ThemeSubtleBrush}" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Padding="14,8" CornerRadius="6" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 6: Справка и горячие клавиши -->
+            <TabItem Header="Справка" FontSize="13">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" Margin="10">
+                        <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="⌨️ Горячие клавиши оператора и инженера" FontWeight="Bold" Foreground="{DynamicResource ThemeSuccessBrush}" FontSize="14" />
+                                
+                                <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4,0,0">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="F10" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Открыть технологический калькулятор и конвертер величин" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Ctrl + E" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Переключение режима Редактирования / Исполнения (Design / Runtime)" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Ctrl + S" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Сохранить текущий проект конфигурации мнемосхемы" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Ctrl + Shift + S" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Сохранить проект как новый JSON файл" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Ctrl + O" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Загрузить проект конфигурации мнемосхемы" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Ctrl + ," FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="Открыть настройки проекта, симуляции и безопасности" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="2x Клик (Design)" FontWeight="Bold" Foreground="{DynamicResource ThemeInfoBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="Открыть окно редактирования свойств и адресов виджета" Foreground="{DynamicResource ThemeTextPrimaryBrush}" Margin="0,3" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource ThemeSurfaceBrush}" BorderBrush="{DynamicResource ThemeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="ℹ️ Особенности работы в режиме SCADA / HMI" FontWeight="Bold" Foreground="{DynamicResource ThemeWarningBrush}" FontSize="14" />
+                                <TextBlock Text="• Режим исполнения (Runtime): интерфейс защищен от случайного смещения элементов, кнопки и задвижки работают в оперативном режиме, статус онлайн отображает состояние связи с ПЛК."
+                                           FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="• Отсечные клапаны: поддерживают двухсигнальную обратную связь (концевики SQH - Открыт и SQL - Закрыт) с автоматической диагностикой рассогласования и аварий."
+                                           FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="• Контроллер Wiren Board: IP 10.10.10.234, протоколы Modbus TCP (порт 502) и MQTT (порт 1883)."
+                                           FontSize="12" Foreground="{DynamicResource ThemeTextPrimaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Footer / Action Buttons -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,14,0,0" VerticalAlignment="Center">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding StatusMessage}"
+                       Foreground="{DynamicResource ThemeSuccessBrush}"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+
+            <Button Grid.Column="1"
+                    Content="Отмена"
+                    Command="{Binding CancelCommand}"
+                    Background="{DynamicResource ThemeSubtleBrush}"
+                    Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                    CornerRadius="4"
+                    Padding="14,6"
+                    Margin="0,0,10,0" />
+
+            <Button Grid.Column="2"
+                    Content="Сохранить настройки"
+                    Command="{Binding SaveSettingsCommand}"
+                    Background="{DynamicResource ThemePositiveActionBrush}"
+                    Foreground="White"
+                    FontWeight="Bold"
+                    CornerRadius="4"
+                    Padding="16,6" />
+        </Grid>
+    </Grid>
+</Window>

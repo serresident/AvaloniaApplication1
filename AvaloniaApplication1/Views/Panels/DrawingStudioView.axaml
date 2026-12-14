@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AvaloniaApplication1.ViewModels.Panels"
+             xmlns:core="clr-namespace:AvaloniaApplication1.ViewModels.Core"
+             xmlns:scada="https://github.com/avaloniaapplication1/controls"
+             xmlns:canvas="clr-namespace:AvaloniaApplication1.Views.Canvas"
+             x:Class="AvaloniaApplication1.Views.Panels.DrawingStudioView"
+             x:DataType="vm:DrawingStudio" x:CompileBindings="True">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="{x:Type core:ColorInspectorField}" x:DataType="core:ColorInspectorField">
+      <Grid x:Name="ColorRow" ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto" Margin="0,2" IsVisible="{Binding Matches}">
+        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip.Tip="{Binding Hint}" VerticalAlignment="Center"/>
+        <scada:ColorPickerBox Grid.Column="1"
+            SelectedColorHex="{Binding #ColorRow.((core:ColorInspectorField)DataContext).Value, Mode=TwoWay}"/>
+        <Button Grid.Column="2" Content="↶" Padding="5,2" IsVisible="{Binding Changed}" Command="{Binding ResetCommand}"
+                AutomationProperties.Name="Сбросить значение" ToolTip.Tip="Вернуть исходное значение"/>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource ThemeFailureBrush}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type core:InspectorField}" x:DataType="core:InspectorField">
+      <Grid ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto" Margin="0,2" IsVisible="{Binding Matches}">
+        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip.Tip="{Binding Hint}" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" PlaceholderText="{Binding Placeholder}" MinHeight="28" Padding="7,4"/>
+        <Button Grid.Column="2" Content="↶" Padding="5,2" IsVisible="{Binding Changed}" Command="{Binding ResetCommand}"
+                AutomationProperties.Name="Сбросить значение" ToolTip.Tip="Вернуть исходное значение"/>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource ThemeFailureBrush}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Margin" Value="0,8,0,3"/>
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="Margin" Value="2"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="6,5"/>
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource ThemeCardBackgroundBrush}" BorderThickness="1,0,0,0"
+          BorderBrush="{DynamicResource ThemeBorderBrush}" Padding="14" MinWidth="318" MaxWidth="350">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <TextBlock Text="Графика" FontWeight="SemiBold" FontSize="19" VerticalAlignment="Center"/>
+        <ToggleButton Grid.Column="1" Content="Закрыть" IsChecked="{Binding IsOpen, Mode=TwoWay}"/>
+      </Grid>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="5" Margin="0,0,10,0">
+          <UniformGrid Columns="2">
+            <Button Classes="tool" Content="Выбор" Command="{Binding ChooseCommand}" CommandParameter="Select"/>
+            <Button Classes="tool" Content="Свойства" Command="{Binding InspectCommand}"/>
+            <Button Classes="tool" Content="Прямоугольник" Command="{Binding ChooseCommand}" CommandParameter="Rectangle"/>
+            <Button Classes="tool" Content="Эллипс" Command="{Binding ChooseCommand}" CommandParameter="Ellipse"/>
+            <Button Classes="tool" Content="Линия" Command="{Binding ChooseCommand}" CommandParameter="Line"/>
+            <Button Classes="tool" Content="Текст" Command="{Binding ChooseCommand}" CommandParameter="Text"/>
+            <Button Classes="tool" Content="Ломаная" Command="{Binding ChooseCommand}" CommandParameter="Polyline"/>
+            <Button Classes="tool" Content="Многоугольник" Command="{Binding ChooseCommand}" CommandParameter="Polygon"/>
+          </UniformGrid>
+          <Expander x:Name="LibraryPanel" Header="Библиотека проекта" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Выделите фигуры на холсте и задайте имя символа." TextWrapping="Wrap"/>
+              <TextBox Text="{Binding SymbolName, Mode=TwoWay}" PlaceholderText="Имя символа"/>
+              <Button Content="Сохранить выделение" Command="{Binding StoreSymbolCommand}"/>
+              <Button Content="Импорт SVG…" Click="ImportSvg"/>
+              <ItemsControl ItemsSource="{Binding SymbolCards}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SymbolCard">
+                    <Button Command="{Binding $parent[UserControl].((vm:DrawingStudio)DataContext).PlaceSymbolCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <canvas:GraphicSurface Width="42" Height="42" Layers="{Binding Layers}" ClipToBounds="True"/>
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="165"/>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="Виджеты" Classes="section"/>
+              <ItemsControl ItemsSource="{Binding WidgetCards}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WidgetCard">
+                    <Button Classes="tool" Command="{Binding $parent[UserControl].((vm:DrawingStudio)DataContext).InsertWidgetCommand}" CommandParameter="{Binding}">
+                      <StackPanel Spacing="4">
+                        <Viewbox Height="22" Width="26"><Path Data="{Binding Icon}" Fill="{DynamicResource ThemeInfoBrush}"/></Viewbox>
+                        <TextBlock Text="{Binding Title}" FontSize="11" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Expander>
+          <StackPanel IsVisible="{Binding HasDraft}">
+            <UniformGrid Columns="2">
+              <Button Classes="tool" Content="Копировать стиль" Command="{Binding CopyStyleCommand}"/>
+              <Button Classes="tool" Content="Вставить стиль" Command="{Binding PasteStyleCommand}"/>
+            </UniformGrid>
+            <TextBox Text="{Binding PropertySearch}" PlaceholderText="Найти свойство…"/>
+            <Expander Header="Объект и сетка" IsExpanded="{Binding ObjectExpanded, Mode=TwoWay}" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding Fields}"/>
+            </Expander>
+            <TextBlock Text="{Binding PendingSummary}" TextWrapping="Wrap" Foreground="{DynamicResource ThemeInfoBrush}"
+                       IsVisible="{Binding PendingSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding HasLayers}" Spacing="5">
+            <TextBlock Text="Слой" Classes="section"/>
+            <ComboBox ItemsSource="{Binding Layers}" SelectedIndex="{Binding LayerIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+            <Expander Header="Параметры слоя" Padding="0" IsExpanded="{Binding PartExpanded, Mode=TwoWay}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding PartFields}"/>
+            </Expander>
+            <TextBlock Text="Динамика слоя" Classes="section"/>
+            <ComboBox ItemsSource="{Binding Actions}" SelectedIndex="{Binding ActionIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+            <AutoCompleteBox ItemsSource="{Binding Tags}" Text="{Binding Tag, Mode=TwoWay}" PlaceholderText="Идентификатор тега"/>
+            <TextBlock Text="Предпросмотр диапазона" Classes="section"/>
+            <Border MinHeight="86" Background="{DynamicResource ThemeBackgroundBrush}" ClipToBounds="True" Padding="12">
+              <Viewbox MaxHeight="116" MaxWidth="220" Stretch="Uniform">
+                <canvas:GraphicSurface Layers="{Binding Preview}" Width="{Binding PreviewWidth}" Height="{Binding PreviewHeight}" />
+              </Viewbox>
+            </Border>
+            <Slider Minimum="0" Maximum="100" Value="{Binding PreviewPercent, Mode=TwoWay}"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+      <StackPanel Grid.Row="2" Spacing="8" Margin="0,8,0,0">
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12"/>
+        <Button Content="Применить свойства" IsVisible="{Binding HasDraft}" Command="{Binding ApplyCommand}"
+                Background="#1565BC" Foreground="White" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

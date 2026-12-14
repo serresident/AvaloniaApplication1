@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AvaloniaApplication1.Views.Windows.Common.SavePromptWindow"
+        x:DataType="x:String" x:CompileBindings="True" Title="Несохранённые изменения"
+        CanResize="False" SizeToContent="WidthAndHeight" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource ThemeBackgroundBrush}">
+  <StackPanel Margin="{DynamicResource UiDialogPadding}" Spacing="12" MaxWidth="530">
+    <TextBlock Text="Сохранить изменения проекта?" Classes="dialogTitle"/>
+    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+    <TextBlock Text="Если продолжить без сохранения, последние изменения будут потеряны." TextWrapping="Wrap"/>
+    <WrapPanel>
+      <Button Classes="accent dialogAction" Content="Сохранить" Click="Save" Margin="0,4,8,0"/>
+      <Button Classes="dialogAction" Content="Сохранить как…" Click="SaveAs" Margin="0,4,8,0"/>
+      <Button Classes="dialogAction" Content="Не сохранять" Click="Discard" Margin="0,4,8,0"/>
+      <Button Classes="dialogAction" Content="Отмена" Click="Cancel" Margin="0,4,0,0"/>
+    </WrapPanel>
+  </StackPanel>
+</Window>
