@@ -151,6 +151,30 @@ def static_text(el: ET.Element, text: str, tag: str | None = None) -> dict:
     return result
 
 
+# Centre lines in the native Canvas coordinate space. The imported pump
+# casing and rounded tank outlines have different port positions from Tube frames.
+LOWER_PIPE_JOINTS = {
+    "WPF_Tube_29": [(322, 866), (322, 906.5), (299, 906.5)],
+    "WPF_Tube_31": [(612.5, 631), (612.5, 680)],
+    "WPF_Tube_32": [(225.5, 786), (225.5, 811.5), (201, 811.5)],
+    "WPF_Tube_33": [(77.5, 786), (77.5, 811.5), (205, 811.5)],
+    "WPF_Tube_48": [(169, 879), (169, 906.5), (228, 906.5)],
+    "WPF_Tube_49": [(77.5, 786), (77.5, 811.5), (205, 811.5)],
+    "WPF_Tube_50": [(169, 811), (169, 881)],
+    "WPF_Tube_51": [(322, 433), (322, 867)],
+    "WPF_Tube_53": [(755, 840), (755, 875.5), (730, 875.5)],
+    "WPF_Tube_54": [(603, 895), (603, 921.5), (625, 921.5)],
+    "WPF_Tube_55": [(838, 884), (838, 921.5), (813, 921.5)],
+    "WPF_Tube_56": [(624, 921.5), (742, 921.5)],
+    "WPF_Tube_57": [(603, 822), (603, 897)],
+    "WPF_Tube_58": [(602, 875.5), (659, 875.5)],
+    "WPF_Tube_59": [(838, 757), (838, 885)],
+    "WPF_Tube_60": [(755, 771), (755, 757), (770, 757)],
+    "WPF_Tube_61": [(755, 770), (755, 842)],
+    "WPF_Tube_62": [(769, 757), (970, 757)],
+}
+
+
 def pipe(el: ET.Element) -> dict:
     w, h = number(el, "Width", 20) / 10, number(el, "Height", 20) / 10
     design = el.attrib.get("Design", "Horizontal")
@@ -175,6 +199,18 @@ def pipe(el: ET.Element) -> dict:
     points = [(x - 0.5, y - 0.5) for x, y in points]
     flanges = el.attrib.get("FlangeLayout", "None")
     pos = position(el, 20, 20)
+    if joints := LOWER_PIPE_JOINTS.get(el.attrib["Name"]):
+        left = min(x for x, _ in joints)
+        top = min(y for _, y in joints)
+        w = (max(x for x, _ in joints) - left) / 10
+        h = (max(y for _, y in joints) - top) / 10
+        pos.update({
+            "Col": (left + NATIVE_CANVAS_OFFSET_X) / 10,
+            "Row": (top + NATIVE_CANVAS_OFFSET_Y) / 10,
+            "PixelWidth": max(10, w * 10),
+            "PixelHeight": max(10, h * 10),
+        })
+        points = [((x - left) / 10 - 0.5, (y - top) / 10 - 0.5) for x, y in joints]
     pos["SizeX"] = max(1, math.ceil(w))
     pos["SizeY"] = max(1, math.ceil(h))
     result = base("Pipe", "", el.attrib["Name"], pos)
