@@ -46,6 +46,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             }
         }
 
+        public double BendRadius => TypedConfig.BendRadius;
+
         public double Thickness
         {
             get => TypedConfig.Thickness == 0 ? 12.0 : TypedConfig.Thickness;
@@ -280,6 +282,8 @@ namespace AvaloniaApplication1.ViewModels.Widgets
             {
                 PipePoints = pipeConfig.PipePoints;
                 Thickness = pipeConfig.Thickness;
+                TypedConfig.BendRadius = pipeConfig.BendRadius;
+                OnPropertyChanged(nameof(BendRadius));
                 StartFitting = pipeConfig.StartFitting;
                 EndFitting = pipeConfig.EndFitting;
                 TypedConfig.ShowFlanges = pipeConfig.ShowFlanges;

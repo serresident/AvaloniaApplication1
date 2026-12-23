@@ -273,6 +273,7 @@ namespace AvaloniaApplication1.Models.Config
         public string InactiveColor { get; set; } = string.Empty;
         public bool ShowFlanges { get; set; } = true;
         public double Thickness { get; set; } = 12.0;
+        public double BendRadius { get; set; }
         public string StartFitting { get; set; } = "None";
         public string EndFitting { get; set; } = "None";
     }

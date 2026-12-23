@@ -140,7 +140,16 @@ namespace AvaloniaApplication1.Controls.Indication
                 ActiveColorProperty,
                 InactiveColorProperty,
                 IsFilledProperty,
-                ThicknessProperty);
+                ThicknessProperty, BendRadiusProperty);
+        }
+
+        public static readonly StyledProperty<double> BendRadiusProperty =
+            AvaloniaProperty.Register<PipeControl, double>(nameof(BendRadius));
+
+        public double BendRadius
+        {
+            get => GetValue(BendRadiusProperty);
+            set => SetValue(BendRadiusProperty, value);
         }
 
         private static readonly IBrush FlangeBrush = new SolidColorBrush(Color.FromRgb(160, 160, 164));
@@ -153,6 +162,7 @@ namespace AvaloniaApplication1.Controls.Indication
         private string? _renderPoints;
         private double _renderCellSize;
         private double _renderThickness;
+        private double _renderBendRadius;
         private Color _renderBaseColor;
         private string? _renderStartFitting;
         private string? _renderEndFitting;
@@ -179,7 +189,7 @@ namespace AvaloniaApplication1.Controls.Indication
                 StreamGeometry? startFlange,
                 StreamGeometry? endFlange,
                 bool hasStartElbow,
-                bool hasEndElbow)
+                bool hasEndElbow, bool hasRoundedBend = false)
             {
                 PixelPoints = pixelPoints;
                 Segments = segments;
@@ -188,6 +198,7 @@ namespace AvaloniaApplication1.Controls.Indication
                 EndFlange = endFlange;
                 HasStartElbow = hasStartElbow;
                 HasEndElbow = hasEndElbow;
+                HasRoundedBend = hasRoundedBend;
             }
 
             public List<Point> PixelPoints { get; }
@@ -197,6 +208,7 @@ namespace AvaloniaApplication1.Controls.Indication
             public StreamGeometry? EndFlange { get; }
             public bool HasStartElbow { get; }
             public bool HasEndElbow { get; }
+            public bool HasRoundedBend { get; }
         }
 
         private static ContextMenu? _activeMenu;
@@ -267,7 +279,7 @@ namespace AvaloniaApplication1.Controls.Indication
                 {
                     context.DrawGeometry(FlangeBrush, flangeBorderPen, model.EndFlange);
                 }
-                else if (i > 0 && i < pixelPoints.Count - 1)
+                else if (!model.HasRoundedBend && i > 0 && i < pixelPoints.Count - 1)
                 {
                     context.DrawEllipse(model.BaseBrush, null, pixelPoints[i], thickness / 2, thickness / 2);
                 }
@@ -298,6 +310,7 @@ namespace AvaloniaApplication1.Controls.Indication
                 _renderPoints == points &&
                 _renderCellSize == cellSize &&
                 _renderThickness == thickness &&
+                _renderBendRadius == BendRadius &&
                 _renderBaseColor == baseColor &&
                 _renderStartFitting == startFitting &&
                 _renderEndFitting == endFitting &&
@@ -309,11 +322,12 @@ namespace AvaloniaApplication1.Controls.Indication
             _renderPoints = points;
             _renderCellSize = cellSize;
             _renderThickness = thickness;
+            _renderBendRadius = BendRadius;
             _renderBaseColor = baseColor;
             _renderStartFitting = startFitting;
             _renderEndFitting = endFitting;
             _renderShowFlanges = showFlanges;
-            _renderModel = BuildRenderModel(points, cellSize, thickness, startFitting, endFitting, showFlanges, baseColor);
+            _renderModel = BuildRenderModel(points, cellSize, thickness, startFitting, endFitting, showFlanges, baseColor, BendRadius);
             return _renderModel;
         }
 
@@ -324,7 +338,8 @@ namespace AvaloniaApplication1.Controls.Indication
             string startFitting,
             string endFitting,
             bool showFlanges,
-            Color baseColor)
+            Color baseColor,
+            double bendRadius)
         {
             var gridPoints = ParsePoints(points);
             var pixelPoints = new List<Point>(gridPoints.Count);
@@ -392,11 +407,16 @@ namespace AvaloniaApplication1.Controls.Indication
                 }
             }
 
-            for (int i = 0; i < pixelPoints.Count - 1; i++)
+            bool hasRoundedBend = last == 2 && bendRadius > 0 &&
+                TryAddRoundedBend(segments, seg0Start, pixelPoints[1], segLastEnd, baseColor, thickness, bendRadius);
+            if (!hasRoundedBend)
             {
-                Point p1 = i == 0 ? seg0Start : pixelPoints[i];
-                Point p2 = i == pixelPoints.Count - 2 ? segLastEnd : pixelPoints[i + 1];
-                AddSegment(segments, p1, p2, baseColor, thickness);
+                for (int i = 0; i < last; i++)
+                {
+                    Point p1 = i == 0 ? seg0Start : pixelPoints[i];
+                    Point p2 = i == last - 1 ? segLastEnd : pixelPoints[i + 1];
+                    AddSegment(segments, p1, p2, baseColor, thickness);
+                }
             }
 
             double elbowLength = thickness * 1.2;
@@ -439,7 +459,62 @@ namespace AvaloniaApplication1.Controls.Indication
                 endFlange = CreateFlangePlate(center, endAngle, thickness);
             }
 
-            return new RenderModel(pixelPoints, segments, baseBrush, startFlange, endFlange, hasStartElbow, hasEndElbow);
+            return new RenderModel(pixelPoints, segments, baseBrush, startFlange, endFlange, hasStartElbow, hasEndElbow, hasRoundedBend);
+        }
+
+        private static bool TryAddRoundedBend(List<SegmentRenderData> segments, Point start, Point corner,
+            Point end, Color color, double thickness, double requestedRadius)
+        {
+            Vector firstLeg = start - corner;
+            Vector lastLeg = end - corner;
+            double radius = Math.Min(requestedRadius, Math.Min(firstLeg.Length, lastLeg.Length));
+            if (radius <= thickness / 2)
+                return false;
+
+            Vector first = firstLeg / firstLeg.Length;
+            Vector last = lastLeg / lastLeg.Length;
+            if (Math.Abs(first.X * last.X + first.Y * last.Y) > 0.001)
+                return false;
+
+            Point arcStart = corner + first * radius;
+            Point arcEnd = corner + last * radius;
+            Point center = arcStart + last * radius;
+            double outer = radius + thickness / 2;
+            double inner = radius - thickness / 2;
+            var direction = first.X * last.Y - first.Y * last.X < 0
+                ? SweepDirection.Clockwise : SweepDirection.CounterClockwise;
+            var reverse = direction == SweepDirection.Clockwise
+                ? SweepDirection.CounterClockwise : SweepDirection.Clockwise;
+
+            var geometry = new StreamGeometry();
+            using (var path = geometry.Open())
+            {
+                path.BeginFigure(center - last * outer, true);
+                path.ArcTo(center - first * outer, new Size(outer, outer), 0, false, direction);
+                path.LineTo(center - first * inner);
+                path.ArcTo(center - last * inner, new Size(inner, inner), 0, false, reverse);
+                path.EndFigure(true);
+            }
+
+            var origin = new RelativePoint(center.X, center.Y, RelativeUnit.Absolute);
+            var brush = new RadialGradientBrush
+            {
+                Center = origin,
+                GradientOrigin = origin,
+                RadiusX = new RelativeScalar(outer, RelativeUnit.Absolute),
+                RadiusY = new RelativeScalar(outer, RelativeUnit.Absolute),
+                GradientStops = new GradientStops
+                {
+                    new(DarkenColor(color, 0.35), inner / outer),
+                    new(color, (inner + thickness * 0.45) / outer),
+                    new(LightenColor(color, 0.75), (inner + thickness * 0.75) / outer),
+                    new(DarkenColor(color, 0.65), 1)
+                }
+            };
+            AddSegment(segments, start, arcStart, color, thickness);
+            segments.Add(new SegmentRenderData(geometry, brush));
+            AddSegment(segments, arcEnd, end, color, thickness);
+            return true;
         }
 
         private static void AddSegment(List<SegmentRenderData> segments, Point p1, Point p2, Color baseColor, double thickness)
@@ -562,7 +637,11 @@ namespace AvaloniaApplication1.Controls.Indication
 
         public bool HitTest(Point point)
         {
-            var pixelPoints = GetRenderModel().PixelPoints;
+            var model = GetRenderModel();
+            if (model.HasRoundedBend && !IsEditingVertices)
+                return model.Segments.Any(segment => segment.Geometry.FillContains(point));
+
+            var pixelPoints = model.PixelPoints;
             double tolerance = IsDesignMode ? 10.0 : Thickness / 2.0 + 2.0;
 
             for (int i = 0; i < pixelPoints.Count; i++)

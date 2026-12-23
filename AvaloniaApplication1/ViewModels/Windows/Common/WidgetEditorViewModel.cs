@@ -1153,7 +1153,7 @@ namespace AvaloniaApplication1.ViewModels.Windows.Common
                     EnableCrosshair = TrendEnableCrosshair,
                     Pens = TrendPens.Select(p => p.ToConfig()).ToList()
                 },
-                "Pipe" => new PipeConfig { PipePoints = PipePoints, ActiveColor = ActiveColor, InactiveColor = InactiveColor, ShowFlanges = ShowFlanges, Thickness = Thickness, StartFitting = SelectedStartFitting, EndFitting = SelectedEndFitting },
+                "Pipe" => new PipeConfig { PipePoints = PipePoints, ActiveColor = ActiveColor, InactiveColor = InactiveColor, ShowFlanges = ShowFlanges, Thickness = Thickness, BendRadius = (_existingConfig as PipeConfig)?.BendRadius ?? 0, StartFitting = SelectedStartFitting, EndFitting = SelectedEndFitting },
                 "Valve" => new ValveConfig { 
                     ValveType = SelectedValveType, 
                     ActiveColor = ActiveColor, 

@@ -22,10 +22,6 @@ NATIVE_CANVAS_OFFSET_Y = 42
 VESSEL_TUBES = {"WPF_Tube_2", "WPF_Tube_5", "WPF_Tube_6", "WPF_Tube_7", "WPF_Tube_37", "WPF_Tube_38", "WPF_Tube_46"}
 
 
-# Horizontal pipe segments immediately to the left and right of the imported valves.
-VALVE_PIPES = {f"WPF_Tube_{index}" for index in (23, 24, 27, 28, 35, 45, 47, 52)}
-
-
 def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
@@ -156,41 +152,43 @@ def static_text(el: ET.Element, text: str, tag: str | None = None) -> dict:
 
 
 def pipe(el: ET.Element) -> dict:
-    w, h = max(1, number(el, "Width", 20) / 10), max(1, number(el, "Height", 20) / 10)
+    w, h = number(el, "Width", 20) / 10, number(el, "Height", 20) / 10
     design = el.attrib.get("Design", "Horizontal")
     rotation = int(number(el, "RotateAngle")) % 360
     if design == "Vertical":
         points = [(w / 2, 0), (w / 2, h)]
         thickness = number(el, "Width", 10)
     elif design == "Arc90":
+        inset = 0.85
         corners = {
-            0: [(0, h), (0, 0), (w, 0)],
-            90: [(0, 0), (w, 0), (w, h)],
-            180: [(w, 0), (w, h), (0, h)],
-            270: [(w, h), (0, h), (0, 0)],
+            0: [(0, inset), (w - inset, inset), (w - inset, h)],
+            90: [(w - inset, 0), (w - inset, h - inset), (0, h - inset)],
+            180: [(inset, 0), (inset, h - inset), (w, h - inset)],
+            270: [(inset, h), (inset, inset), (w, inset)],
         }
         points = corners.get(rotation, corners[0])
-        thickness = min(number(el, "Width", 10), number(el, "Height", 10))
+        thickness = 17
     else:
         points = [(0, h / 2), (w, h / 2)]
         thickness = number(el, "Height", 10)
-    if el.attrib["Name"] in VALVE_PIPES:
-        # Runtime pipe points have an implicit half-cell offset on each axis.
-        points = [(x - 0.5, y - 0.5) for x, y in points]
+    # Runtime pipe points have an implicit half-cell offset on each axis.
+    points = [(x - 0.5, y - 0.5) for x, y in points]
     flanges = el.attrib.get("FlangeLayout", "None")
     pos = position(el, 20, 20)
-    pos["SizeX"] = math.ceil(w)
-    pos["SizeY"] = math.ceil(h)
+    pos["SizeX"] = max(1, math.ceil(w))
+    pos["SizeY"] = max(1, math.ceil(h))
     result = base("Pipe", "", el.attrib["Name"], pos)
     result.update({
         "PipePoints": ";".join(f"{px:g},{py:g}" for px, py in points),
         "ActiveColor": "#FF067DB0",
         "InactiveColor": "#FF8A9BAD",
         "ShowFlanges": flanges != "None",
-        "Thickness": max(2, thickness),
+        "Thickness": max(2, round(thickness * 0.65, 1)),
         "StartFitting": "Flange" if flanges in ("Begin", "Both") else "None",
         "EndFitting": "Flange" if flanges in ("End", "Both") else "None",
     })
+    if design == "Arc90":
+        result["BendRadius"] = 12
     return result
 
 

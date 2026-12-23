@@ -413,6 +413,7 @@
                                <scada:PipeControl Points="{Binding PipePoints, Mode=TwoWay}"
                                               ShowFlanges="{Binding ShowFlanges}"
                                               Thickness="{Binding Thickness}"
+                                              BendRadius="{Binding BendRadius}"
                                               StartFitting="{Binding StartFitting, Mode=TwoWay}"
                                               EndFitting="{Binding EndFitting, Mode=TwoWay}"
                                               IsDesignMode="{Binding ProjectContext.IsDesignMode}"
@@ -437,7 +438,7 @@
                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                        Background="Transparent" BorderThickness="0" Padding="0"
                                        ClipToBounds="False">
-                                   <Grid ClipToBounds="False" RowDefinitions="*,Auto,Auto">
+                                   <Grid ClipToBounds="False" RowDefinitions="*,Auto">
                                        <!-- Valve Graphic filling the widget bounds -->
                                        <scada:ValveControl Grid.Row="0"
                                            ValveType="{Binding ValveType}"
@@ -458,15 +459,17 @@
                                            UseNativeLayout="{Binding UseNativeLayout}"
                                            ShowFeedbackBar="{Binding ShowInlineFeedbackBar}" />
 
-                                       <Border Grid.Row="1" IsVisible="{Binding UseNativeLayout}" VerticalAlignment="Top"
+                                       <Border IsVisible="{Binding UseNativeLayout}" VerticalAlignment="Top"
                                                HorizontalAlignment="Center" Background="#E6F2FF"
                                                CornerRadius="1" Padding="1,0" IsHitTestVisible="False">
-                                           <TextBlock Text="{Binding DisplayValue}"
-                                                      FontSize="10" FontWeight="Bold" Foreground="#172F69" />
+                                           <Viewbox StretchDirection="DownOnly" MaxHeight="13">
+                                               <TextBlock Text="{Binding DisplayValue}"
+                                                          FontSize="10" FontWeight="Bold" Foreground="#172F69" />
+                                           </Viewbox>
                                        </Border>
 
                                        <!-- Title and Value cleanly positioned without overflowing -->
-                                       <StackPanel Grid.Row="2" VerticalAlignment="Bottom" HorizontalAlignment="Center" IsHitTestVisible="False" Margin="0,1,0,0">
+                                       <StackPanel Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" IsHitTestVisible="False" Margin="0,1,0,0">
                                            <Viewbox MaxHeight="12" Stretch="Uniform" IsVisible="{Binding ShowTitle}">
                                                <TextBlock Text="{Binding Title}" FontSize="11" Foreground="Gray" HorizontalAlignment="Center" />
                                            </Viewbox>

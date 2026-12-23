@@ -342,6 +342,7 @@ namespace AvaloniaApplication1.Services.Piping
                 Type = "Pipe",
                 Title = source.Title,
                 Thickness = source.Thickness,
+                BendRadius = source.BendRadius,
                 ActiveColor = source.ActiveColor,
                 InactiveColor = source.InactiveColor,
                 ShowFlanges = source.ShowFlanges,
