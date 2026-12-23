@@ -22,7 +22,7 @@
     "xamlmcp": {
       "type": "stdio",
       "command": "dotnet",
-      "args": ["${env:USERPROFILE}/.gemini/tools/xamlmcp/XamlMcp.Server.dll"]
+      "args": ["${env:USERPROFILE}/projects/XamlMcp/src/XamlMcp.Server/bin/Release/net10.0/XamlMcp.Server.dll", "serve"]
     }
   }
 }
